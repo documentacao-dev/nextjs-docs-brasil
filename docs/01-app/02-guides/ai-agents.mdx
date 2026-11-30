@@ -31,6 +31,7 @@ node_modules/next/dist/docs/
 │   └── 03-api-reference/
 ├── 02-pages/
 ├── 03-architecture/
+├── messages/
 └── index.mdx
 ```
 
@@ -150,6 +151,10 @@ A **visão do framework** vem do [servidor MCP do Next.js](/docs/app/guides/mcp)
 A [Skill `next-dev-loop`](#next-dev-loop) adiciona a **visão do navegador** por meio do [`agent-browser`](https://github.com/vercel-labs/agent-browser), uma CLI que expõe o DOM, o console, a rede e os Web Vitals como texto estruturado. A Skill abre o `agent-browser` com o React DevTools habilitado, o que também expõe a árvore de componentes e os limites de Suspense pendentes. Um agente pode executar um comando como `react tree` e usar a saída estruturada para decidir o que inspecionar em seguida.
 
 Junto com o servidor MCP do Next.js, a `next-dev-loop` combina as perspectivas do framework e do navegador em um único ciclo de edição e verificação.
+
+<span id="inspecting-a-client-navigation" />
+
+With Cache Components enabled, an agent can inspect a link’s prefetched UI in `next dev` with the [Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools) or [Playwright’s `instant()`](/docs/app/guides/instant-navigation#inspect-loading-states-with-browser-automation).
 
 <span id="step-3-let-errors-drive-the-fixes" />
 

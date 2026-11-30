@@ -112,8 +112,10 @@ Depois, referencie-o na seção `caches` do `step` do seu pipeline:
 
 Usando o [cache personalizado](https://devcenter.heroku.com/articles/nodejs-support#custom-caching) do Heroku, adicione um array `cacheDirectories` no package.json do nível raiz:
 
-```javascript
-"cacheDirectories": [".next/cache"]
+```json filename="package.json"
+{
+  "cacheDirectories": [".next/cache"]
+}
 ```
 
 ## Azure Pipelines \{#azure-pipelines}
