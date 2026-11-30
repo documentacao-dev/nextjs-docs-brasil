@@ -1,10 +1,10 @@
 ---
-title: How to implement authentication with Cache Components
-nav_title: Authentication with Cache Components
-description: 'Learn how to read the user session, show authenticated UI without slowing down the page, and cache data derived from the session when Cache Components is enabled.'
+title: Como implementar autenticação com Cache Components
+nav_title: Autenticação com Cache Components
+description: 'Aprenda a ler a sessão do usuário, mostrar a UI autenticada sem deixar a página lenta e armazenar em cache os dados derivados da sessão quando o Cache Components está ativado.'
 related:
-  title: Next Steps
-  description: Learn more about authentication, caching, and prefetching in Next.js.
+  title: Próximos passos
+  description: Saiba mais sobre autenticação, caching e prefetching no Next.js.
   links:
     - app/guides/authentication
     - app/getting-started/caching
@@ -15,13 +15,13 @@ related:
     - app/api-reference/config/next-config-js/cacheComponents
 ---
 
-With [Cache Components](/docs/app/getting-started/caching) enabled, a session read happens at request time, so it can't be prerendered into the static shell. Authenticated UI streams in behind a `<Suspense>` boundary instead, and data derived from the session can still be cached.
+Com o [Cache Components](/docs/app/getting-started/caching) ativado, a leitura da sessão acontece em tempo de requisição, então ela não pode ser pré-renderizada no shell estático. A UI autenticada é carregada em streaming atrás de um limite `<Suspense>`, e os dados derivados da sessão ainda podem ser armazenados em cache.
 
-The examples use [iron-session](https://github.com/vvo/iron-session) for encrypted cookie sessions, but the patterns apply to any session or authentication library. For a complete, runnable version, see the [with-iron-session-cache-components example](https://github.com/vercel/next.js/tree/canary/examples/with-iron-session-cache-components).
+Os exemplos usam o [iron-session](https://github.com/vvo/iron-session) para sessões em cookies criptografados, mas os padrões se aplicam a qualquer biblioteca de sessão ou autenticação. Para uma versão completa e executável, veja o [exemplo with-iron-session-cache-components](https://github.com/vercel/next.js/tree/canary/examples/with-iron-session-cache-components).
 
-## Prerequisites
+## Pré-requisitos \{#prerequisites}
 
-Enable [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents):
+Ative [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents):
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -33,31 +33,31 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-This guide covers code patterns for authentication with Cache Components: reading the session at request time, streaming authenticated UI, and caching session-derived data. It assumes you're comfortable with Cache Components (if not, read [Caching](/docs/app/getting-started/caching) first) and that you already have a session set on login.
+Este guia cobre padrões de código para autenticação com Cache Components: ler a sessão em tempo de requisição, carregar a UI autenticada em streaming e armazenar em cache os dados derivados da sessão. Ele pressupõe que você já conhece Cache Components (se não, leia antes [Caching](/docs/app/getting-started/caching)) e que já tem uma sessão definida no login.
 
-For the fundamentals this builds on, we recommend two guides:
+Para os fundamentos em que isto se apoia, recomendamos dois guias:
 
-- [Authentication](/docs/app/guides/authentication) covers sign-up, login, session management, authorization, and the Data Access Layer.
-- [Data Security](/docs/app/guides/data-security) covers keeping data access on the server and sensitive data off the client.
+- [Autenticação](/docs/app/guides/authentication) cobre cadastro, login, gerenciamento de sessão, autorização e a Data Access Layer.
+- [Segurança de dados](/docs/app/guides/data-security) cobre manter o acesso a dados no servidor e os dados sensíveis fora do cliente.
 
-## Migrating an existing app
+## Migrando um app existente \{#migrating-an-existing-app}
 
-With Cache Components enabled, instant navigation validation flags every route that reads the session, because a request read can't be prerendered into the static shell. You don't have to resolve them all before shipping. Set [`export const instant = false`](/docs/app/guides/instant-navigation#opting-out) on the page or layout to let it keep blocking on the server, then adopt the patterns below one route at a time. For the full migration workflow, see [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components#following-validation).
+Com Cache Components ativado, a validação de Instant Navigation sinaliza toda rota que lê a sessão, porque uma leitura em tempo de requisição não pode ser pré-renderizada no shell estático. Você não precisa resolver todas antes de publicar. Defina [`export const instant = false`](/docs/app/guides/instant-navigation#opting-out) na página ou no layout para que ela continue bloqueando no servidor, e então adote os padrões abaixo uma rota por vez. Para o fluxo completo de migração, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components#following-validation).
 
-## Step 1: Read the current user
+## Passo 1: Leia o usuário atual \{#step-1-read-the-current-user}
 
-Reading the current user reads the session cookie, then looks the user up. A request read can't be part of the static shell, so it always sits behind a [`<Suspense>`](/docs/app/api-reference/file-conventions/loading) boundary and streams in on every navigation.
+Ler o usuário atual lê o cookie de sessão e depois busca o usuário. Uma leitura em tempo de requisição não pode fazer parte do shell estático, então ela sempre fica atrás de um limite [`<Suspense>`](/docs/app/api-reference/file-conventions/loading) e é carregada em streaming em toda navegação.
 
-Because a user session is valid for a period of time, adding a cache lifetime lets the framework prefetch that content ahead of time.
+Como uma sessão de usuário é válida por um período, adicionar um tempo de vida de cache permite que o framework faça prefetch desse conteúdo antecipadamente.
 
-The server-side directives can't give it that lifetime, though: neither a plain [`use cache`](/docs/app/api-reference/directives/use-cache) nor [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) can call `cookies()`, and you can't [extract the value and pass it in](/docs/app/getting-started/caching#passing-runtime-values-to-cached-functions) either, because:
+As diretivas do lado do servidor, porém, não conseguem fornecer esse tempo de vida: nem um [`use cache`](/docs/app/api-reference/directives/use-cache) comum nem um [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) podem chamar `cookies()`, e você também não pode [extrair o valor e passá-lo](/docs/app/getting-started/caching#passing-runtime-values-to-cached-functions), porque:
 
-- A session helper reads the cookie deep inside its own code, so there's nothing to lift out.
-- Validating it compares a token's expiry against the current time (iron-session's `unsealData` rejects an expired seal), so the read is request- and time-dependent.
+- Um helper de sessão lê o cookie dentro do próprio código, então não há nada para extrair.
+- A validação compara a data de expiração de um token com a hora atual (o `unsealData` do iron-session rejeita um selo expirado), então a leitura depende da requisição e do momento.
 
-That's what [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) is for: it reads `cookies()` and `headers()` directly, keeping the result in the browser only, never on the server.
+Para isso existe o [`use cache: private`](/docs/app/api-reference/directives/use-cache-private): ele lê `cookies()` e `headers()` diretamente, mantendo o resultado somente no navegador, nunca no servidor.
 
-A private scope stays in the browser, so it never caches on the server. To cache on the server instead, extract a value (the `userId`, for example) and pass it into a plain [`use cache`](/docs/app/api-reference/directives/use-cache) or [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote). The same pattern caches data derived from the session, covered in [Step 4](#step-4-cache-session-derived-data).
+Um escopo privado fica no navegador, então nunca faz cache no servidor. Para armazenar em cache no servidor, extraia um valor (o `userId`, por exemplo) e passe-o para um [`use cache`](/docs/app/api-reference/directives/use-cache) comum ou para um [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote). O mesmo padrão armazena em cache os dados derivados da sessão, abordado no [Passo 4](#step-4-cache-session-derived-data).
 
 ```tsx filename="lib/session.ts"
 import 'server-only'
@@ -108,13 +108,13 @@ export async function getCurrentUser(): Promise<User> {
 }
 ```
 
-The `redirect()` calls throw to interrupt rendering rather than return a value, so they aren't cached. Only a resolved user is.
+As chamadas `redirect()` lançam uma exceção para interromper a renderização em vez de retornar um valor, então não são armazenadas em cache. Somente um usuário resolvido é armazenado.
 
-> **Good to know:** `use cache: private` accepts `cookies()`, `headers()`, and `searchParams`, but not [`connection()`](/docs/app/api-reference/functions/connection). See [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) for the full list.
+> **Bom saber:** `use cache: private` aceita `cookies()`, `headers()` e `searchParams`, mas não [`connection()`](/docs/app/api-reference/functions/connection). Veja [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) para a lista completa.
 
-## Step 2: Show the user without blocking the page
+## Passo 2: Mostre o usuário sem bloquear a página \{#step-2-show-the-user-without-blocking-the-page}
 
-A component that reads the session must sit behind a [`<Suspense>`](/docs/app/api-reference/file-conventions/loading) boundary. With Cache Components, reading `cookies()` outside a boundary is a build error. The boundary is also what keeps the rest of the page fast. Anything outside it prerenders into the [static shell](/docs/app/getting-started/caching#prerendering) and loads instantly, as long as it's static or wrapped in [`use cache`](/docs/app/api-reference/directives/use-cache) and doesn't read runtime data of its own. Only the section behind the boundary waits for the request.
+Um componente que lê a sessão deve ficar atrás de um limite [`<Suspense>`](/docs/app/api-reference/file-conventions/loading). Com Cache Components, ler `cookies()` fora de um limite é um erro de build. O limite também é o que mantém o restante da página rápida. Tudo fora dele é pré-renderizado no [shell estático](/docs/app/getting-started/caching#prerendering) e carrega instantaneamente, desde que seja estático ou esteja envolvido em [`use cache`](/docs/app/api-reference/directives/use-cache) e não leia dados de runtime próprios. Só a seção dentro do limite espera pela requisição.
 
 ```tsx filename="app/page.tsx"
 import { Suspense } from 'react'
@@ -153,15 +153,15 @@ async function Dashboard() {
 }
 ```
 
-A top-level `await` on the session in a layout holds the whole segment, including `{children}`, behind that request, so push it into a component inside a boundary. See [Push dynamic access down](/docs/app/guides/streaming#push-dynamic-access-down).
+Um `await` de nível superior na sessão dentro de um layout mantém o segmento inteiro, incluindo `{children}`, atrás dessa requisição. Por isso, empurre-o para um componente dentro de um limite. Veja [Empurre o acesso dinâmico para baixo](/docs/app/guides/streaming#push-dynamic-access-down).
 
-> **Good to know:** `getCurrentUser` reads the session, checks it, and returns a narrow user. Centralizing those reads in one function is the [Data Access Layer](/docs/app/guides/authentication#creating-a-data-access-layer-dal) pattern.
+> **Bom saber:** `getCurrentUser` lê a sessão, verifica-a e retorna um usuário restrito. Centralizar essas leituras em uma única função é o padrão da [Data Access Layer](/docs/app/guides/authentication#creating-a-data-access-layer-dal).
 
-## Step 3: Share the user across components
+## Passo 3: Compartilhe o usuário entre componentes \{#step-3-share-the-user-across-components}
 
-You don't have to read the session again in every component that needs the user. Read it once, then hand it to as many Server and Client Components as you like.
+Você não precisa ler a sessão de novo em cada componente que precisa do usuário. Leia uma vez e entregue o resultado a quantos Server Components e Client Components quiser.
 
-Server Components can call `getCurrentUser()` directly. To reach Client Components without prop drilling, create the promise once, pass it through context, and unwrap it with [`use()`](https://react.dev/reference/react/use). You can create the promise at the top of a layout even when `getCurrentUser()` uses `use cache: private`. For the general pattern, see [Using React's `use` within a Context Provider](/docs/app/guides/single-page-applications#using-reacts-use-within-a-context-provider).
+Server Components podem chamar `getCurrentUser()` diretamente. Para chegar a Client Components sem prop drilling, crie a promise uma vez, passe-a por um context e resolva-a com [`use()`](https://react.dev/reference/react/use). Você pode criar a promise no topo de um layout mesmo quando `getCurrentUser()` usa `use cache: private`. Para o padrão geral, veja [Usando o `use` do React dentro de um Context Provider](/docs/app/guides/single-page-applications#using-reacts-use-within-a-context-provider).
 
 ```tsx filename="app/user-provider.tsx"
 'use client'
@@ -191,7 +191,7 @@ export function useUser() {
 }
 ```
 
-The Server Component creates the promise and hands it to the provider without awaiting it. Each consumer then reads it behind a `<Suspense>` boundary, so the rest of the layout can render without waiting on the session:
+O Server Component cria a promise e a entrega ao provider sem aguardá-la. Cada consumidor então a lê atrás de um limite `<Suspense>`, para que o restante do layout possa renderizar sem esperar pela sessão:
 
 ```tsx filename="app/page.tsx"
 function Dashboard() {
@@ -207,7 +207,7 @@ function Dashboard() {
 }
 ```
 
-Client Components call `useUser()` to get the current user. Because `use()` suspends until the promise resolves, keep the component behind a `<Suspense>` boundary:
+Client Components chamam `useUser()` para obter o usuário atual. Como `use()` suspende até que a promise seja resolvida, mantenha o componente atrás de um limite `<Suspense>`:
 
 ```tsx filename="app/user-badge.tsx"
 'use client'
@@ -220,13 +220,13 @@ export function UserBadge() {
 }
 ```
 
-> **Good to know:** Expose only what the client needs. The `getCurrentUser` helper returns a narrow `{ id, name }` rather than the raw session. To keep sensitive fields from reaching the client, see [`taintUniqueValue`](https://react.dev/reference/react/experimental_taintUniqueValue).
+> **Bom saber:** Exponha apenas o que o cliente precisa. O helper `getCurrentUser` retorna um `{ id, name }` restrito, em vez da sessão bruta. Para impedir que campos sensíveis cheguem ao cliente, veja [`taintUniqueValue`](https://react.dev/reference/react/experimental_taintUniqueValue).
 
-## Step 4: Cache session-derived data
+## Passo 4: Armazene em cache os dados derivados da sessão \{#step-4-cache-session-derived-data}
 
-Now that you have the user, you can cache the data you fetch for them in one of two ways. Passing the user id into a plain [`use cache`](/docs/app/api-reference/directives/use-cache) function keeps the result on the server, keyed by the id (it becomes part of the [cache key](/docs/app/api-reference/directives/use-cache#cache-keys)), where a [`cacheTag`](/docs/app/api-reference/functions/cacheTag) can invalidate it later. Reading it inside a [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) scope keeps it in the browser only, never on the server, which matters when requirements forbid storing certain data server-side, even ephemerally. The example passes the id, since these notes are tagged and refreshed when they change.
+Agora que você tem o usuário, pode armazenar em cache os dados buscados para ele de duas formas. Passar o id do usuário para uma função [`use cache`](/docs/app/api-reference/directives/use-cache) comum mantém o resultado no servidor, indexado pelo id (ele passa a fazer parte da [chave de cache](/docs/app/api-reference/directives/use-cache#cache-keys)), onde uma [`cacheTag`](/docs/app/api-reference/functions/cacheTag) pode invalidá-lo depois. Ler dentro de um escopo [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) mantém o resultado somente no navegador, nunca no servidor, o que importa quando os requisitos proíbem armazenar certos dados no servidor, nem que seja de forma efêmera. O exemplo passa o id, já que estas anotações são marcadas com tag e atualizadas quando mudam.
 
-A plain `use cache` scope can't read `cookies()`, so the exported function resolves the user and passes just the id to the cached function:
+Um escopo `use cache` comum não pode ler `cookies()`, então a função exportada resolve o usuário e passa apenas o id para a função em cache:
 
 ```tsx filename="lib/data.ts"
 import 'server-only'
@@ -249,9 +249,9 @@ async function getNotesByUserId(userId: string) {
 }
 ```
 
-Keep `getNotesByUserId` unexported so a caller can't request another user's notes by passing a different id. Resolving the user inside the exported getter is what makes that safe. See [Data Security](/docs/app/guides/data-security#data-access-layer).
+Mantenha `getNotesByUserId` sem `export`, para que quem chama não consiga pedir as anotações de outro usuário passando um id diferente. Resolver o usuário dentro do getter exportado é o que torna isso seguro. Veja [Segurança de dados](/docs/app/guides/data-security#data-access-layer).
 
-Call it from a Server Component that renders the notes. There's no user id to pass, and the `getCurrentUser()` call inside the getter hits the private cache, so the session isn't read again:
+Chame-a de um Server Component que renderiza as anotações. Não há id de usuário para passar, e a chamada a `getCurrentUser()` dentro do getter acessa o cache privado, então a sessão não é lida de novo:
 
 ```tsx filename="app/page.tsx"
 async function Notes() {
@@ -260,13 +260,13 @@ async function Notes() {
 }
 ```
 
-> **Good to know: cache keys and tags are stored in plain text.** A cached function's arguments and captured variables are serialized into its cache key, and `cacheTag` values are stored as written. Neither is hashed: the default cache holds them as plain-text map keys and tag lists, and a [remote cache](/docs/app/api-reference/directives/use-cache-remote) receives them the same way. Key and tag on a stable identifier like the user id, and keep secrets and sensitive personal data (tokens, passwords, raw emails) out of arguments and tags.
+> **Bom saber: chaves e tags de cache são armazenadas em texto puro.** Os argumentos e as variáveis capturadas de uma função em cache são serializados na sua chave de cache, e os valores de `cacheTag` são armazenados como foram escritos. Nenhum dos dois passa por hash: o cache padrão guarda-os como chaves de mapa e listas de tags em texto puro, e um [cache remoto](/docs/app/api-reference/directives/use-cache-remote) os recebe da mesma forma. Use como chave e tag um identificador estável, como o id do usuário, e mantenha segredos e dados pessoais sensíveis (tokens, senhas, e-mails brutos) fora dos argumentos e das tags.
 
-On the server, plain `use cache` keeps the entry in memory as a best effort: it's evicted under pressure and, in serverless, doesn't persist across instances. If that data must survive across instances and requests, opt into [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) for durable, shared storage, where [the cache key you choose](/docs/app/api-reference/directives/use-cache-remote#cache-key-considerations) drives your hit rate.
+No servidor, o `use cache` comum mantém a entrada na memória como melhor esforço: ela é removida sob pressão de memória e, em ambientes serverless, não persiste entre instâncias. Se esses dados precisarem sobreviver entre instâncias e requisições, opte pelo [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) para um armazenamento durável e compartilhado, em que [a chave de cache que você escolher](/docs/app/api-reference/directives/use-cache-remote#cache-key-considerations) define sua taxa de acerto.
 
-## Step 5: Update session-derived data
+## Passo 5: Atualize os dados derivados da sessão \{#step-5-update-session-derived-data}
 
-When a [Server Action](/docs/app/getting-started/mutating-data) changes a user's data, call [`updateTag`](/docs/app/api-reference/functions/updateTag) with the same tag to refresh the cached entry. Re-read the session inside the action so it authorizes itself rather than trusting the client. See [authentication with Server Actions](/docs/app/guides/authentication#server-actions) for why this matters.
+Quando uma [Server Action](/docs/app/getting-started/mutating-data) altera os dados de um usuário, chame [`updateTag`](/docs/app/api-reference/functions/updateTag) com a mesma tag para atualizar a entrada em cache. Leia a sessão de novo dentro da action para que ela se autorize sozinha, em vez de confiar no cliente. Veja [autenticação com Server Actions](/docs/app/guides/authentication#server-actions) para entender por que isso importa.
 
 ```ts filename="app/actions.ts"
 'use server'
@@ -289,14 +289,14 @@ export async function addNote(formData: FormData) {
 }
 ```
 
-## Step 6: Make authenticated navigations instant
+## Passo 6: Torne as navegações autenticadas instantâneas \{#step-6-make-authenticated-navigations-instant}
 
-Cached reads already have a lifetime, so this mostly happens on its own. A `use cache: private` scope uses the [`default` profile](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) (a five-minute `stale`) unless you set one, and a route that reads the session produces a per-session [App Shell](/docs/app/glossary#app-shell) with the authenticated content, prefetched and cached per session. Navigations to it are already instant.
+Leituras em cache já têm um tempo de vida, então isso acontece quase sozinho. Um escopo `use cache: private` usa o [perfil `default`](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) (um `stale` de cinco minutos), a menos que você defina outro, e uma rota que lê a sessão produz um [App Shell](/docs/app/glossary#app-shell) por sessão, com o conteúdo autenticado, com prefetch e cache por sessão. Navegações para ela já são instantâneas.
 
-Two things keep it that way:
+Duas coisas mantêm isso:
 
-- If you tune the lifetime with [`cacheLife`](/docs/app/api-reference/functions/cacheLife), keep `stale` at 30 seconds or more. Below that, the scope drops out of prefetching. See [`cacheLife` client cache behavior](/docs/app/api-reference/functions/cacheLife#client-cache-behavior).
-- A route that _also_ depends on the URL (a `params` or `searchParams` value) needs [`<Link prefetch={true}>`](/docs/app/api-reference/components/link#prefetch) on the links pointing at it. That opts into [per-link prefetching](/docs/app/guides/optimizing-prefetching), which resolves the per-link data ahead of the click.
+- Se você ajustar o tempo de vida com [`cacheLife`](/docs/app/api-reference/functions/cacheLife), mantenha `stale` em 30 segundos ou mais. Abaixo disso, o escopo deixa de fazer prefetch. Veja [comportamento do cache do cliente no `cacheLife`](/docs/app/api-reference/functions/cacheLife#client-cache-behavior).
+- Uma rota que _também_ depende da URL (um valor de `params` ou `searchParams`) precisa de [`<Link prefetch={true}>`](/docs/app/api-reference/components/link#prefetch) nos links que apontam para ela. Isso ativa o [prefetching por link](/docs/app/guides/optimizing-prefetching), que resolve os dados por link antes do clique.
 
 ```tsx filename="app/page.tsx"
 <Link href={`/notes/${note.id}`} prefetch={true}>
@@ -304,10 +304,12 @@ Two things keep it that way:
 </Link>
 ```
 
-The destination needs [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) for this, so enable the [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) flag or set `prefetch = 'partial'` on the segment. Add the prop where the wait is worth it: that prefetch costs one server invocation per link, so a sidebar of `/chat/[id]` links pays that cost per item.
+O destino precisa de [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para isso, então ative a flag [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) ou defina `prefetch = 'partial'` no segmento. Adicione a prop onde a espera vale a pena: esse prefetch custa uma invocação do servidor por link, então uma barra lateral com links para `/chat/[id]` paga esse custo por item.
 
-## Common pitfalls
+## Armadilhas comuns \{#common-pitfalls}
 
-- **Reading `cookies()` or `headers()` inside a plain `use cache` function.** This throws. Read the request outside and pass the value in, or use `use cache: private`.
-- **Putting secrets or personal data in cache keys or tags.** Arguments and `cacheTag` values are stored in plain text. Key and tag on a stable identifier, not on sensitive input.
-- **Trusting the client for authorization.** UI checks hide elements, but they don't protect data. Re-verify the session in every Server Action and [Route Handler](/docs/app/api-reference/file-conventions/route), close to the data. See [Authorization](/docs/app/guides/authentication#authorization).
+- **Ler `cookies()` ou `headers()` dentro de uma função `use cache` comum.** Isso lança um erro. Leia a requisição fora e passe o valor, ou use `use cache: private`.
+- **Colocar segredos ou dados pessoais em chaves ou tags de cache.** Argumentos e valores de `cacheTag` são armazenados em texto puro. Use como chave e tag um identificador estável, não uma entrada sensível.
+- **Confiar no cliente para autorização.** Verificações na UI escondem elementos, mas não protegem os dados. Verifique a sessão de novo em cada Server Action e [Route Handler](/docs/app/api-reference/file-conventions/route), perto dos dados. Veja [Autorização](/docs/app/guides/authentication#authorization).
+
+{/* ia-translate: true */}

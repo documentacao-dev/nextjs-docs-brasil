@@ -6,7 +6,7 @@ description: Aprenda a armazenar em cache e revalidar dados usando opções do f
 
 > Este guia pressupõe que você **não** está usando o [Cache Components](/docs/app/getting-started/caching), introduzido na versão 16 pela [flag `cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents).
 
-## Caching de requisições `fetch`
+## Caching de requisições `fetch` \{#caching-fetch-requests}
 
 Por padrão, as requisições [`fetch`](/docs/app/api-reference/functions/fetch) não são armazenadas em cache. Você pode armazenar requisições individuais definindo a opção `cache` como `'force-cache'`.
 
@@ -24,7 +24,7 @@ export default async function Page() {
 
 Veja a [referência da API `fetch`](/docs/app/api-reference/functions/fetch) para saber mais.
 
-### `unstable_cache` para funções que não são `fetch`
+### `unstable_cache` para funções que não são `fetch` \{#unstable_cache-for-non-fetch-functions}
 
 `unstable_cache` permite armazenar em cache o resultado de consultas ao banco de dados e de outras funções assíncronas que não usam `fetch`. Envolva a função com `unstable_cache`:
 
@@ -75,11 +75,11 @@ O terceiro argumento aceita:
 
 Veja a [referência da API `unstable_cache`](/docs/app/api-reference/functions/unstable_cache) para saber mais.
 
-### Configuração de segmento de rota
+### Configuração de segmento de rota \{#route-segment-config}
 
 Você pode configurar o comportamento de cache no nível da rota exportando opções de configuração de uma [Page](/docs/app/api-reference/file-conventions/page), de um [Layout](/docs/app/api-reference/file-conventions/layout) ou de um [Route Handler](/docs/app/api-reference/file-conventions/route).
 
-#### `dynamic`
+#### `dynamic` \{#dynamic}
 
 Altera o comportamento dinâmico de um layout ou página para totalmente estático ou totalmente dinâmico.
 
@@ -103,12 +103,12 @@ export const dynamic = 'auto'
   - Definir a configuração de segmento como `fetchCache = 'only-cache'`.
 - **`'force-static'`**: força o prerendering e armazena em cache os dados de um layout ou página, fazendo com que [`cookies`](/docs/app/api-reference/functions/cookies), [`headers()`](/docs/app/api-reference/functions/headers) e [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) retornem valores vazios. É possível usar [`revalidate`](#route-segment-config-revalidate), [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath) ou [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag) em páginas ou layouts renderizados com `force-static`.
 
-#### `fetchCache`
+#### `fetchCache` \{#fetchcache}
 
 <details>
   <summary>Esta é uma opção avançada, que só deve ser usada se você precisar substituir especificamente o comportamento padrão.</summary>
 
-Uma requisição `fetch` que não define a opção `cache` é buscada uma vez durante o `next build` se for alcançável **antes** de qualquer API de tempo de requisição ser usada, porque a rota é pré-renderizada até esse ponto. Requisições encontradas **depois** de uma API de tempo de requisição são executadas em toda requisição.
+Uma requisição `fetch` que não define a opção `cache` é buscada uma vez durante o `next build` se for alcançável **antes** de qualquer API de tempo de requisição ser usada, porque a rota é prerenderizada até esse ponto. Requisições encontradas **depois** de uma API de tempo de requisição são executadas em toda requisição.
 
 `fetchCache` permite substituir a opção `cache` padrão de todas as requisições `fetch` em um layout ou página.
 
@@ -132,10 +132,10 @@ export const fetchCache = 'auto'
 - **`'only-no-store'`**: garante que todas as requisições `fetch` não usem cache, alterando o padrão para `cache: 'no-store'` quando nenhuma opção for informada, e gerando um erro se alguma requisição usar `cache: 'force-cache'`.
 - **`'force-no-store'`**: garante que todas as requisições `fetch` não usem cache, definindo a opção `cache` de todas como `'no-store'`. Isso força todas as requisições `fetch` a serem buscadas novamente em toda requisição, mesmo que tenham a opção `'force-cache'`.
 
-##### Comportamento entre segmentos da mesma rota
+##### Comportamento entre segmentos da mesma rota \{#cross-route-segment-behavior}
 
 - Quaisquer opções definidas em cada layout e página de uma mesma rota precisam ser compatíveis entre si.
-  - Se `'only-cache'` e `'force-cache'` forem informados, `'force-cache'` prevalece. Se `'only-no-store'` e `'force-no-store'` forem informados, `'force-no-store'` prevalece. A opção `force` altera o comportamento de toda a rota, então um único segmento com `'force-*'` impede erros causados por `'only-*'`.
+  - Se `'only-cache'` e `'force-cache'` forem informados, `'force-cache'` prevalece. Se `'only-no-store'` e `'force-no-store'` forem informados, `'force-no-store'` prevalece. A opção de força altera o comportamento de toda a rota, então um único segmento com `'force-*'` impede erros causados por `'only-*'`.
   - A intenção das opções `'only-*'` e `'force-*'` é garantir que a rota inteira seja totalmente estática ou totalmente dinâmica. Isso significa que:
     - Não é permitida a combinação de `'only-cache'` e `'only-no-store'` em uma mesma rota.
     - Não é permitida a combinação de `'force-cache'` e `'force-no-store'` em uma mesma rota.
@@ -144,7 +144,7 @@ export const fetchCache = 'auto'
 
 </details>
 
-## Revalidação baseada em tempo
+## Revalidação baseada em tempo \{#time-based-revalidation}
 
 Use a opção `next.revalidate` em `fetch` para revalidar os dados após um número especificado de segundos:
 
@@ -162,7 +162,7 @@ export default async function Page() {
 
 Para funções que não são `fetch`, `unstable_cache` aceita a opção `revalidate` em sua configuração (veja o [exemplo acima](#unstable_cache-for-non-fetch-functions)).
 
-### `revalidate` na configuração de segmento de rota
+### `revalidate` na configuração de segmento de rota \{#route-segment-config-revalidate}
 
 Define o tempo padrão de revalidação para um layout ou página. Esta opção não substitui o valor de `revalidate` definido por requisições `fetch` individuais.
 
@@ -186,16 +186,16 @@ export const revalidate = false
 > - O valor de revalidate não está disponível ao usar o `runtime = 'edge'` obsoleto.
 > - Em desenvolvimento, as páginas são _sempre_ renderizadas sob demanda e nunca armazenadas em cache. Isso permite ver as alterações imediatamente, sem esperar que um período de revalidação passe.
 
-#### Frequência de revalidação
+#### Frequência de revalidação \{#revalidation-frequency}
 
 - O menor `revalidate` entre cada layout e página de uma mesma rota determina a frequência de revalidação de _toda_ a rota. Isso garante que as páginas filhas sejam revalidadas com a mesma frequência que seus layouts pais.
 - Requisições `fetch` individuais podem definir um `revalidate` menor que o padrão da rota para aumentar a frequência de revalidação de toda a rota. Isso permite optar dinamicamente por uma revalidação mais frequente em certas rotas, com base em algum critério.
 
-## Revalidação sob demanda
+## Revalidação sob demanda \{#on-demand-revalidation}
 
 Para revalidar dados em cache após um evento, use [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag) ou [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath) em uma [Server Action](/docs/app/getting-started/mutating-data) ou em um [Route Handler](/docs/app/api-reference/file-conventions/route).
 
-### Marcando dados em cache com tags
+### Marcando dados em cache com tags \{#tagging-cached-data}
 
 Marque requisições `fetch` com `next.tags` para habilitar a invalidação de cache sob demanda:
 
@@ -217,7 +217,7 @@ export async function getUserById(id) {
 
 Para funções que não são `fetch`, `unstable_cache` também aceita a opção `tags` (veja o [exemplo acima](#unstable_cache-for-non-fetch-functions)).
 
-### `revalidateTag`
+### `revalidateTag` \{#revalidatetag}
 
 Invalide dados em cache por tag usando [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag):
 
@@ -239,7 +239,7 @@ export async function updateUser(id) {
 }
 ```
 
-### `revalidatePath`
+### `revalidatePath` \{#revalidatepath}
 
 Invalide todos os dados em cache de um caminho de rota específico usando [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath):
 
@@ -261,7 +261,7 @@ export async function updateUser(id) {
 }
 ```
 
-## Deduplicando requisições
+## Deduplicando requisições \{#deduplicating-requests}
 
 Se você não estiver usando `fetch` (que é [automaticamente memoizado](/docs/app/api-reference/functions/fetch#memoization)), e sim um ORM ou banco de dados diretamente, pode envolver o acesso aos dados com a função [`cache` do React](https://react.dev/reference/react/cache) para deduplicar requisições dentro de uma única passagem de renderização:
 
@@ -287,7 +287,7 @@ export const getPost = cache(async (id) => {
 })
 ```
 
-## Preloading de dados
+## Preloading de dados \{#preloading-data}
 
 Você pode fazer preloading de dados criando uma função utilitária que é chamada antecipadamente, antes de requisições bloqueantes. Isso permite iniciar a busca de dados cedo, para que os dados já estejam disponíveis quando o componente for renderizado.
 
@@ -363,7 +363,7 @@ async function Item({ id }) {
 }
 ```
 
-## Gerando estaticamente rotas dinâmicas
+## Gerando estaticamente rotas dinâmicas \{#statically-generating-dynamic-routes}
 
 Para fazer o prerendering de rotas dinâmicas com [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) e revalidá-las ao longo do tempo, veja o guia [Incremental Static Regeneration](/docs/app/guides/incremental-static-regeneration).
 

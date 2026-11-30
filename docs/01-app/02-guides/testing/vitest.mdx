@@ -8,7 +8,7 @@ O Vitest e o React Testing Library são frequentemente usados juntos para **Test
 
 > **Bom saber:** Como os Server Components `async` são novidade no ecossistema React, o Vitest atualmente não é compatível com eles. Embora você ainda possa executar **testes unitários** para Server Components e Client Components síncronos, recomendamos usar **testes E2E** para componentes `async`.
 
-## Início rápido
+## Início rápido \{#quickstart}
 
 Você pode usar o `create-next-app` com o exemplo [with-vitest](https://github.com/vercel/next.js/tree/canary/examples/with-vitest) do Next.js para começar rapidamente:
 
@@ -28,7 +28,7 @@ yarn create next-app --example with-vitest with-vitest-app
 bun create next-app --example with-vitest with-vitest-app
 ```
 
-## Configuração manual
+## Configuração manual \{#manual-setup}
 
 O Vitest 5 e o jsdom 31 exigem uma versão do Node.js mais nova que o [mínimo do Next.js](/docs/app/getting-started/installation#system-requirements). Use o Node.js 24.15 ou posterior na linha de release 24 para a configuração abaixo. Se você usar outra versão do Node.js, escolha versões de dependências compatíveis seguindo os [requisitos de instalação do Vitest](https://vitest.dev/guide/) e os [requisitos do jsdom](https://github.com/jsdom/jsdom#basic-usage).
 
@@ -108,7 +108,7 @@ Em seguida, adicione um script `test` ao seu `package.json`:
 
 Quando você executa `npm run test`, o Vitest fica em **watch**, observando as mudanças no projeto por padrão.
 
-## Criando seu primeiro teste unitário com Vitest
+## Criando seu primeiro teste unitário com Vitest \{#creating-your-first-vitest-unit-test}
 
 Confira se tudo está funcionando criando um teste que verifica se o componente `<Page />` renderiza um cabeçalho com sucesso:
 
@@ -220,7 +220,7 @@ test('Page', () => {
 
 </PagesOnly>
 
-## Executando seus testes
+## Executando seus testes \{#running-your-tests}
 
 Em seguida, execute o comando a seguir para rodar seus testes:
 
@@ -240,7 +240,7 @@ yarn test
 bun run test
 ```
 
-## Recursos adicionais
+## Recursos adicionais \{#additional-resources}
 
 Estes recursos podem ser úteis:
 

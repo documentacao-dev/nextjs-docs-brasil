@@ -13,7 +13,7 @@ related:
 
 O Next.js DevTools ajuda a inspecionar erros, informações de rota e estados de carregamento enquanto você executa o `next dev`. O indicador de desenvolvimento aparece por padrão no canto inferior esquerdo do seu app.
 
-## Abra o DevTools
+## Abra o DevTools \{#open-devtools}
 
 Ao iniciar o `next dev`, o **botão do Next.js DevTools** aparece como um logo circular com a letra **N**:
 
@@ -27,7 +27,7 @@ Ao iniciar o `next dev`, o **botão do Next.js DevTools** aparece como um logo c
 
 Clique no botão do Next.js DevTools para abrir o menu, ou arraste-o para outro canto se ele cobrir um controle do seu app. Enquanto o Next.js compila ou renderiza, um texto de status aparece ao lado do botão.
 
-## Explore o menu
+## Explore o menu \{#explore-the-menu}
 
 O menu do DevTools dá acesso às informações de rota, às ferramentas de depuração e às Preferences:
 
@@ -58,7 +58,7 @@ Algumas entradas aparecem somente quando são relevantes, nesta ordem:
 
 Navigation Inspector, Request Insights e Route Info estão disponíveis no App Router. O Navigation Inspector exige [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents).
 
-### Informações da rota
+### Informações da rota \{#route-information}
 
 Sem Cache Components, **Route** mostra **Static** para uma rota com [prerendering](/docs/app/glossary#prerendering) ou **Dynamic** para uma rota [renderizada em tempo de requisição](/docs/app/glossary#dynamic-rendering). Clique na entrada para ver uma explicação, ou execute [`next build --debug`](/docs/app/api-reference/cli/next#next-build-options) para verificar a saída do build.
 
@@ -69,7 +69,7 @@ Se você esperava uma rota estática:
 
 Com [Cache Components](/docs/app/getting-started/caching), a entrada Static/Dynamic fica oculta, porque uma rota pode combinar conteúdo com prerendering e conteúdo em tempo de requisição. Use o Navigation Inspector para inspecionar os estados de carregamento.
 
-## Issues e Insights
+## Issues e Insights \{#issues-and-insights}
 
 O indicador se expande quando o Next.js tem algo a informar. **Issues** mostra erros do seu app. **Insights** mostra orientações, por exemplo, quando dados sem cache bloqueiam uma navegação em um app com [Cache Components](/docs/app/getting-started/caching).
 
@@ -85,7 +85,7 @@ Selecione uma contagem para abrir a aba correspondente no painel de diagnóstico
 
 > **Bom saber:** O Next.js [valida navegações](/docs/app/guides/instant-navigation#validate-instant-navigation) em segundo plano, então um Insight pode aparecer depois que a página já está visível. Se você estiver testando um Insight esperado, aguarde o badge **Insights** ou a mensagem no console do navegador. O terminal que executa o `next dev` também registra a mensagem.
 
-### Dentro do painel de diagnósticos
+### Dentro do painel de diagnósticos \{#inside-the-diagnostics-panel}
 
 Use as setas no topo do painel, ou as teclas de seta para a esquerda e para a direita, para navegar entre os relatórios. O canto superior direito mostra a versão do Next.js e o bundler.
 
@@ -103,7 +103,7 @@ O DevTools lista os Issues de runtime na ordem em que os recebe, incluindo rejei
 - **Fonte:** Quando o DevTools consegue localizar a fonte, ele destaca a linha relevante. Escolha **Open in Editor** para ir até essa linha no seu projeto. Os Navigation Insights também podem mostrar [cards de correção](#fix-cards-in-navigation-insights) abaixo do trecho.
 - **Call Stack:** Cada frame mostra uma chamada de função. Use o ícone de editor dele para abrir a fonte, ou escolha **Show** ao lado da contagem de frames para incluir chamadas ignoradas de dependências. Se um erro envolve outro erro usando `cause`, procure em **Caused by** a mensagem e a stack originais.
 
-#### Cards de correção nos Insights de navegação
+#### Cards de correção nos Insights de navegação \{#fix-cards-in-navigation-insights}
 
 Quando a [validação do Instant Navigation](/docs/app/guides/instant-navigation#validate-instant-navigation) encontra uma operação bloqueante, procure **Ways to fix this** abaixo da fonte. Os cards dependem do que bloqueou a rota. Por exemplo, se uma requisição precisa de dados novos, **Stream** permite que o restante da página seja renderizado enquanto ela carrega. Se você pode reutilizar o resultado, escolha **Cache**.
 
@@ -132,7 +132,7 @@ Quando a [validação do Instant Navigation](/docs/app/guides/instant-navigation
 
 Clique em um card para ler o passo a passo dele. No painel, **Copy prompt** copia as instruções para aquela correção e os detalhes do diagnóstico, para compartilhar com um agente de programação. Veja o [passo a passo do Instant Navigation](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks) para um exemplo que usa streaming e cache, ou navegue pelas [mensagens de validação](/docs/messages/instant-navigation-validation).
 
-### Recolha o badge
+### Recolha o badge \{#collapse-the-badge}
 
 Clique no chevron (‹) no fim do badge para recolhê-lo ao botão do DevTools com uma contagem de diagnósticos:
 
@@ -148,7 +148,7 @@ A contagem recolhida inclui Issues e Insights. Por exemplo, um Issue e um Insigh
 
 Quando o indicador ocioso está [oculto](#show-indicator), **×** substitui o chevron e dispensa o badge de diagnóstico até que um novo diagnóstico apareça. Erros de build continuam disponíveis até que você os corrija.
 
-## Mova o badge
+## Mova o badge \{#move-the-badge}
 
 Feche os painéis do DevTools abertos e arraste o botão do Next.js DevTools para outro canto. Você também pode escolher um canto em [**Position**](#position) nas Preferences. Para definir o canto inicial do seu projeto, configure [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position).
 
@@ -161,7 +161,7 @@ if (await collapse.isVisible()) {
 }
 ```
 
-## Preferences
+## Preferences \{#preferences}
 
 Abra **Preferences** pelo menu. Cada **?** leva à seção correspondente deste guia.
 
@@ -175,19 +175,19 @@ Abra **Preferences** pelo menu. Cada **?** leva à seção correspondente deste 
 
 As configurações abaixo seguem o painel de cima para baixo.
 
-### Tema
+### Tema \{#theme}
 
 Em **Appearance**, escolha **System**, **Light** ou **Dark** para o DevTools.
 
-### Posição
+### Posição \{#position}
 
 Escolha um dos quatro cantos para o badge. Arrastar o botão do DevTools atualiza a mesma configuração. Veja [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position) para configurar o canto inicial no `next.config`.
 
-### Tamanho
+### Tamanho \{#size}
 
 Escolha **Small**, **Medium** ou **Large** para dimensionar o badge e os painéis do DevTools.
 
-### Mostrar indicador
+### Mostrar indicador \{#show-indicator}
 
 Em **Indicator**, desative **Show indicator** para ocultar o badge ocioso e dispensar os diagnósticos atuais. Novos erros e Insights continuam aparecendo, e os erros de build permanecem disponíveis.
 
@@ -203,7 +203,7 @@ Clique em **Undo** na confirmação temporária para trazer o indicador de volta
 
 Ocultar dura até o dev server reiniciar ou até que um dia se passe. Recarregue a página depois desse tempo para mostrar o indicador de novo. Para ocultar o indicador ocioso por configuração, defina [`devIndicators: false`](/docs/app/api-reference/config/next-config-js/devIndicators#hide-the-indicator). Altere essa configuração para restaurar o indicador ocioso do projeto.
 
-### Atalho do teclado
+### Atalho do teclado \{#keyboard-shortcut}
 
 Use **Shortcut** para mostrar ou ocultar o indicador. Seu navegador salva o atalho deste app. Se o atalho deixar de funcionar depois de atualizar o Next.js, grave-o novamente em **DevTools → Preferences**.
 
@@ -213,11 +213,11 @@ Use **Shortcut** para mostrar ou ocultar o indicador. Seu navegador salva o atal
 
 Clique na combinação salva para gravar uma substituta, ou no seu **×** para limpá-la. Sem um atalho gravado, a confirmação de ocultação orienta você a reiniciar o dev server para restaurar o indicador.
 
-### Reiniciar o dev server
+### Reiniciar o dev server \{#restart-dev-server}
 
 Em **Dev server**, clique em **Restart** para reiniciar o servidor a partir do navegador. Isso mantém o cache do bundler.
 
-### Redefinir o cache do bundler
+### Redefinir o cache do bundler \{#reset-bundler-cache}
 
 Clique em **Reset** para limpar o cache do sistema de arquivos do bundler e reiniciar o dev server. Use isso quando erros antigos persistirem ou quando as mudanças não aparecerem. Esta opção está disponível para bundlers que aceitam cache persistente.
 

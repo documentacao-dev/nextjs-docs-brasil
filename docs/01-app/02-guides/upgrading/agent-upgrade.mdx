@@ -15,7 +15,7 @@ Use `next upgrade --agent` para que um agente de programação atualize e verifi
 
 O comando funciona com projetos do App Router e do Pages Router. Executar [`next upgrade`](/docs/app/api-reference/cli/next#next-upgrade-options) sozinho inicia o fluxo interativo de codemods.
 
-## Iniciar uma atualização
+## Iniciar uma atualização \{#start-an-upgrade}
 
 Execute a CLI de atualização mais recente a partir do diretório do seu app:
 
@@ -31,7 +31,7 @@ npx next@canary upgrade apps/web --agent=latest
 
 Usar `next@canary` executa a ferramenta de atualização mais recente, mesmo quando o app usa uma versão mais antiga do Next.js. A CLI lê a versão instalada no app e escolhe um alvo canary somente quando o app já usa uma versão canary. Se o gerenciador de pacotes do projeto definir uma idade mínima de release, a CLI usa o canary mais recente que essa política permite.
 
-## Escolha uma política
+## Escolha uma política \{#choose-a-policy}
 
 | Política              | Comportamento                                                                                                                                              |
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -49,7 +49,7 @@ npx next@canary upgrade --agent
 
 `security` funciona com instalações estáveis. Instalações canary podem usar `latest` ou `experimental-future`. Instalações RC, beta e preview podem usar `latest` para migrar para uma versão estável mais recente. Outros canais de pré-lançamento não são aceitos.
 
-### Adote os Future Defaults
+### Adote os Future Defaults \{#adopt-future-defaults}
 
 Future Defaults são recursos que o Next.js planeja ativar por padrão, como Cache Components e Partial Prefetching. A política `experimental-future` é uma versão inicial de como as atualizações vão ajudar os apps a adotá-los, mesmo quando o app já usa a versão mais recente do Next.js. Assim, mudar para um novo padrão passa a fazer parte da atualização, em vez de ser uma migração separada.
 
@@ -63,7 +63,7 @@ Projetos com Pages Router podem usá-la para atualizações de versão, mas ela 
 
 Para adotar novos recursos hoje, use diretamente as Skills de adoção deles. Veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components#use-the-adoption-skill-recommended) e [Adotando Partial Prefetching](/docs/app/guides/adopting-partial-prefetching#use-the-adoption-skill-recommended).
 
-## O que o comando faz
+## O que o comando faz \{#what-the-command-does}
 
 Antes de iniciar uma sessão de agente, a CLI verifica a versão instalada, os metadados de release e quaisquer dados de segurança exigidos pela política selecionada. Ela para com uma explicação quando nenhuma atualização é necessária ou quando não consegue definir um alvo.
 
@@ -73,7 +73,7 @@ A tarefa também pede ao agente que salve a política escolhida como `experiment
 
 Quando você executa o comando dentro de um agente de programação, a CLI imprime a tarefa para que o agente atual a siga. Em um terminal interativo, ela pode iniciar uma sessão instalada do Codex ou do Claude Code, ou copiar a tarefa para outro agente. Em um terminal não interativo, ela apenas imprime a tarefa.
 
-## Escolha como executar o agente
+## Escolha como executar o agente \{#choose-how-to-run-the-agent}
 
 Quando você inicia o comando em um terminal interativo, ele pergunta qual agente instalado usar. Para uma nova sessão de agente, você também pode escolher o modelo, o esforço de raciocínio, se quer usar o modo de permissões Auto e se quer uma worktree separada do Git. As opções disponíveis dependem do agente selecionado e da versão da CLI.
 
@@ -114,7 +114,7 @@ Open the upgrade in a separate Git worktree?
 
 Quando você executa o comando a partir de um agente de programação já existente, ele entrega a tarefa preparada a esse agente. O agente mantém o modelo, o esforço de raciocínio e as permissões já configurados na sua sessão.
 
-## Execute atualizações agendadas no GitHub
+## Execute atualizações agendadas no GitHub \{#run-scheduled-upgrades-on-github}
 
 A atualização com agente também pode rodar automaticamente no CI com GitHub Actions. Para configurar o fluxo de trabalho, execute a CLI de atualização com `--ci` em um terminal interativo, a partir do diretório do seu app:
 
@@ -191,7 +191,7 @@ Cada execução do CI verifica se uma atualização é necessária antes de inic
 2. Caso contrário, o workflow verifica o app contra a política selecionada. Se o app já estiver atualizado para essa política, o workflow para aqui.
 3. Se houver uma atualização disponível, o agente hospedado atualiza e verifica o app. Em seguida, o workflow abre um pull request com as mudanças para revisão.
 
-## Configure os lembretes de atualização
+## Configure os lembretes de atualização \{#configure-upgrade-reminders}
 
 Os lembretes de atualização vêm ativados por padrão com a política `security`. Defina [`experimental.agentUpgrade`](/docs/app/api-reference/config/next-config-js/agentUpgrade) para escolher outra política ou desativar os lembretes:
 

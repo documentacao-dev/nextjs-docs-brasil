@@ -12,7 +12,7 @@ Ao executar `next build`, o Next.js gera um arquivo HTML por rota. Ao separar um
 
 Como o Next.js aceita esta exportação estática, ela pode ser publicada e hospedada em qualquer servidor web que consiga servir arquivos estáticos HTML/CSS/JS.
 
-## Configuração
+## Configuração \{#configuration}
 
 Para habilitar uma exportação estática, altere o modo de saída dentro de `next.config.js`:
 
@@ -46,11 +46,11 @@ Você pode usar [`getStaticProps`](/docs/pages/building-your-application/data-fe
 
 <AppOnly>
 
-## Recursos disponíveis
+## Recursos disponíveis \{#supported-features}
 
 O núcleo do Next.js foi projetado para funcionar com exportações estáticas.
 
-### Server Components
+### Server Components \{#server-components}
 
 Ao executar `next build` para gerar uma exportação estática, os Server Components usados dentro do diretório `app` serão executados durante o build, de forma semelhante à geração de sites estáticos tradicional.
 
@@ -66,7 +66,7 @@ export default async function Page() {
 }
 ```
 
-### Client Components
+### Client Components \{#client-components}
 
 Se você quiser fazer a busca de dados no cliente, pode usar um Client Component com o [SWR](https://github.com/vercel/swr) para memoizar as requisições.
 
@@ -156,7 +156,7 @@ export default function Page() {
 
 <PagesOnly>
 
-## Recursos disponíveis
+## Recursos disponíveis \{#supported-features}
 
 A maioria dos recursos principais do Next.js necessários para criar um site estático funciona, incluindo:
 
@@ -171,7 +171,7 @@ A maioria dos recursos principais do Next.js necessários para criar um site est
 
 </PagesOnly>
 
-### Otimização de imagens
+### Otimização de imagens \{#image-optimization}
 
 A [otimização de imagens](/docs/app/api-reference/components/image) pelo `next/image` pode ser usada com uma exportação estática, definindo um loader personalizado em `next.config.js`. Por exemplo, você pode otimizar imagens com um serviço como o Cloudinary:
 
@@ -236,9 +236,9 @@ export default function Page() {
 
 <AppOnly>
 
-### Route handlers
+### Route handlers \{#route-handlers}
 
-Route handlers renderizam uma resposta estática ao executar `next build`. Apenas o verbo HTTP `GET` é aceito. Isso pode ser usado para gerar arquivos estáticos HTML, JSON, TXT ou outros a partir de dados em cache ou sem cache. Para garantir que os route handlers sejam pré-renderizados, você deve marcar explicitamente o handler como estático, adicionando `export const dynamic = 'force-static'` quando uma exportação estática estiver habilitada. Por exemplo:
+Route handlers renderizam uma resposta estática ao executar `next build`. Apenas o verbo HTTP `GET` é aceito. Isso pode ser usado para gerar arquivos estáticos HTML, JSON, TXT ou outros a partir de dados em cache ou sem cache. Para garantir que os route handlers sejam prerenderizados, você deve marcar explicitamente o handler como estático, adicionando `export const dynamic = 'force-static'` quando uma exportação estática estiver habilitada. Por exemplo:
 
 ```ts filename="app/data.json/route.ts" switcher
 export const dynamic = 'force-static'
@@ -260,9 +260,9 @@ O arquivo acima, `app/data.json/route.ts`, será renderizado como um arquivo est
 
 Se você precisar ler valores dinâmicos da requisição recebida, não poderá usar uma exportação estática.
 
-### APIs do navegador
+### APIs do navegador \{#browser-apis}
 
-Client Components são pré-renderizados em HTML durante o `next build`. Como [APIs Web](https://developer.mozilla.org/docs/Web/API) como `window`, `localStorage` e `navigator` não estão disponíveis no servidor, você precisa acessar essas APIs com segurança apenas quando estiver executando no navegador. Por exemplo:
+Client Components são prerenderizados em HTML durante o `next build`. Como [APIs Web](https://developer.mozilla.org/docs/Web/API) como `window`, `localStorage` e `navigator` não estão disponíveis no servidor, você precisa acessar essas APIs com segurança apenas quando estiver executando no navegador. Por exemplo:
 
 ```jsx
 'use client';
@@ -281,7 +281,7 @@ export default function ClientComponent() {
 
 </AppOnly>
 
-## Recursos não disponíveis
+## Recursos não disponíveis \{#unsupported-features}
 
 Recursos que exigem um servidor Node.js, ou lógica dinâmica que não pode ser calculada durante o processo de build, **não** são aceitos:
 
@@ -307,7 +307,7 @@ Tentar usar qualquer um desses recursos com `next dev` resultará em um erro, se
 export const dynamic = 'error'
 ```
 
-### Com Cache Components
+### Com Cache Components \{#with-cache-components}
 
 [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) e [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) ainda não são aceitos em exportações estáticas. Desabilite `cacheComponents` e `partialPrefetching` ao usar `output: 'export'`.
 
@@ -332,7 +332,7 @@ Uma exportação estática não tem um servidor Next.js em tempo de requisição
 
 </PagesOnly>
 
-## Deploy
+## Deploy \{#deploying}
 
 Com uma exportação estática, o Next.js pode ser publicado e hospedado em qualquer servidor web que consiga servir arquivos estáticos HTML/CSS/JS.
 
@@ -376,7 +376,7 @@ server {
 
 Para fazer o deploy no GitHub Pages, use nosso [template](https://github.com/nextjs/deploy-github-pages) para criar um novo projeto ou como referência para configurar um projeto existente.
 
-## Histórico de versões
+## Histórico de versões \{#version-history}
 
 | Versão    | Mudanças                                                                                                             |
 | --------- | -------------------------------------------------------------------------------------------------------------------- |

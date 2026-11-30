@@ -16,7 +16,7 @@ Isso evita adicionar uma biblioteca para dados que nunca são revalidados no cli
 
 Use uma biblioteca de busca de dados no cliente, como [SWR](https://swr.vercel.app), [TanStack Query](https://tanstack.com/query) ou [Apollo Client](https://www.apollographql.com/docs/react), quando Client Components precisarem de um cache compartilhado no navegador. Essas bibliotecas podem adicionar revalidação ao focar a janela, polling por intervalo, deduplicação de requisições ou atualizações otimistas entre componentes.
 
-## Escolha um padrão de busca no cliente
+## Escolha um padrão de busca no cliente \{#choose-a-client-fetching-pattern}
 
 Primeiro, decida se a visualização inicial precisa de dados do servidor ou se pode esperar por uma requisição do navegador depois da hydration. Bibliotecas de busca de dados no cliente oferecem três padrões comuns:
 
@@ -32,7 +32,7 @@ Para interações guiadas pelo navegador, como autocomplete, você pode usar qua
 
 Forneça dados iniciais a partir de um [Server Component](/docs/app/getting-started/server-and-client-components) quando o servidor souber do que a renderização inicial precisa. O valor pode fazer parte da renderização inicial ou chegar em streaming pelo Suspense. A biblioteca recebe o valor no payload de React Server Components e pode continuar gerenciando-o no navegador.
 
-## Armazene em cache os dados do servidor com Cache Components (opcional)
+## Armazene em cache os dados do servidor com Cache Components (opcional) \{#cache-server-data-with-cache-components-optional}
 
 Fornecer dados iniciais e armazená-los em cache no servidor são escolhas independentes. Adicione Cache Components quando a leitura no servidor ou a visualização renderizada puderem ser reutilizadas. Quando os dois estão ativados, três camadas de cache podem armazenar dados relacionados:
 
@@ -46,7 +46,7 @@ O [prefetching](/docs/app/guides/prefetching) do Next.js pode colocar o payload 
 
 As camadas de cache mantêm políticas de validade independentes e não precisam ter durações iguais. Os identificadores de cache e a invalidação após mutações precisam permanecer coordenados entre as camadas.
 
-## Coordene as mutações
+## Coordene as mutações \{#coordinate-mutations}
 
 Server Components, bibliotecas de busca de dados e mutações gerenciam partes diferentes do fluxo de dados:
 
@@ -64,7 +64,7 @@ Depois de uma mutação, invalide qualquer leitura em cache do servidor que tenh
 | [`revalidateTag(tag, 'max')`](/docs/app/api-reference/functions/revalidateTag)         | A atualização é passiva ou dados desatualizados são aceitáveis     | Serve dados desatualizados enquanto revalida |
 | [`revalidateTag(tag, { expire: 0 })`](/docs/app/api-reference/functions/revalidateTag) | Um webhook ou sistema externo exige expiração imediata              | Aguarda dados novos                          |
 
-## Aplique estes padrões com SWR ou TanStack Query
+## Aplique estes padrões com SWR ou TanStack Query \{#apply-these-patterns-with-swr-or-tanstack-query}
 
 - [Busca de dados no cliente com SWR](/docs/app/guides/client-side-data-fetching/swr)
 - [Busca de dados no cliente com TanStack Query](/docs/app/guides/client-side-data-fetching/tanstack-query)

@@ -14,7 +14,7 @@ Este guia explica como o prefetching funciona, o que o Next.js faz de prefetch p
 
 > **Usando Partial Prefetching?** Com o [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) habilitado, o `<Link>` passa a fazer prefetch, por padrão, de um [App Shell](/docs/app/glossary#app-shell) por rota, em vez da página inteira. Veja [Partial Prefetching](#partial-prefetching) abaixo e [Adotando o Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para o caminho de adoção.
 
-## Como o prefetching funciona?
+## Como o prefetching funciona? \{#how-does-prefetching-work}
 
 Ao navegar entre rotas, o navegador solicita os recursos da página, como arquivos HTML e JavaScript. O prefetching é o processo de buscar esses recursos _antecipadamente_, antes de você navegar para uma nova rota.
 
@@ -22,11 +22,11 @@ O Next.js divide automaticamente seu app em pequenos chunks de JavaScript com ba
 
 Ao navegar para a nova página, não há recarregamento completo da página nem spinner de carregamento do navegador. Em vez disso, o Next.js faz uma [transição no lado do cliente](/docs/app/getting-started/linking-and-navigating#client-side-transitions), o que torna a navegação entre páginas instantânea.
 
-## O que o Next.js faz prefetch automaticamente
+## O que o Next.js faz prefetch automaticamente \{#what-nextjs-prefetches-automatically}
 
 O Next.js faz prefetch automaticamente em produção. Conforme cada `<Link>` entra na viewport, o Next.js faz prefetch da rota por trás dele e agenda o trabalho para que uma página cheia de links não sobrecarregue a rede. Quanto de cada rota é buscado antecipadamente depende de a rota ser estática ou dinâmica, e muda quando o [Partial Prefetching](#partial-prefetching) está habilitado.
 
-### Prefetching de rotas estáticas e dinâmicas
+### Prefetching de rotas estáticas e dinâmicas \{#prefetching-static-vs-dynamic-routes}
 
 Sem Cache Components, uma rota estática recebe prefetch completo, enquanto uma rota dinâmica é ignorada, a menos que tenha um limite [`loading.js`](/docs/app/api-reference/file-conventions/loading).
 
@@ -38,7 +38,7 @@ Sem Cache Components, uma rota estática recebe prefetch completo, enquanto uma 
 
 > **Bom saber:** Durante a navegação inicial, o navegador busca o HTML, o JavaScript e o payload do React Server Components (RSC). Nas navegações seguintes, o navegador busca o payload RSC dos Server Components e o bundle JS dos Client Components.
 
-### Prefetch automático
+### Prefetch automático \{#automatic-prefetch}
 
 ```tsx filename="app/ui/nav-link.tsx" switcher
 import Link from 'next/link'
@@ -63,7 +63,7 @@ export default function NavLink() {
 
 O prefetch automático roda apenas em produção. Desative-o com `prefetch={false}` ou use o wrapper em [Prefetch desabilitado](#disabled-prefetch).
 
-### Agendamento do prefetch
+### Agendamento do prefetch \{#prefetch-scheduling}
 
 O Next.js mantém uma pequena fila de tarefas, que faz o prefetch na seguinte ordem:
 
@@ -76,27 +76,27 @@ O agendador prioriza as navegações prováveis, minimizando downloads desnecess
 
 > **Bom saber**: Com a configuração **experimental** [`useOffline`](/docs/app/guides/offline-support) habilitada, os prefetches pendentes são retomados por esta fila quando o app recupera a conexão.
 
-### Client cache
+### Client cache \{#client-cache}
 
-O Next.js armazena os payloads de React Server Components pré-buscados em memória, indexados por segmentos de rota. Ao navegar entre rotas irmãs (por exemplo, `/dashboard/settings` → `/dashboard/analytics`), o Next.js reutiliza o layout pai e busca apenas a página final atualizada.
+O Next.js armazena os payloads de React Server Components com prefetch em memória, indexados por segmentos de rota. Ao navegar entre rotas irmãs (por exemplo, `/dashboard/settings` → `/dashboard/analytics`), o Next.js reutiliza o layout pai e busca apenas a página final atualizada.
 
-### Partial Prefetching
+### Partial Prefetching \{#partial-prefetching}
 
 Com o [Partial Prefetching](/docs/app/glossary#partial-prefetching) habilitado pela configuração [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) (que exige [Cache Components](/docs/app/getting-started/caching)), o prefetching deixa o modelo tudo ou nada descrito acima e passa a usar um [App Shell](/docs/app/glossary#app-shell) por rota:
 
 - **Um shell por rota, compartilhado entre os links.** O `<Link>` faz prefetch do App Shell da rota, que contém sua saída estática e de sessão. Qualquer número de links para a mesma rota reutiliza esse único shell, buscado uma vez quando o primeiro link entra na viewport. Assim, uma página com muitos links faz menos requisições de prefetch do que se fizesse prefetch de cada rota por completo.
 - **O restante é transmitido.** Dados sem cache são transmitidos em streaming após a navegação, atrás dos limites `<Suspense>` do shell. Um link também pode resolver os dados de URL (`searchParams`, `params`) no momento do prefetch com [`prefetch={true}`](/docs/app/guides/optimizing-prefetching).
-- **Invalidações imediatas limpam os prefetches.** Invalidações de dados feitas por Server Actions (`updateTag`, `revalidatePath` ou `revalidateTag` com expiração imediata) limpam as rotas pré-buscadas. Veja o [comportamento do client cache](/docs/app/api-reference/functions/cacheLife#client-cache-behavior) para as diferenças entre as APIs de revalidação.
+- **Invalidações imediatas limpam os prefetches.** Invalidações de dados feitas por Server Actions (`updateTag`, `revalidatePath` ou `revalidateTag` com expiração imediata) limpam as rotas com prefetch. Veja o [comportamento do client cache](/docs/app/api-reference/functions/cacheLife#client-cache-behavior) para as diferenças entre as APIs de revalidação.
 
 Veja [Adotando o Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para a mudança de comportamento e o caminho de adoção recomendado. Veja [Otimizando o prefetching](/docs/app/guides/optimizing-prefetching) para resolver conteúdo específico de URL em cache antes da navegação com `prefetch={true}`.
 
-## Controlando o prefetching
+## Controlando o prefetching \{#controlling-prefetching}
 
 O Next.js faz prefetch com padrões que você pode ajustar por link, quando eles não se encaixam no seu orçamento de recursos ou nos seus padrões de navegação.
 
-### Prefetch manual
+### Prefetch manual \{#manual-prefetch}
 
-Para fazer prefetch manualmente, importe o hook `useRouter` de `next/navigation` e chame `router.prefetch()` para pré-aquecer rotas fora da viewport ou em resposta a analytics, hover ou scroll.
+Para fazer prefetch manualmente, importe o hook `useRouter` de `next/navigation` e chame `router.prefetch()` para aquecer rotas fora da viewport ou em resposta a analytics, hover ou scroll.
 
 Com o [Partial Prefetching](#partial-prefetching), `router.prefetch(href)` requisita o mesmo App Shell de um `<Link>` padrão. Passe `{ kind: 'full' }` para também requisitar a etapa por link, equivalente a `<Link prefetch={true}>`. A etapa por link pode incluir conteúdo cacheável abaixo de [`await prefetch()`](/docs/app/api-reference/functions/prefetch).
 
@@ -120,7 +120,7 @@ export function PricingCard() {
 
 Para fazer prefetch de uma URL quando um componente carrega, veja [Estendendo ou ejetando o link](#extending-or-ejecting-link).
 
-### Prefetch disparado por hover
+### Prefetch disparado por hover \{#hover-triggered-prefetch}
 
 > **Prossiga com cuidado:** Estender o `Link` faz você assumir a manutenção do prefetching, da invalidação de cache e de questões de acessibilidade. Faça isso apenas quando os padrões não forem suficientes.
 
@@ -155,9 +155,9 @@ export function HoverPrefetchLink({
 
 `prefetch={null}` restaura o prefetch padrão quando o usuário demonstra intenção.
 
-Com o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), use `prefetch={active ? true : 'auto'}`. O valor `'auto'` mantém o App Shell compartilhado pré-buscado antes de o usuário demonstrar intenção, enquanto `true` resolve o conteúdo específico de URL em cache antes da navegação, depois que ele demonstra. Usar `false` antes da intenção desabilita o prefetch do App Shell.
+Com o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), use `prefetch={active ? true : 'auto'}`. O valor `'auto'` mantém o App Shell compartilhado com prefetch feito antes de o usuário demonstrar intenção, enquanto `true` resolve o conteúdo específico de URL em cache antes da navegação, depois que ele demonstra. Usar `false` antes da intenção desabilita o prefetch do App Shell.
 
-### Estendendo ou ejetando o link
+### Estendendo ou ejetando o link \{#extending-or-ejecting-link}
 
 Você pode estender o componente `<Link>` para criar sua própria estratégia de prefetching. Por exemplo, usando a biblioteca [ForesightJS](https://foresightjs.com/docs/integrations/nextjs), que faz prefetch de links prevendo a direção do cursor do usuário.
 
@@ -207,7 +207,7 @@ O Next.js invoca o [`onInvalidate`](/docs/app/api-reference/functions/use-router
 
 > **Bom saber:** Uma tag `a` dispara uma navegação completa da página. Use `onClick` para evitar isso e, em seguida, chame `router.push` para navegar no cliente.
 
-### Prefetch desabilitado
+### Prefetch desabilitado \{#disabled-prefetch}
 
 Você pode desabilitar totalmente o prefetching de certas rotas, para um controle mais fino do consumo de recursos.
 
@@ -226,9 +226,9 @@ function NoPrefetchLink({
 
 Por exemplo, você ainda pode querer usar o `<Link>` de forma consistente no seu app, mas os links do rodapé podem não precisar de prefetch ao entrar na viewport.
 
-## Solução de problemas
+## Solução de problemas \{#troubleshooting}
 
-### Disparando efeitos colaterais indesejados durante o prefetching
+### Disparando efeitos colaterais indesejados durante o prefetching \{#triggering-unwanted-side-effects-during-prefetching}
 
 Se seus layouts ou páginas não forem [puros](https://react.dev/learn/keeping-components-pure#purity-components-as-formulas) e tiverem efeitos colaterais (por exemplo, rastrear analytics), o Next.js pode executá-los quando a rota recebe prefetch, e não quando o usuário visita a página.
 
@@ -316,7 +316,7 @@ export default function Layout({ children }) {
 }
 ```
 
-### Evitando prefetches demais
+### Evitando prefetches demais \{#preventing-too-many-prefetches}
 
 O Next.js faz prefetch automaticamente dos links na viewport ao usar o componente `<Link>`.
 

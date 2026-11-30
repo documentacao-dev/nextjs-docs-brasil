@@ -1,36 +1,36 @@
 ---
-title: How to set up instrumentation with OpenTelemetry
+title: Como configurar a instrumentação com OpenTelemetry
 nav_title: OpenTelemetry
-description: Learn how to instrument your Next.js app with OpenTelemetry.
+description: Aprenda a instrumentar seu app Next.js com OpenTelemetry.
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-Observability is crucial for understanding and optimizing the behavior and performance of your Next.js app.
+A observabilidade é essencial para entender e otimizar o comportamento e o desempenho do seu app Next.js.
 
-As applications become more complex, it becomes increasingly difficult to identify and diagnose issues that may arise. By leveraging observability tools, such as logging and metrics, developers can gain insights into their application's behavior and identify areas for optimization. With observability, developers can proactively address issues before they become major problems and provide a better user experience. Therefore, it is highly recommended to use observability in your Next.js applications to improve performance, optimize resources, and enhance user experience.
+Conforme os apps ficam mais complexos, fica cada vez mais difícil identificar e diagnosticar os problemas que podem surgir. Ao usar ferramentas de observabilidade, como logs e métricas, os desenvolvedores podem obter insights sobre o comportamento do app e identificar áreas para otimização. Com a observabilidade, os desenvolvedores podem resolver problemas de forma proativa, antes que se tornem grandes problemas, e oferecer uma melhor experiência ao usuário. Por isso, é altamente recomendável usar observabilidade nos seus apps Next.js para melhorar o desempenho, otimizar recursos e aprimorar a experiência do usuário.
 
-We recommend using OpenTelemetry for instrumenting your apps.
-It's a platform-agnostic way to instrument apps that allows you to change your observability provider without changing your code.
-Read [Official OpenTelemetry docs](https://opentelemetry.io/docs/) for more information about OpenTelemetry and how it works.
+Recomendamos usar o OpenTelemetry para instrumentar seus apps.
+É uma forma de instrumentar apps independente de plataforma, que permite trocar seu provedor de observabilidade sem mudar seu código.
+Leia a [documentação oficial do OpenTelemetry](https://opentelemetry.io/docs/) para mais informações sobre o OpenTelemetry e como ele funciona.
 
-This documentation uses terms like _Span_, _Trace_ or _Exporter_ throughout this doc, all of which can be found in [the OpenTelemetry Observability Primer](https://opentelemetry.io/docs/concepts/observability-primer/).
+Esta documentação usa termos como _Span_, _Trace_ ou _Exporter_ ao longo do texto, todos explicados no [Primer de observabilidade do OpenTelemetry](https://opentelemetry.io/docs/concepts/observability-primer/).
 
-Next.js supports OpenTelemetry instrumentation out of the box, which means that we already instrumented Next.js itself.
+O Next.js já vem com instrumentação do OpenTelemetry, o que significa que o próprio Next.js já está instrumentado.
 
 <PagesOnly>
-  When you enable OpenTelemetry we will automatically wrap all your code like
-  `getStaticProps` in _spans_ with helpful attributes.
+  Quando você habilita o OpenTelemetry, envolvemos automaticamente todo o seu
+  código, como `getStaticProps`, em _spans_ com atributos úteis.
 </PagesOnly>
 
-## Getting Started
+## Primeiros passos \{#getting-started}
 
-OpenTelemetry is extensible but setting it up properly can be quite verbose.
-That's why we prepared a package `@vercel/otel` that helps you get started quickly.
+O OpenTelemetry é extensível, mas configurá-lo corretamente pode ser bastante verboso.
+Por isso, preparamos o pacote `@vercel/otel`, que ajuda você a começar rapidamente.
 
-### Using `@vercel/otel`
+### Usando o `@vercel/otel` \{#using-vercelotel}
 
-To get started, install the following packages:
+Para começar, instale os seguintes pacotes:
 
 ```bash package="pnpm"
 pnpm add @vercel/otel @opentelemetry/sdk-logs @opentelemetry/api-logs @opentelemetry/instrumentation
@@ -50,13 +50,13 @@ bun add @vercel/otel @opentelemetry/sdk-logs @opentelemetry/api-logs @openteleme
 
 <AppOnly>
 
-Next, create a custom [`instrumentation.ts`](/docs/app/guides/instrumentation) (or `.js`) file in the **root directory** of the project (or inside `src` folder if using one):
+Em seguida, crie um arquivo [`instrumentation.ts`](/docs/app/guides/instrumentation) personalizado (ou `.js`) na **pasta raiz** do projeto (ou dentro da pasta `src`, se você usar uma):
 
 </AppOnly>
 
 <PagesOnly>
 
-Next, create a custom [`instrumentation.ts`](/docs/pages/guides/instrumentation) (or `.js`) file in the **root directory** of the project (or inside `src` folder if using one):
+Em seguida, crie um arquivo [`instrumentation.ts`](/docs/pages/guides/instrumentation) personalizado (ou `.js`) na **pasta raiz** do projeto (ou dentro da pasta `src`, se você usar uma):
 
 </PagesOnly>
 
@@ -76,33 +76,33 @@ export function register() {
 }
 ```
 
-See the [`@vercel/otel` documentation](https://www.npmjs.com/package/@vercel/otel) for additional configuration options.
+Veja a [documentação do `@vercel/otel`](https://www.npmjs.com/package/@vercel/otel) para outras opções de configuração.
 
 <AppOnly>
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - The `instrumentation` file should be in the root of your project and not inside the `app` or `pages` directory. If you're using the `src` folder, then place the file inside `src` alongside `pages` and `app`.
-> - If you use the [`pageExtensions` config option](/docs/app/api-reference/config/next-config-js/pageExtensions) to add a suffix, you will also need to update the `instrumentation` filename to match.
-> - We have created a basic [with-opentelemetry](https://github.com/vercel/next.js/tree/canary/examples/with-opentelemetry) example that you can use.
+> - O arquivo `instrumentation` deve estar na raiz do projeto, e não dentro dos diretórios `app` ou `pages`. Se você usar a pasta `src`, coloque o arquivo dentro de `src`, junto com `pages` e `app`.
+> - Se você usar a opção de configuração [`pageExtensions`](/docs/app/api-reference/config/next-config-js/pageExtensions) para adicionar um sufixo, também precisará atualizar o nome do arquivo `instrumentation` para corresponder.
+> - Criamos um exemplo básico do [with-opentelemetry](https://github.com/vercel/next.js/tree/canary/examples/with-opentelemetry) que você pode usar.
 
 </AppOnly>
 
 <PagesOnly>
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - The `instrumentation` file should be in the root of your project and not inside the `app` or `pages` directory. If you're using the `src` folder, then place the file inside `src` alongside `pages` and `app`.
-> - If you use the [`pageExtensions` config option](/docs/pages/api-reference/config/next-config-js/pageExtensions) to add a suffix, you will also need to update the `instrumentation` filename to match.
-> - We have created a basic [with-opentelemetry](https://github.com/vercel/next.js/tree/canary/examples/with-opentelemetry) example that you can use.
+> - O arquivo `instrumentation` deve estar na raiz do projeto, e não dentro dos diretórios `app` ou `pages`. Se você usar a pasta `src`, coloque o arquivo dentro de `src`, junto com `pages` e `app`.
+> - Se você usar a opção de configuração [`pageExtensions`](/docs/pages/api-reference/config/next-config-js/pageExtensions) para adicionar um sufixo, também precisará atualizar o nome do arquivo `instrumentation` para corresponder.
+> - Criamos um exemplo básico do [with-opentelemetry](https://github.com/vercel/next.js/tree/canary/examples/with-opentelemetry) que você pode usar.
 
 </PagesOnly>
 
-### Manual OpenTelemetry configuration
+### Configuração manual do OpenTelemetry \{#manual-opentelemetry-configuration}
 
-The `@vercel/otel` package provides many configuration options and should serve most of common use cases. But if it doesn't suit your needs, you can configure OpenTelemetry manually.
+O pacote `@vercel/otel` oferece muitas opções de configuração e deve atender à maioria dos casos de uso comuns. Mas, se ele não atender às suas necessidades, você pode configurar o OpenTelemetry manualmente.
 
-Firstly you need to install OpenTelemetry packages:
+Primeiro, você precisa instalar os pacotes do OpenTelemetry:
 
 ```bash package="pnpm"
 pnpm add @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/semantic-conventions @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-http
@@ -120,8 +120,8 @@ yarn add @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/semanti
 bun add @opentelemetry/sdk-node @opentelemetry/resources @opentelemetry/semantic-conventions @opentelemetry/sdk-trace-node @opentelemetry/exporter-trace-otlp-http
 ```
 
-Now you can initialize `NodeSDK` in your `instrumentation.ts`.
-Unlike `@vercel/otel`, `NodeSDK` is not compatible with edge runtime, so you need to make sure that you are importing them only when `process.env.NEXT_RUNTIME === 'nodejs'`. We recommend creating a new file `instrumentation.node.ts` which you conditionally import only when using node:
+Agora você pode inicializar o `NodeSDK` no seu `instrumentation.ts`.
+Diferente do `@vercel/otel`, o `NodeSDK` não é compatível com o edge runtime, então é preciso garantir que você só o importe quando `process.env.NEXT_RUNTIME === 'nodejs'`. Recomendamos criar um novo arquivo `instrumentation.node.ts`, que você importa condicionalmente apenas ao usar Node:
 
 ```ts filename="instrumentation.ts" switcher
 export async function register() {
@@ -171,47 +171,47 @@ const sdk = new NodeSDK({
 sdk.start()
 ```
 
-Doing this is equivalent to using `@vercel/otel`, but it's possible to modify and extend some features that are not exposed by the `@vercel/otel`. If edge runtime support is necessary, you will have to use `@vercel/otel`.
+Fazer isso equivale a usar o `@vercel/otel`, mas é possível modificar e estender alguns recursos que não são expostos pelo `@vercel/otel`. Se for necessário usar o edge runtime, você terá que usar o `@vercel/otel`.
 
-## Testing your instrumentation
+## Testando sua instrumentação \{#testing-your-instrumentation}
 
-You need an OpenTelemetry collector with a compatible backend to test OpenTelemetry traces locally.
-We recommend using our [OpenTelemetry dev environment](https://github.com/vercel/opentelemetry-collector-dev-setup).
+Você precisa de um coletor do OpenTelemetry com um backend compatível para testar os traces do OpenTelemetry localmente.
+Recomendamos usar nosso [ambiente de desenvolvimento do OpenTelemetry](https://github.com/vercel/opentelemetry-collector-dev-setup).
 
-If everything works well you should be able to see the root server span labeled as `GET /requested/pathname`.
-All other spans from that particular trace will be nested under it.
+Se tudo funcionar bem, você deverá ver o span raiz do servidor com o rótulo `GET /requested/pathname`.
+Todos os outros spans desse trace ficarão aninhados abaixo dele.
 
-Next.js traces more spans than are emitted by default.
-To see more spans, you must set `NEXT_OTEL_VERBOSE=1`.
+O Next.js gera mais spans do que os emitidos por padrão.
+Para ver mais spans, defina `NEXT_OTEL_VERBOSE=1`.
 
-## Deployment
+## Deploy \{#deployment}
 
-### Using OpenTelemetry Collector
+### Usando o OpenTelemetry Collector \{#using-opentelemetry-collector}
 
-When you are deploying with OpenTelemetry Collector, you can use `@vercel/otel`.
-It will work both on Vercel and when self-hosted.
+Ao fazer o deploy com o OpenTelemetry Collector, você pode usar o `@vercel/otel`.
+Ele funciona tanto na Vercel quanto em self-hosting.
 
-#### Deploying on Vercel
+#### Deploy na Vercel \{#deploying-on-vercel}
 
-We made sure that OpenTelemetry works out of the box on Vercel.
+Garantimos que o OpenTelemetry funcione automaticamente na Vercel.
 
-Follow [Vercel documentation](https://vercel.com/docs/tracing/instrumentation) to connect your project to an observability provider.
+Siga a [documentação da Vercel](https://vercel.com/docs/tracing/instrumentation) para conectar seu projeto a um provedor de observabilidade.
 
-#### Self-hosting
+#### Self-hosting \{#self-hosting}
 
-Deploying to other platforms is also straightforward. You will need to spin up your own OpenTelemetry Collector to receive and process the telemetry data from your Next.js app.
+Fazer o deploy em outras plataformas também é simples. Você precisará configurar seu próprio OpenTelemetry Collector para receber e processar os dados de telemetria do seu app Next.js.
 
-To do this, follow the [OpenTelemetry Collector Getting Started guide](https://opentelemetry.io/docs/collector/getting-started/), which will walk you through setting up the collector and configuring it to receive data from your Next.js app.
+Para isso, siga o [guia de primeiros passos do OpenTelemetry Collector](https://opentelemetry.io/docs/collector/getting-started/), que orienta a configuração do coletor para receber dados do seu app Next.js.
 
-Once you have your collector up and running, you can deploy your Next.js app to your chosen platform following their respective deployment guides.
+Quando o coletor estiver em execução, você pode fazer o deploy do seu app Next.js na plataforma escolhida, seguindo os respectivos guias de deploy.
 
-### Custom Exporters
+### Exporters personalizados \{#custom-exporters}
 
-OpenTelemetry Collector is not necessary. You can use a custom OpenTelemetry exporter with [`@vercel/otel`](#using-vercelotel) or [manual OpenTelemetry configuration](#manual-opentelemetry-configuration).
+O OpenTelemetry Collector não é obrigatório. Você pode usar um exporter personalizado do OpenTelemetry com o [`@vercel/otel`](#using-vercelotel) ou com a [configuração manual do OpenTelemetry](#manual-opentelemetry-configuration).
 
-## Custom Spans
+## Spans personalizados \{#custom-spans}
 
-You can add a custom span with [OpenTelemetry APIs](https://opentelemetry.io/docs/instrumentation/js/instrumentation).
+Você pode adicionar um span personalizado com as [APIs do OpenTelemetry](https://opentelemetry.io/docs/instrumentation/js/instrumentation).
 
 ```bash package="pnpm"
 pnpm add @opentelemetry/api
@@ -229,7 +229,7 @@ yarn add @opentelemetry/api
 bun add @opentelemetry/api
 ```
 
-The following example demonstrates a function that fetches GitHub stars and adds a custom `fetchGithubStars` span to track the fetch request's result:
+O exemplo a seguir demonstra uma função que busca as estrelas do GitHub e adiciona um span `fetchGithubStars` personalizado para registrar o resultado da requisição fetch:
 
 ```ts
 import { trace } from '@opentelemetry/api'
@@ -247,173 +247,175 @@ export async function fetchGithubStars() {
 }
 ```
 
-The `register` function will execute before your code runs in a new environment.
-After that, spans you create while handling a request are added to that request's trace.
+A função `register` será executada antes do seu código rodar em um novo ambiente.
+Depois disso, os spans criados ao processar uma requisição são adicionados ao trace daquela requisição.
 
-> **Good to know**: Spans created while the `instrumentation` file is loaded, or inside `register`, don't automatically join a request trace. Spans started before the tracer provider is installed (for example, at the top level of the file before `registerOTel` runs) are not recorded, and spans started inside `register` after `registerOTel` (or your OpenTelemetry SDK) has started typically become separate root traces. To trace work as part of a request, create the span in code that runs while handling the request, such as when rendering a page or in a Route Handler or API Route.
+> **Bom saber:** Spans criados enquanto o arquivo `instrumentation` é carregado, ou dentro de `register`, não entram automaticamente no trace de uma requisição. Spans iniciados antes de o provedor de tracing ser instalado (por exemplo, no nível superior do arquivo, antes de `registerOTel` rodar) não são registrados, e spans iniciados dentro de `register`, depois que `registerOTel` (ou seu SDK do OpenTelemetry) foi iniciado, normalmente se tornam traces raiz separados. Para rastrear um trabalho como parte de uma requisição, crie o span no código que roda ao processar a requisição, como ao renderizar uma página ou em um Route Handler ou API Route.
 
-## Default Spans in Next.js
+## Spans padrão no Next.js \{#default-spans-in-nextjs}
 
-Next.js automatically instruments several spans for you to provide useful insights into your application's performance.
+O Next.js instrumenta automaticamente vários spans para oferecer insights úteis sobre o desempenho do seu app.
 
-Attributes on spans follow [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/). We also add some custom attributes under the `next` namespace:
+Os atributos dos spans seguem as [convenções semânticas do OpenTelemetry](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/). Também adicionamos alguns atributos personalizados no namespace `next`:
 
-- `next.span_name` - duplicates span name
-- `next.span_type` - each span type has a unique identifier
-- `next.route` - The route pattern of the request (e.g., `/[param]/user`).
-- `next.rsc` (true/false) - Whether the request is an RSC request, such as prefetch.
+- `next.span_name` - duplica o nome do span
+- `next.span_type` - cada tipo de span tem um identificador único
+- `next.route` - o padrão de rota da requisição (por exemplo, `/[param]/user`).
+- `next.rsc` (true/false) - se a requisição é uma requisição RSC, como um prefetch.
 - `next.page`
-  - This is an internal value used by an app router.
-  - You can think about it as a route to a special file (like `page.ts`, `layout.ts`, `loading.ts` and others)
-  - It can be used as a unique identifier only when paired with `next.route` because `/layout` can be used to identify both `/(groupA)/layout.ts` and `/(groupB)/layout.ts`
+  - Este é um valor interno usado pelo App Router.
+  - Você pode pensar nele como uma rota para um arquivo especial (como `page.ts`, `layout.ts`, `loading.ts` e outros).
+  - Ele só pode ser usado como identificador único quando combinado com `next.route`, porque `/layout` pode identificar tanto `/(groupA)/layout.ts` quanto `/(groupB)/layout.ts`.
 
-### `[http.method] [next.route]`
+### `[http.method] [next.route]` \{#httpmethod-nextroute}
 
 - `next.span_type`: `BaseServer.handleRequest`
 
-This span represents the root span for each incoming request to your Next.js application. It tracks the HTTP method, route, target, and status code of the request.
+Este span representa o span raiz de cada requisição recebida pela sua aplicação Next.js. Ele registra o método HTTP, a rota, o alvo e o código de status da requisição.
 
-Attributes:
+Atributos:
 
-- [Common HTTP attributes](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#common-attributes)
+- [Atributos HTTP comuns](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#common-attributes)
   - `http.method`
   - `http.status_code`
-- [Server HTTP attributes](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#http-server-semantic-conventions)
+- [Atributos HTTP do servidor](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#http-server-semantic-conventions)
   - `http.route`
   - `http.target`
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `render route (app) [next.route]`
+### `render route (app) [next.route]` \{#render-route-app-nextroute}
 
 - `next.span_type`: `AppRender.getBodyResult`.
 
-This span represents the process of rendering a route in the app router.
+Este span representa o processo de renderização de uma rota no App Router.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `validate route (app) [next.route]`
+### `validate route (app) [next.route]` \{#validate-route-app-nextroute}
 
 - `next.span_type`: `AppRender.devValidation`
 
-This span represents the validation `next dev` runs in the background after rendering a route with [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents). It runs after the response has finished, so it is the root of a trace of its own, with a link to the `render route (app) [next.route]` span of the render it validates. The spans of the validation render are its children.
+Este span representa a validação que o `next dev` executa em segundo plano após renderizar uma rota com [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents). Ele roda depois que a resposta foi concluída, então é a raiz de um trace próprio, com um link para o span `render route (app) [next.route]` da renderização que ele valida. Os spans da renderização de validação são seus filhos.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `fetch [http.method] [http.url]`
+### `fetch [http.method] [http.url]` \{#fetch-httpmethod-httpurl}
 
 - `next.span_type`: `AppRender.fetch`
 
-This span represents the fetch request executed in your code.
+Este span representa a requisição fetch executada no seu código.
 
-Attributes:
+Atributos:
 
-- [Common HTTP attributes](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#common-attributes)
+- [Atributos HTTP comuns](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#common-attributes)
   - `http.method`
-- [Client HTTP attributes](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#http-client)
+- [Atributos HTTP do cliente](https://opentelemetry.io/docs/reference/specification/trace/semantic_conventions/http/#http-client)
   - `http.url`
   - `net.peer.name`
-  - `net.peer.port` (only if specified)
+  - `net.peer.port` (somente se especificado)
 - `next.span_name`
 - `next.span_type`
 
-This span can be turned off by setting `NEXT_OTEL_FETCH_DISABLED=1` in your environment. This is useful when you want to use a custom fetch instrumentation library.
+Este span pode ser desligado definindo `NEXT_OTEL_FETCH_DISABLED=1` no seu ambiente. Isso é útil quando você quer usar uma biblioteca personalizada de instrumentação de fetch.
 
-### `executing api route (app) [next.route]`
+### `executing api route (app) [next.route]` \{#executing-api-route-app-nextroute}
 
 - `next.span_type`: `AppRouteRouteHandlers.runHandler`.
 
-This span represents the execution of an API Route Handler in the app router.
+Este span representa a execução de um Route Handler de API no App Router.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `getServerSideProps [next.route]`
+### `getServerSideProps [next.route]` \{#getserversideprops-nextroute}
 
 - `next.span_type`: `Render.getServerSideProps`.
 
-This span represents the execution of `getServerSideProps` for a specific route.
+Este span representa a execução de `getServerSideProps` para uma rota específica.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `getStaticProps [next.route]`
+### `getStaticProps [next.route]` \{#getstaticprops-nextroute}
 
 - `next.span_type`: `Render.getStaticProps`.
 
-This span represents the execution of `getStaticProps` for a specific route.
+Este span representa a execução de `getStaticProps` para uma rota específica.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `render route (pages) [next.route]`
+### `render route (pages) [next.route]` \{#render-route-pages-nextroute}
 
 - `next.span_type`: `Render.renderDocument`.
 
-This span represents the process of rendering the document for a specific route.
+Este span representa o processo de renderização do documento de uma rota específica.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `generateMetadata [next.page]`
+### `generateMetadata [next.page]` \{#generatemetadata-nextpage}
 
 - `next.span_type`: `ResolveMetadata.generateMetadata`.
 
-This span represents the process of generating metadata for a specific page (a single route can have multiple of these spans).
+Este span representa o processo de geração de metadados de uma página específica (uma única rota pode ter vários desses spans).
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.page`
 
-### `resolve page components`
+### `resolve page components` \{#resolve-page-components}
 
 - `next.span_type`: `NextNodeServer.findPageComponents`.
 
-This span represents the process of resolving page components for a specific page.
+Este span representa o processo de resolução dos componentes de página de uma página específica.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.route`
 
-### `resolve segment modules`
+### `resolve segment modules` \{#resolve-segment-modules}
 
 - `next.span_type`: `NextNodeServer.getLayoutOrPageModule`.
 
-This span represents loading of code modules for a layout or a page.
+Este span representa o carregamento dos módulos de código de um layout ou de uma página.
 
-Attributes:
+Atributos:
 
 - `next.span_name`
 - `next.span_type`
 - `next.segment`
 
-### `start response`
+### `start response` \{#start-response}
 
 - `next.span_type`: `NextNodeServer.startResponse`.
 
-This zero-length span represents the time when the first byte has been sent in the response.
+Este span de duração zero representa o momento em que o primeiro byte foi enviado na resposta.
+
+{/* ia-translate: true */}

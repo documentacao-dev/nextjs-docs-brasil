@@ -6,7 +6,7 @@ description: Atualize seu app Next.js da versão 13 para a 14.
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-## Atualizando da versão 13 para a 14
+## Atualizando da versão 13 para a 14 \{#upgrading-from-13-to-14}
 
 Para atualizar para o Next.js versão 14, execute o comando a seguir usando seu gerenciador de pacotes preferido:
 
@@ -28,7 +28,7 @@ bun add next@next-14 react@18 react-dom@18 && bun add eslint-config-next@next-14
 
 > **Bom saber:** Se você usa TypeScript, garanta também que atualize `@types/react` e `@types/react-dom` para as versões mais recentes.
 
-### Resumo da v14
+### Resumo da v14 \{#v14-summary}
 
 - A versão mínima do Node.js foi elevada de 16.14 para 18.17, já que a 16.x chegou ao fim da vida útil.
 - O comando `next export` foi removido em favor da configuração `output: 'export'`. Consulte a [documentação](https://nextjs.org/docs/app/guides/static-exports) para mais informações.
@@ -36,7 +36,7 @@ bun add next@next-14 react@18 react-dom@18 && bun add eslint-config-next@next-14
 - O pacote `@next/font` foi totalmente removido em favor do `next/font` integrado. Um [codemod está disponível](/docs/app/guides/upgrading/codemods#built-in-next-font) para renomear seus imports de forma segura e automática.
 - O alvo WASM do `next-swc` foi removido.
 
-## Revise a checklist de migração
+## Revise a checklist de migração \{#review-migration-checklist}
 
 - [ ] O app usa Node.js 18.17 ou mais recente e dependências e tipos compatíveis com React 18.
 - [ ] Exports estáticos usam `output: 'export'` e `next build` em vez de `next export`.
