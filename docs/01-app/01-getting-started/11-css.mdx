@@ -25,25 +25,58 @@ O [Tailwind CSS](https://tailwindcss.com/) é um framework CSS utility-first que
 
 <AppOnly>
 
-Instale o Tailwind CSS:
+Instale o Tailwind CSS e o loader do Turbopack:
 
 ```bash package="pnpm"
-pnpm add -D tailwindcss @tailwindcss/postcss
+pnpm add -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="npm"
-npm install -D tailwindcss @tailwindcss/postcss
+npm install -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="yarn"
-yarn add -D tailwindcss @tailwindcss/postcss
+yarn add -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="bun"
-bun add -D tailwindcss @tailwindcss/postcss
+bun add -D tailwindcss @tailwindcss/turbopack
 ```
 
-Adicione o plugin do PostCSS ao seu arquivo `postcss.config.mjs`:
+Adicione o loader em [`turbopack.rules`](/docs/app/api-reference/config/next-config-js/turbopack#configuring-webpack-loaders) no seu arquivo `next.config`:
+
+```ts filename="next.config.ts" switcher
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
+}
+
+export default nextConfig
+```
+
+```js filename="next.config.js" switcher
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
+}
+
+module.exports = nextConfig
+```
+
+Se você fizer o build com webpack (`--webpack`) ou Rspack, instale `@tailwindcss/postcss` no lugar de `@tailwindcss/turbopack`, não adicione a entrada `turbopack.rules` e adicione o plugin do PostCSS ao seu arquivo `postcss.config.mjs`:
 
 ```js filename="postcss.config.mjs"
 export default {
@@ -52,6 +85,8 @@ export default {
   },
 }
 ```
+
+> **Bom saber:** o `create-next-app` gera a configuração do Turbopack por padrão, e a configuração do PostCSS quando você escolhe o Rspack.
 
 Importe o Tailwind no seu arquivo CSS global:
 
@@ -115,25 +150,58 @@ export default function Page() {
 
 <PagesOnly>
 
-Instale o Tailwind CSS:
+Instale o Tailwind CSS e o loader do Turbopack:
 
 ```bash package="pnpm"
-pnpm add -D tailwindcss @tailwindcss/postcss
+pnpm add -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="npm"
-npm install -D tailwindcss @tailwindcss/postcss
+npm install -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="yarn"
-yarn add -D tailwindcss @tailwindcss/postcss
+yarn add -D tailwindcss @tailwindcss/turbopack
 ```
 
 ```bash package="bun"
-bun add -D tailwindcss @tailwindcss/postcss
+bun add -D tailwindcss @tailwindcss/turbopack
 ```
 
-Adicione o plugin do PostCSS ao seu arquivo `postcss.config.mjs`:
+Adicione o loader em [`turbopack.rules`](/docs/app/api-reference/config/next-config-js/turbopack#configuring-webpack-loaders) no seu arquivo `next.config`:
+
+```ts filename="next.config.ts" switcher
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
+}
+
+export default nextConfig
+```
+
+```js filename="next.config.js" switcher
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
+}
+
+module.exports = nextConfig
+```
+
+Se você fizer o build com webpack (`--webpack`) ou Rspack, instale `@tailwindcss/postcss` no lugar de `@tailwindcss/turbopack`, não adicione a entrada `turbopack.rules` e adicione o plugin do PostCSS ao seu arquivo `postcss.config.mjs`:
 
 ```js filename="postcss.config.mjs"
 export default {
@@ -142,6 +210,8 @@ export default {
   },
 }
 ```
+
+> **Bom saber:** o `create-next-app` gera a configuração do Turbopack por padrão, e a configuração do PostCSS quando você escolhe o Rspack.
 
 Importe o Tailwind no seu arquivo CSS global:
 

@@ -21,7 +21,7 @@ Para uma visita a uma URL cujos parâmetros foram incluídos em `generateStaticP
 
 Se você usou [ISR](/docs/app/guides/incremental-static-regeneration) ou [`fallback: true`](https://nextjs.org/docs/pages/api-reference/functions/get-static-paths#fallback-true) no Pages Router, esta é a equivalente em Cache Components.
 
-Ative o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e o [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching).
+Ative o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e o [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) no `next.config`. A exportação por rota [`prefetch = 'partial'`](/docs/app/api-reference/file-conventions/route-segment-config/prefetch) muda como os links para essa rota fazem prefetch, mas não atualiza App Shells.
 
 Cache Components prerenderiza uma shell estática que pode incluir UI de fallback. Para caminhos que não são retornados por `generateStaticParams`, o Next.js pode renderizar o caminho sob demanda e armazenar o resultado completo no cache ISR.
 

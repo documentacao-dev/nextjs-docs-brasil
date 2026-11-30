@@ -71,6 +71,8 @@ Se você quiser desativar o prerendering de um Client Component, use a opção `
 const ComponentC = dynamic(() => import('../components/C'), { ssr: false })
 ```
 
+Para renderizar um componente somente no navegador sem carregar o código dele de forma lazy, veja [Renderizando componentes apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser).
+
 ### Importando Server Components \{#importing-server-components}
 
 Se você importar dinamicamente um Server Component, apenas os Client Components que são filhos dele serão carregados de forma lazy, e não o próprio Server Component.

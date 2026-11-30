@@ -100,7 +100,7 @@ export async function GET() {
 }
 ```
 
-**Exemplo dinâmico** - acessa operações não determinísticas. Durante o build, o prerendering para quando `Math.random()` é chamado, e o rendering passa a acontecer na requisição:
+**Exemplo dinâmico** - lê um valor aleatório. Durante o build, o prerendering para quando `Math.random()` é chamado, e o rendering passa a acontecer na requisição:
 
 ```tsx filename="app/api/random-number/route.ts"
 export async function GET() {
@@ -123,7 +123,7 @@ export async function GET() {
 }
 ```
 
-> **Bom saber**: o prerendering para se o handler `GET` acessar requisições de rede, consultas a banco de dados, operações assíncronas de sistema de arquivos, propriedades do objeto de requisição (como `req.url`, `request.headers`, `request.cookies`, `request.body`), APIs de runtime como [`cookies()`](/docs/app/api-reference/functions/cookies), [`headers()`](/docs/app/api-reference/functions/headers), [`connection()`](/docs/app/api-reference/functions/connection), ou operações não determinísticas.
+> **Bom saber**: o prerendering para se o handler `GET` acessar requisições de rede, consultas a banco de dados, operações assíncronas de sistema de arquivos, propriedades do objeto de requisição (como `req.url`, `request.headers`, `request.cookies`, `request.body`), APIs de runtime como [`cookies()`](/docs/app/api-reference/functions/cookies), [`headers()`](/docs/app/api-reference/functions/headers), [`connection()`](/docs/app/api-reference/functions/connection), ou [valores aleatórios e timestamps](/docs/app/getting-started/caching#random-values-and-timestamps).
 
 **Exemplo com cache** - acessa dados sem cache (uma consulta a banco de dados), mas o coloca em cache com `use cache`, o que permite incluí-los na resposta com prerendering:
 
@@ -164,7 +164,7 @@ Considere `route` a primitiva de roteamento de nível mais baixo.
 
 Cada arquivo `route.js` ou `page.js` fica responsável por todos os verbos HTTP daquela rota.
 
-```ts filename="app/page.ts" switcher
+```tsx filename="app/page.tsx" switcher
 export default function Page() {
   return <h1>Hello, Next.js!</h1>
 }
@@ -174,7 +174,7 @@ export default function Page() {
 export async function POST(request: Request) {}
 ```
 
-```js filename="app/page.js" switcher
+```jsx filename="app/page.js" switcher
 export default function Page() {
   return <h1>Hello, Next.js!</h1>
 }

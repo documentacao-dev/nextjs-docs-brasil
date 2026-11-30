@@ -293,6 +293,8 @@ export default function LikeButton({ likes }) {
 }
 ```
 
+As props são serializadas no [RSC Payload](/docs/app/glossary#rsc-payload), que é incorporado ao HTML da página no carregamento inicial e buscado nas navegações no cliente. Passe para os Client Components apenas os campos que eles usam, como `post.likes` neste exemplo, em vez do objeto `post` inteiro.
+
 Alternativamente, você pode transmitir dados de um Server Component para um Client Component com a [API `use`](https://react.dev/reference/react/use). Veja um [exemplo](/docs/app/getting-started/fetching-data#streaming-data-with-the-use-api).
 
 > **Bom saber**: props passadas para Client Components precisam ser [serializáveis](https://react.dev/reference/react/use-server#serializable-parameters-and-return-values) pelo React.
