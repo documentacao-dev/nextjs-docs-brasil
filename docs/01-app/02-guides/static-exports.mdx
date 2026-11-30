@@ -1,20 +1,20 @@
 ---
-title: How to create a static export of your Next.js application
-nav_title: Static Exports
-description: Next.js enables starting as a static site or Single-Page Application (SPA), then later optionally upgrading to use features that require a server.
+title: Como criar uma exportação estática do seu app Next.js
+nav_title: Exportações estáticas
+description: O Next.js permite começar como um site estático ou Single-Page Application (SPA) e, depois, opcionalmente, migrar para recursos que exigem um servidor.
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-Next.js enables starting as a static site or Single-Page Application (SPA), then later optionally upgrading to use features that require a server.
+O Next.js permite começar como um site estático ou Single-Page Application (SPA) e, depois, opcionalmente, migrar para recursos que exigem um servidor.
 
-When running `next build`, Next.js generates an HTML file per route. By breaking a strict SPA into individual HTML files, Next.js can avoid loading unnecessary JavaScript code on the client-side, reducing the bundle size and enabling faster page loads.
+Ao executar `next build`, o Next.js gera um arquivo HTML por rota. Ao separar uma SPA estrita em arquivos HTML individuais, o Next.js evita carregar código JavaScript desnecessário no lado do cliente, reduzindo o tamanho do bundle e permitindo carregamentos de página mais rápidos.
 
-Since Next.js supports this static export, it can be deployed and hosted on any web server that can serve HTML/CSS/JS static assets.
+Como o Next.js aceita esta exportação estática, ela pode ser publicada e hospedada em qualquer servidor web que consiga servir arquivos estáticos HTML/CSS/JS.
 
-## Configuration
+## Configuração
 
-To enable a static export, change the output mode inside `next.config.js`:
+Para habilitar uma exportação estática, altere o modo de saída dentro de `next.config.js`:
 
 ```js filename="next.config.js" highlight={5}
 /**
@@ -36,25 +36,25 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-After running `next build`, Next.js will create an `out` folder with the HTML/CSS/JS assets for your application.
+Depois de executar `next build`, o Next.js criará uma pasta `out` com os assets HTML/CSS/JS do seu app.
 
 <PagesOnly>
 
-You can utilize [`getStaticProps`](/docs/pages/building-your-application/data-fetching/get-static-props) and [`getStaticPaths`](/docs/pages/building-your-application/data-fetching/get-static-paths) to generate an HTML file for each page in your `pages` directory (or more for [dynamic routes](/docs/app/api-reference/file-conventions/dynamic-routes)).
+Você pode usar [`getStaticProps`](/docs/pages/building-your-application/data-fetching/get-static-props) e [`getStaticPaths`](/docs/pages/building-your-application/data-fetching/get-static-paths) para gerar um arquivo HTML para cada página da sua pasta `pages` (ou mais, para [rotas dinâmicas](/docs/app/api-reference/file-conventions/dynamic-routes)).
 
 </PagesOnly>
 
 <AppOnly>
 
-## Supported Features
+## Recursos disponíveis
 
-The core of Next.js has been designed to support static exports.
+O núcleo do Next.js foi projetado para funcionar com exportações estáticas.
 
 ### Server Components
 
-When you run `next build` to generate a static export, Server Components consumed inside the `app` directory will run during the build, similar to traditional static-site generation.
+Ao executar `next build` para gerar uma exportação estática, os Server Components usados dentro do diretório `app` serão executados durante o build, de forma semelhante à geração de sites estáticos tradicional.
 
-The resulting component will be rendered into static HTML for the initial page load and a static payload for client navigation between routes. No changes are required for your Server Components when using the static export, unless they consume [dynamic server functions](#unsupported-features).
+O componente resultante será renderizado como HTML estático para o carregamento inicial da página e como um payload estático para a navegação entre rotas no cliente. Nenhuma alteração é necessária nos seus Server Components ao usar a exportação estática, a menos que eles usem [funções de servidor dinâmicas](#unsupported-features).
 
 ```tsx filename="app/page.tsx" switcher
 export default async function Page() {
@@ -68,7 +68,7 @@ export default async function Page() {
 
 ### Client Components
 
-If you want to perform data fetching on the client, you can use a Client Component with [SWR](https://github.com/vercel/swr) to memoize requests.
+Se você quiser fazer a busca de dados no cliente, pode usar um Client Component com o [SWR](https://github.com/vercel/swr) para memoizar as requisições.
 
 ```tsx filename="app/other/page.tsx" switcher
 'use client'
@@ -108,7 +108,7 @@ export default function Page() {
 }
 ```
 
-Since route transitions happen client-side, this behaves like a traditional SPA. For example, the following index route allows you to navigate to different posts on the client:
+Como as transições de rota acontecem no lado do cliente, isso se comporta como uma SPA tradicional. Por exemplo, a rota de índice a seguir permite navegar entre diferentes posts no cliente:
 
 ```tsx filename="app/page.tsx" switcher
 import Link from 'next/link'
@@ -156,24 +156,24 @@ export default function Page() {
 
 <PagesOnly>
 
-## Supported Features
+## Recursos disponíveis
 
-The majority of core Next.js features needed to build a static site are supported, including:
+A maioria dos recursos principais do Next.js necessários para criar um site estático funciona, incluindo:
 
-- [Dynamic Routes when using `getStaticPaths`](/docs/app/api-reference/file-conventions/dynamic-routes)
-- Prefetching with `next/link`
-- Preloading JavaScript
-- [Dynamic Imports](/docs/pages/guides/lazy-loading)
-- Any styling options (e.g. CSS Modules, styled-jsx)
-- [Client-side data fetching](/docs/pages/building-your-application/data-fetching/client-side)
+- [Rotas dinâmicas ao usar `getStaticPaths`](/docs/app/api-reference/file-conventions/dynamic-routes)
+- Prefetching com `next/link`
+- Preloading de JavaScript
+- [Importações dinâmicas](/docs/pages/guides/lazy-loading)
+- Qualquer opção de estilização (por exemplo, CSS Modules, styled-jsx)
+- [Busca de dados no cliente](/docs/pages/building-your-application/data-fetching/client-side)
 - [`getStaticProps`](/docs/pages/building-your-application/data-fetching/get-static-props)
 - [`getStaticPaths`](/docs/pages/building-your-application/data-fetching/get-static-paths)
 
 </PagesOnly>
 
-### Image Optimization
+### Otimização de imagens
 
-[Image Optimization](/docs/app/api-reference/components/image) through `next/image` can be used with a static export by defining a custom image loader in `next.config.js`. For example, you can optimize images with a service like Cloudinary:
+A [otimização de imagens](/docs/app/api-reference/components/image) pelo `next/image` pode ser usada com uma exportação estática, definindo um loader personalizado em `next.config.js`. Por exemplo, você pode otimizar imagens com um serviço como o Cloudinary:
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -188,7 +188,7 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-This custom loader will define how to fetch images from a remote source. For example, the following loader will construct the URL for Cloudinary:
+Esse loader personalizado define como buscar imagens de uma fonte remota. Por exemplo, o loader a seguir constrói a URL do Cloudinary:
 
 ```ts filename="my-loader.ts" switcher
 export default function cloudinaryLoader({
@@ -216,7 +216,7 @@ export default function cloudinaryLoader({ src, width, quality }) {
 }
 ```
 
-You can then use `next/image` in your application, defining relative paths to the image in Cloudinary:
+Depois, você pode usar o `next/image` no seu app, definindo caminhos relativos para a imagem no Cloudinary:
 
 ```tsx filename="app/page.tsx" switcher
 import Image from 'next/image'
@@ -236,9 +236,9 @@ export default function Page() {
 
 <AppOnly>
 
-### Route Handlers
+### Route handlers
 
-Route Handlers will render a static response when running `next build`. Only the `GET` HTTP verb is supported. This can be used to generate static HTML, JSON, TXT, or other files from cached or uncached data. To ensure Route Handlers are prerendered, you must explicitly mark the handler as static by adding `export const dynamic = 'force-static'` when a static export is enabled. For example:
+Route handlers renderizam uma resposta estática ao executar `next build`. Apenas o verbo HTTP `GET` é aceito. Isso pode ser usado para gerar arquivos estáticos HTML, JSON, TXT ou outros a partir de dados em cache ou sem cache. Para garantir que os route handlers sejam pré-renderizados, você deve marcar explicitamente o handler como estático, adicionando `export const dynamic = 'force-static'` quando uma exportação estática estiver habilitada. Por exemplo:
 
 ```ts filename="app/data.json/route.ts" switcher
 export const dynamic = 'force-static'
@@ -256,13 +256,13 @@ export async function GET() {
 }
 ```
 
-The above file `app/data.json/route.ts` will render to a static file during `next build`, producing `data.json` containing `{ name: 'Lee' }`.
+O arquivo acima, `app/data.json/route.ts`, será renderizado como um arquivo estático durante o `next build`, gerando um `data.json` que contém `{ name: 'Lee' }`.
 
-If you need to read dynamic values from the incoming request, you cannot use a static export.
+Se você precisar ler valores dinâmicos da requisição recebida, não poderá usar uma exportação estática.
 
-### Browser APIs
+### APIs do navegador
 
-Client Components are prerendered to HTML during `next build`. Because [Web APIs](https://developer.mozilla.org/docs/Web/API) like `window`, `localStorage`, and `navigator` are not available on the server, you need to safely access these APIs only when running in the browser. For example:
+Client Components são pré-renderizados em HTML durante o `next build`. Como [APIs Web](https://developer.mozilla.org/docs/Web/API) como `window`, `localStorage` e `navigator` não estão disponíveis no servidor, você precisa acessar essas APIs com segurança apenas quando estiver executando no navegador. Por exemplo:
 
 ```jsx
 'use client';
@@ -281,74 +281,74 @@ export default function ClientComponent() {
 
 </AppOnly>
 
-## Unsupported Features
+## Recursos não disponíveis
 
-Features that require a Node.js server, or dynamic logic that cannot be computed during the build process, are **not** supported:
+Recursos que exigem um servidor Node.js, ou lógica dinâmica que não pode ser calculada durante o processo de build, **não** são aceitos:
 
 <AppOnly>
 
-- [Dynamic Routes](/docs/app/api-reference/file-conventions/dynamic-routes) with `dynamicParams: true`
-- [Dynamic Routes](/docs/app/api-reference/file-conventions/dynamic-routes) without `generateStaticParams()`
-- [Route Handlers](/docs/app/api-reference/file-conventions/route) that rely on Request
+- [Rotas dinâmicas](/docs/app/api-reference/file-conventions/dynamic-routes) com `dynamicParams: true`
+- [Rotas dinâmicas](/docs/app/api-reference/file-conventions/dynamic-routes) sem `generateStaticParams()`
+- [Route handlers](/docs/app/api-reference/file-conventions/route) que dependem de Request
 - [Cookies](/docs/app/api-reference/functions/cookies)
 - [Rewrites](/docs/app/api-reference/config/next-config-js/rewrites)
 - [Redirects](/docs/app/api-reference/config/next-config-js/redirects)
 - [Headers](/docs/app/api-reference/config/next-config-js/headers)
 - [Proxy](/docs/app/api-reference/file-conventions/proxy)
 - [Incremental Static Regeneration](/docs/app/guides/incremental-static-regeneration)
-- [Image Optimization](/docs/app/api-reference/components/image) with the default `loader`
+- [Otimização de imagens](/docs/app/api-reference/components/image) com o `loader` padrão
 - [Draft Mode](/docs/app/guides/draft-mode)
 - [Server Actions](/docs/app/getting-started/mutating-data)
-- [Intercepting Routes](/docs/app/api-reference/file-conventions/intercepting-routes)
+- [Rotas interceptadas](/docs/app/api-reference/file-conventions/intercepting-routes)
 
-Attempting to use any of these features with `next dev` will result in an error, similar to setting the [`dynamic`](/docs/app/guides/caching-without-cache-components#dynamic) option to `error` in the root layout.
+Tentar usar qualquer um desses recursos com `next dev` resultará em um erro, semelhante a definir a opção [`dynamic`](/docs/app/guides/caching-without-cache-components#dynamic) como `error` no layout raiz.
 
 ```jsx
 export const dynamic = 'error'
 ```
 
-### With Cache Components
+### Com Cache Components
 
-[Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) and [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) are not yet supported with static exports. Disable `cacheComponents` and `partialPrefetching` when using `output: 'export'`.
+[Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) e [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) ainda não são aceitos em exportações estáticas. Desabilite `cacheComponents` e `partialPrefetching` ao usar `output: 'export'`.
 
-A static export has no Next.js server at request time, so all server-rendered content must be generated during the build.
+Uma exportação estática não tem um servidor Next.js em tempo de requisição, então todo o conteúdo renderizado no servidor precisa ser gerado durante o build.
 
 </AppOnly>
 
 <PagesOnly>
 
-- [Internationalized Routing](/docs/pages/guides/internationalization)
+- [Roteamento internacionalizado](/docs/pages/guides/internationalization)
 - [API Routes](/docs/pages/building-your-application/routing/api-routes)
 - [Rewrites](/docs/pages/api-reference/config/next-config-js/rewrites)
 - [Redirects](/docs/pages/api-reference/config/next-config-js/redirects)
 - [Headers](/docs/pages/api-reference/config/next-config-js/headers)
 - [Proxy](/docs/pages/api-reference/file-conventions/proxy)
 - [Incremental Static Regeneration](/docs/pages/guides/incremental-static-regeneration)
-- [Image Optimization](/docs/pages/api-reference/components/image) with the default `loader`
+- [Otimização de imagens](/docs/pages/api-reference/components/image) com o `loader` padrão
 - [Draft Mode](/docs/pages/guides/draft-mode)
-- [`getStaticPaths` with `fallback: true`](/docs/pages/api-reference/functions/get-static-paths#fallback-true)
-- [`getStaticPaths` with `fallback: 'blocking'`](/docs/pages/api-reference/functions/get-static-paths#fallback-blocking)
+- [`getStaticPaths` com `fallback: true`](/docs/pages/api-reference/functions/get-static-paths#fallback-true)
+- [`getStaticPaths` com `fallback: 'blocking'`](/docs/pages/api-reference/functions/get-static-paths#fallback-blocking)
 - [`getServerSideProps`](/docs/pages/building-your-application/data-fetching/get-server-side-props)
 
 </PagesOnly>
 
-## Deploying
+## Deploy
 
-With a static export, Next.js can be deployed and hosted on any web server that can serve HTML/CSS/JS static assets.
+Com uma exportação estática, o Next.js pode ser publicado e hospedado em qualquer servidor web que consiga servir arquivos estáticos HTML/CSS/JS.
 
-When running `next build`, Next.js generates the static export into the `out` folder. For example, let's say you have the following routes:
+Ao executar `next build`, o Next.js gera a exportação estática na pasta `out`. Por exemplo, digamos que você tenha as seguintes rotas:
 
 - `/`
 - `/blog/[id]`
 
-After running `next build`, Next.js will generate the following files:
+Depois de executar `next build`, o Next.js gerará os seguintes arquivos:
 
 - `/out/index.html`
 - `/out/404.html`
 - `/out/blog/post-1.html`
 - `/out/blog/post-2.html`
 
-If you are using a static host like Nginx, you can configure rewrites from incoming requests to the correct files:
+Se você estiver usando um host estático como o Nginx, pode configurar rewrites das requisições recebidas para os arquivos corretos:
 
 ```nginx filename="nginx.conf"
 server {
@@ -374,12 +374,14 @@ server {
 }
 ```
 
-To deploy to GitHub Pages, use our [template](https://github.com/nextjs/deploy-github-pages) to create a new project or as a reference for configuring an existing project.
+Para fazer o deploy no GitHub Pages, use nosso [template](https://github.com/nextjs/deploy-github-pages) para criar um novo projeto ou como referência para configurar um projeto existente.
 
-## Version History
+## Histórico de versões
 
-| Version   | Changes                                                                                                              |
+| Versão    | Mudanças                                                                                                             |
 | --------- | -------------------------------------------------------------------------------------------------------------------- |
-| `v14.0.0` | `next export` has been removed in favor of `"output": "export"`                                                      |
-| `v13.4.0` | App Router (Stable) adds enhanced static export support, including using React Server Components and Route Handlers. |
-| `v13.3.0` | `next export` is deprecated and replaced with `"output": "export"`                                                   |
+| `v14.0.0` | `next export` foi removido em favor de `"output": "export"`                                                          |
+| `v13.4.0` | O App Router (estável) adiciona suporte aprimorado a exportações estáticas, incluindo o uso de React Server Components e Route Handlers. |
+| `v13.3.0` | `next export` está obsoleto e foi substituído por `"output": "export"`                                               |
+
+{/* ia-translate: true */}

@@ -1,33 +1,33 @@
 ---
-title: Optimizing package bundling
-nav_title: Package Bundling
-description: Learn how to analyze and optimize your application's server and client bundles with the Next.js Bundle Analyzer for Turbopack, and the `@next/bundle-analyzer` plugin for Webpack.
+title: Otimizando o bundling de pacotes
+nav_title: Bundling de pacotes
+description: Aprenda a analisar e otimizar os bundles do servidor e do cliente do seu app com o Next.js Bundle Analyzer para Turbopack e o plugin `@next/bundle-analyzer` para Webpack.
 related:
-  description: Learn more about optimizing your application for production.
+  description: Saiba mais sobre como otimizar seu app para produção.
   links:
     - app/guides/production-checklist
 ---
 
-Bundling is the process of combining your application code and its dependencies into optimized output files for the client and server. Smaller bundles load faster, reduce JavaScript execution time, improve [Core Web Vitals](https://web.dev/articles/vitals), and lower server cold start times.
+Bundling é o processo de combinar o código do seu app e suas dependências em arquivos de saída otimizados para o cliente e o servidor. Bundles menores carregam mais rápido, reduzem o tempo de execução do JavaScript, melhoram os [Core Web Vitals](https://web.dev/articles/vitals) e diminuem o tempo de cold start no servidor.
 
-Next.js automatically optimizes bundles by code splitting, tree-shaking, and other techniques. However, there are some cases where you may need to optimize your bundles manually.
+O Next.js otimiza os bundles automaticamente com code splitting, tree-shaking e outras técnicas. No entanto, há casos em que você pode precisar otimizar seus bundles manualmente.
 
-There are two tools for analyzing your application's bundles:
+Há duas ferramentas para analisar os bundles do seu app:
 
-- [Next.js Bundle Analyzer for Turbopack](#nextjs-bundle-analyzer)
-- [`@next/bundle-analyzer` plugin for Webpack](#nextbundle-analyzer-for-webpack)
+- [Next.js Bundle Analyzer para Turbopack](#nextjs-bundle-analyzer)
+- [Plugin `@next/bundle-analyzer` para Webpack](#nextbundle-analyzer-for-webpack)
 
-This guide will walk you through how to use each tool and how to [optimize large bundles](#optimizing-large-bundles).
+Este guia mostra como usar cada ferramenta e como [otimizar bundles grandes](#optimizing-large-bundles).
 
-## Next.js Bundle Analyzer
+## Next.js Bundle Analyzer \{#nextjs-bundle-analyzer}
 
-> Available in v16.1 and later. You can share feedback in the [dedicated GitHub discussion](https://github.com/vercel/next.js/discussions/86731) and view the demo at [turbopack-bundle-analyzer-demo.vercel.sh](https://turbopack-bundle-analyzer-demo.vercel.sh/).
+> Disponível a partir da v16.1. Você pode enviar feedback na [discussão dedicada no GitHub](https://github.com/vercel/next.js/discussions/86731) e ver a demo em [turbopack-bundle-analyzer-demo.vercel.sh](https://turbopack-bundle-analyzer-demo.vercel.sh/).
 
-The Next.js Bundle Analyzer is integrated with Turbopack's module graph. You can inspect server and client modules with precise import tracing, making it easier to find large dependencies. Open the interactive Bundle Analyzer demo to explore the module graph.
+O Next.js Bundle Analyzer é integrado ao grafo de módulos do Turbopack. Você pode inspecionar módulos do servidor e do cliente com rastreamento preciso de imports, o que facilita encontrar dependências grandes. Abra a demo interativa do Bundle Analyzer para explorar o grafo de módulos.
 
-### Step 1: Run the Turbopack Bundle Analyzer
+### Passo 1: Execute o Turbopack Bundle Analyzer \{#step-1-run-the-turbopack-bundle-analyzer}
 
-To get started, run the following command and open up the interactive view in your browser.
+Para começar, execute o comando a seguir e abra a visualização interativa no seu navegador.
 
 ```bash filename="Terminal" package="npm"
 npx next analyze
@@ -45,34 +45,34 @@ pnpm next analyze
 bunx next analyze
 ```
 
-### Step 2: Filter and inspect modules
+### Passo 2: Filtre e inspecione os módulos \{#step-2-filter-and-inspect-modules}
 
-Within the UI, you can filter by route, environment (client or server), and type (JavaScript, CSS, JSON), or search by file:
+Na interface, você pode filtrar por rota, ambiente (cliente ou servidor) e tipo (JavaScript, CSS, JSON), ou buscar por arquivo:
 
 <Video
-  caption="Next.js bundle analyzer UI walkthrough"
+  caption="Passo a passo da interface do Next.js bundle analyzer"
   src="/videos/bundle-analyzer.mp4"
   width={1708}
   height={1080}
 />
 
-### Step 3: Trace modules with import chains
+### Passo 3: Rastreie os módulos com cadeias de imports \{#step-3-trace-modules-with-import-chains}
 
-The treemap shows each module as a rectangle. Where the size of the module is represented by the area of the rectangle.
+O treemap mostra cada módulo como um retângulo. O tamanho do módulo é representado pela área do retângulo.
 
-Click a module to see its size, inspect its full import chain and see exactly where it’s used in your application:
+Clique em um módulo para ver o tamanho dele, inspecionar a cadeia completa de imports e ver exatamente onde ele é usado no seu app:
 
 <Image
-  caption="Next.js Bundle Analyzer import chain view"
+  caption="Visualização da cadeia de imports no Next.js Bundle Analyzer"
   srcLight="/docs/light/bundle-analyzer.png"
   srcDark="/docs/dark/bundle-analyzer.png"
   width={1600}
   height={874}
 />
 
-### Step 4: Write output to disk for sharing or diffing
+### Passo 4: Grave a saída em disco para compartilhar ou comparar \{#step-4-write-output-to-disk-for-sharing-or-diffing}
 
-If you want to share the analysis with teammates or compare bundle sizes before/after optimizations, you can skip the interactive view and save the analysis as a static file with the `--output` flag:
+Se quiser compartilhar a análise com a equipe ou comparar o tamanho dos bundles antes e depois das otimizações, você pode pular a visualização interativa e salvar a análise como um arquivo estático com a flag `--output`:
 
 ```bash filename="Terminal" package="npm"
 npx next analyze --output
@@ -90,17 +90,17 @@ pnpm next analyze --output
 bunx next analyze --output
 ```
 
-This command writes the output to `.next/diagnostics/analyze`. You can copy this directory elsewhere to compare results:
+Esse comando grava a saída em `.next/diagnostics/analyze`. Você pode copiar essa pasta para outro lugar para comparar os resultados:
 
 ```bash filename="Terminal"
 cp -r .next/diagnostics/analyze ./analyze-before-refactor
 ```
 
-### Export analysis data
+### Exportar dados da análise \{#export-analysis-data}
 
-> Available in v16.4 and later. You can share feedback in the [dedicated GitHub discussion](https://github.com/vercel/next.js/discussions/86731) and view the demo at [turbopack-bundle-analyzer-demo.vercel.sh](https://turbopack-bundle-analyzer-demo.vercel.sh/).
+> Disponível a partir da v16.4. Você pode enviar feedback na [discussão dedicada no GitHub](https://github.com/vercel/next.js/discussions/86731) e ver a demo em [turbopack-bundle-analyzer-demo.vercel.sh](https://turbopack-bundle-analyzer-demo.vercel.sh/).
 
-Use `next analyze export` to stream a saved snapshot as JSON Lines for scripts or AI tools, without rebuilding or starting a server:
+Use `next analyze export` para exportar um snapshot salvo como JSON Lines, para scripts ou ferramentas de IA, sem precisar fazer o build de novo nem iniciar um servidor:
 
 ```bash filename="Terminal" package="npm"
 npx next analyze --output --snapshot before
@@ -122,35 +122,35 @@ bunx next analyze --output --snapshot before
 bunx next analyze export --snapshot before > bundle-graph.jsonl
 ```
 
-See the [CLI reference](/docs/app/api-reference/cli/next#next-analyze-export-options) for export options.
+Veja a [referência da CLI](/docs/app/api-reference/cli/next#next-analyze-export-options) para as opções de exportação.
 
-> More options are available for the Bundle Analyzer, see Next.js CLI reference docs for the full list.
+> Há mais opções disponíveis para o Bundle Analyzer. Consulte a documentação de referência da CLI do Next.js para a lista completa.
 
-### Give your AI agent access to the bundle analyzer
+### Dê ao seu agente de IA acesso ao bundle analyzer \{#give-your-ai-agent-access-to-the-bundle-analyzer}
 
-The [`next-bundle-optimizer`](https://www.skills.sh/vercel/next.js/next-bundle-optimizer) skill gives your AI agent access to the data powering Turbopack's bundle analyzer to automatically identify sources of large client-side bundles that impact your site's initial load performance.
+A skill [`next-bundle-optimizer`](https://www.skills.sh/vercel/next.js/next-bundle-optimizer) dá ao seu agente de IA acesso aos dados que alimentam o bundle analyzer do Turbopack, para identificar automaticamente as causas de bundles grandes no cliente que afetam o desempenho do carregamento inicial do seu site.
 
-First, install the skill:
+Primeiro, instale a skill:
 
 ```bash filename="Terminal"
 npx skills add vercel/next.js --skill next-bundle-optimizer
 ```
 
-Then prompt your agent. In audit-only mode, it produces a report without making any changes:
+Depois, peça ao seu agente. No modo somente auditoria, ele gera um relatório sem fazer nenhuma alteração:
 
 ```prompt
 Use the next-bundle-optimizer skill to produce a report of the initial load performance of this site.
 ```
 
-You can also tell your agent to fix any issues, and it will optimize your site based on its findings. Or have it focus on a specific route by providing the route in the prompt.
+Você também pode pedir ao agente para corrigir os problemas, e ele vai otimizar seu site com base nas descobertas. Ou peça para ele focar em uma rota específica, informando a rota no prompt.
 
-## `@next/bundle-analyzer` for Webpack
+## `@next/bundle-analyzer` para Webpack \{#nextbundle-analyzer-for-webpack}
 
-The [`@next/bundle-analyzer`](https://www.npmjs.com/package/@next/bundle-analyzer) is a plugin that helps you manage the size of your application bundles. It generates a visual report of the size of each package and their dependencies. You can use the information to remove large dependencies, split, or [lazy-load](/docs/app/guides/lazy-loading) your code.
+O [`@next/bundle-analyzer`](https://www.npmjs.com/package/@next/bundle-analyzer) é um plugin que ajuda a controlar o tamanho dos bundles do seu app. Ele gera um relatório visual com o tamanho de cada pacote e das suas dependências. Use essas informações para remover dependências grandes, dividir o código ou fazer [carregamento sob demanda (lazy loading)](/docs/app/guides/lazy-loading) do seu código.
 
-### Step 1: Installation
+### Passo 1: Instalação \{#step-1-installation}
 
-Install the plugin by running the following command:
+Instale o plugin executando o comando a seguir:
 
 ```bash package="pnpm"
 pnpm add @next/bundle-analyzer
@@ -168,7 +168,7 @@ yarn add @next/bundle-analyzer
 bun add @next/bundle-analyzer
 ```
 
-Then, add the bundle analyzer's settings to your `next.config.js`.
+Depois, adicione as configurações do bundle analyzer ao seu `next.config.js`.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -181,9 +181,9 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
 module.exports = withBundleAnalyzer(nextConfig)
 ```
 
-### Step 2: Generating a report
+### Passo 2: Gerando um relatório \{#step-2-generating-a-report}
 
-Run the following command to analyze your bundles:
+Execute o comando a seguir para analisar seus bundles:
 
 ```bash
 ANALYZE=true npm run build
@@ -193,15 +193,15 @@ ANALYZE=true yarn build
 ANALYZE=true pnpm build
 ```
 
-The report will open three new tabs in your browser, which you can inspect.
+O relatório abre três novas abas no seu navegador, que você pode inspecionar.
 
-## Optimizing large bundles
+## Otimizando bundles grandes \{#optimizing-large-bundles}
 
-Once you've identified a large module, the solution will depend on your use case. Below are common causes and how to fix them:
+Depois de identificar um módulo grande, a solução depende do seu caso de uso. Abaixo estão as causas mais comuns e como corrigi-las:
 
-### Packages with many exports
+### Pacotes com muitos exports \{#packages-with-many-exports}
 
-If you're using a package that exports hundreds of modules (such as icon and utility libraries), you can optimize how those imports are resolved using the [`optimizePackageImports`](/docs/app/api-reference/config/next-config-js/optimizePackageImports) option in your `next.config.js` file. This option will only load the modules you _actually_ use, while still giving you the convenience of writing import statements with many named exports.
+Se você usa um pacote que exporta centenas de módulos (como bibliotecas de ícones e de utilitários), pode otimizar como esses imports são resolvidos com a opção [`optimizePackageImports`](/docs/app/api-reference/config/next-config-js/optimizePackageImports) no arquivo `next.config.js`. Essa opção carrega apenas os módulos que você _realmente_ usa, mantendo a praticidade de escrever imports com muitos named exports.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -214,15 +214,15 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-> **Good to know:** Next.js also optimizes some libraries automatically, thus they do not need to be included in the `optimizePackageImports` list. See the [full list](/docs/app/api-reference/config/next-config-js/optimizePackageImports) of supported packages.
+> **Bom saber:** O Next.js também otimiza algumas bibliotecas automaticamente, então elas não precisam estar na lista `optimizePackageImports`. Veja a [lista completa](/docs/app/api-reference/config/next-config-js/optimizePackageImports) de pacotes compatíveis.
 
-### Heavy client workloads
+### Cargas pesadas no cliente \{#heavy-client-workloads}
 
-A common cause of large client bundles is doing expensive rendering work in Client Components. This often happens with libraries that exist only to transform data into UI, such as syntax highlighting, chart rendering, or markdown parsing.
+Uma causa comum de bundles grandes no cliente é fazer trabalho de renderização custoso em Client Components. Isso acontece com frequência em bibliotecas que só existem para transformar dados em UI, como realce de sintaxe, renderização de gráficos ou parsing de markdown.
 
-If that work does not require browser APIs or user interaction, it can be run in a Server Component.
+Se esse trabalho não depender de APIs do navegador nem de interação do usuário, ele pode ser executado em um Server Component.
 
-In this example, a prism based highlighter runs in a Client Component. Even though the final output is just a `<code>` block, the entire highlighting library is bundled into the client JavaScript bundle:
+Neste exemplo, um highlighter baseado em Prism roda em um Client Component. Mesmo que a saída final seja apenas um bloco `<code>`, toda a biblioteca de realce é incluída no bundle JavaScript do cliente:
 
 ```tsx filename="app/blog/[slug]/page.tsx"
 'use client'
@@ -260,9 +260,9 @@ export default function Page() {
 }
 ```
 
-This increases bundle size because the client must download and execute the highlighting library, even though the result is static HTML.
+Isso aumenta o tamanho do bundle, porque o cliente precisa baixar e executar a biblioteca de realce, mesmo que o resultado seja HTML estático.
 
-Instead, move the highlighting logic to a Server Component and render the final HTML on the server. The client will only receive the rendered markup.
+Em vez disso, mova a lógica de realce para um Server Component e renderize o HTML final no servidor. O cliente vai receber apenas a marcação renderizada.
 
 ```tsx filename="app/blog/[slug]/page.tsx"
 import { codeToHtml } from 'shiki'
@@ -293,11 +293,11 @@ export default async function Page() {
 
 <AppOnly>
 
-### Opting specific packages out of bundling
+### Excluindo pacotes específicos do bundling \{#opting-specific-packages-out-of-bundling}
 
-Packages imported inside Server Components and Route Handlers are automatically bundled by Next.js.
+Pacotes importados dentro de Server Components e Route Handlers são incluídos no bundle automaticamente pelo Next.js.
 
-You can opt specific packages out of bundling using the [`serverExternalPackages`](/docs/app/api-reference/config/next-config-js/serverExternalPackages) option in your `next.config.js`.
+Você pode excluir pacotes específicos do bundling com a opção [`serverExternalPackages`](/docs/app/api-reference/config/next-config-js/serverExternalPackages) no seu `next.config.js`.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -312,11 +312,11 @@ module.exports = nextConfig
 
 <PagesOnly>
 
-### External packages that aren't pre-bundled
+### Pacotes externos que não passam por bundling \{#external-packages-that-arent-pre-bundled}
 
-By default, packages imported into your application are not bundled. This can impact performance if external packages are not pre-bundled, for example, if imported from a monorepo or `node_modules`.
+Por padrão, pacotes importados no seu app não passam por bundling. Isso pode afetar o desempenho se pacotes externos não forem pré-empacotados, por exemplo, quando importados de um monorepo ou do `node_modules`.
 
-To bundle specific packages, you can use the [`transpilePackages`](/docs/app/api-reference/config/next-config-js/transpilePackages) option in your `next.config.js`.
+Para fazer o bundling de pacotes específicos, use a opção [`transpilePackages`](/docs/app/api-reference/config/next-config-js/transpilePackages) no seu `next.config.js`.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -327,7 +327,7 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-To automatically bundle all packages, you can use the [`bundlePagesRouterDependencies`](/docs/pages/api-reference/config/next-config-js/bundlePagesRouterDependencies) option in your `next.config.js`. This option defaults to `false`.
+Para fazer o bundling automático de todos os pacotes, use a opção [`bundlePagesRouterDependencies`](/docs/pages/api-reference/config/next-config-js/bundlePagesRouterDependencies) no seu `next.config.js`. Essa opção vem `false` por padrão.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -338,9 +338,9 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-### Opting specific packages out of bundling
+### Excluindo pacotes específicos do bundling \{#opting-specific-packages-out-of-bundling}
 
-If you identify packages that shouldn't be in the bundle, you can opt specific packages out of automatic bundling using the [`serverExternalPackages`](/docs/pages/api-reference/config/next-config-js/serverExternalPackages) option in your `next.config.js`:
+Se você identificar pacotes que não deveriam estar no bundle, pode excluí-los do bundling automático com a opção [`serverExternalPackages`](/docs/pages/api-reference/config/next-config-js/serverExternalPackages) no seu `next.config.js`:
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -356,8 +356,10 @@ module.exports = nextConfig
 
 </PagesOnly>
 
-## Version History
+## Histórico de versões \{#version-history}
 
-| Version   | Changes                                                          |
-| --------- | ---------------------------------------------------------------- |
-| `v16.4.0` | Add `next analyze export` and the `next-bundle-optimizer` skill. |
+| Versão    | Mudanças                                                                                   |
+| --------- | ------------------------------------------------------------------------------------------ |
+| `v16.4.0` | Adiciona `next analyze export` e a skill `next-bundle-optimizer`.                          |
+
+{/* ia-translate: true */}

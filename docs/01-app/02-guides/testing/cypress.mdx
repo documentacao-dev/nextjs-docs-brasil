@@ -12,7 +12,7 @@ O [Cypress](https://www.cypress.io/) é um test runner usado para **testes End-t
 
 <AppOnly>
 
-## Início rápido
+## Início rápido \{#quickstart}
 
 Você pode usar o `create-next-app` com o [exemplo with-cypress](https://github.com/vercel/next.js/tree/canary/examples/with-cypress) para começar rapidamente.
 
@@ -34,7 +34,7 @@ bun create next-app --example with-cypress with-cypress-app
 
 </AppOnly>
 
-## Configuração manual
+## Configuração manual \{#manual-setup}
 
 Para configurar o Cypress manualmente, instale o `cypress` como dependência de desenvolvimento:
 
@@ -54,7 +54,7 @@ yarn add -D cypress
 bun add -D cypress
 ```
 
-Adicione o comando `open` do Cypress ao campo `scripts` do `package.json`:
+Adicione o comando `open` do Cypress ao campo scripts do `package.json`:
 
 ```json filename="package.json"
 {
@@ -88,7 +88,7 @@ bun run cypress:open
 
 Você pode escolher configurar o **E2E Testing** e/ou o **Component Testing**. Ao selecionar qualquer uma dessas opções, um arquivo `cypress.config.js` e uma pasta `cypress` serão criados automaticamente no seu projeto.
 
-## Criando seu primeiro teste E2E com Cypress
+## Criando seu primeiro teste E2E com Cypress \{#creating-your-first-cypress-e2e-test}
 
 Confira se o seu arquivo `cypress.config` tem a seguinte configuração:
 
@@ -196,24 +196,24 @@ describe('Navigation', () => {
 
 <AppOnly>
 
-### Testando rotas preservadas pelo Cache Components
+### Testando rotas preservadas pelo Cache Components \{#testing-routes-preserved-by-cache-components}
 
 Com o Cache Components, as páginas anteriores continuam ocultas no DOM depois da navegação no cliente. Consultas como `cy.get()` ainda podem encontrar esses elementos. Use [`.filter(':visible')`](https://docs.cypress.io/api/commands/filter#Filter-to-visible-elements-with-the-visible-selector) para restringir as correspondências antes de interagir com elas ou de fazer asserções sobre a quantidade. Veja [Testando UI preservada](/docs/app/guides/preserving-ui-state#testing) para mais detalhes.
 
 </AppOnly>
 
-### Executando os testes E2E
+### Executando os testes E2E \{#running-e2e-tests}
 
 O Cypress simula um usuário navegando pelo seu app, e para isso o servidor do Next.js precisa estar em execução. Recomendamos executar os testes contra o código de produção, para se aproximar mais do comportamento real do app.
 
 Execute `npm run build && npm run start` para fazer o build do seu app Next.js e, em outro terminal, execute `npm run cypress:open` para iniciar o Cypress e rodar a suíte de testes E2E.
 
-> **Good to know:**
+> **Bom saber:**
 >
 > - Você pode usar `cy.visit("/")` no lugar de `cy.visit("http://localhost:3000/")` adicionando `baseUrl: 'http://localhost:3000'` ao arquivo de configuração `cypress.config.js`.
-> - Como alternativa, você pode instalar o pacote [`start-server-and-test`](https://www.npmjs.com/package/start-server-and-test) para executar o servidor de produção do Next.js junto com o Cypress. Depois da instalação, adicione `"test": "start-server-and-test start http://localhost:3000 cypress"` ao campo `scripts` do `package.json`. Lembre-se de fazer o build do app novamente após as mudanças.
+> - Como alternativa, você pode instalar o pacote [`start-server-and-test`](https://www.npmjs.com/package/start-server-and-test) para executar o servidor de produção do Next.js junto com o Cypress. Depois da instalação, adicione `"test": "start-server-and-test start http://localhost:3000 cypress"` ao campo scripts do `package.json`. Lembre-se de fazer o build do app novamente após as mudanças.
 
-## Criando seu primeiro teste de componente com Cypress
+## Criando seu primeiro teste de componente com Cypress \{#creating-your-first-cypress-component-test}
 
 Os testes de componentes fazem o build e montam um componente específico, sem precisar gerar o bundle de toda a aplicação nem iniciar um servidor.
 
@@ -293,16 +293,16 @@ describe('<AboutPage />', () => {
 
 </PagesOnly>
 
-> **Good to know**:
+> **Bom saber**:
 >
 > - Atualmente, o Cypress não oferece suporte a Component Testing para Server Components `async`. Recomendamos usar testes E2E.
 > - Como os testes de componentes não precisam de um servidor do Next.js, recursos como o `<Image />`, que dependem de um servidor disponível, podem não funcionar de imediato.
 
-### Executando os testes de componentes
+### Executando os testes de componentes \{#running-component-tests}
 
 Execute `npm run cypress:open` no terminal para iniciar o Cypress e rodar a suíte de Component Testing.
 
-## Integração contínua (CI)
+## Integração contínua (CI) \{#continuous-integration-ci}
 
 Além dos testes interativos, você também pode executar o Cypress sem interface gráfica (headless) com o comando `cypress run`, que é mais adequado para ambientes de CI:
 

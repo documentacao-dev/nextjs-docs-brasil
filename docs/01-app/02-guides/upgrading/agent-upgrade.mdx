@@ -1,7 +1,7 @@
 ---
-title: Upgrade with a coding agent
-nav_title: Upgrade with a coding agent
-description: Use a coding agent to upgrade and verify a Next.js app.
+title: Atualizar com um agente de programação
+nav_title: Atualizar com um agente de programação
+description: Use um agente de programação para atualizar e verificar um app Next.js.
 version: experimental
 related:
   links:
@@ -11,73 +11,73 @@ related:
     - app/guides/ai-agents
 ---
 
-Use `next upgrade --agent` to have a coding agent upgrade and verify your app. The command determines the target version from the configured policy, prepares the relevant migration guides and Skills, and hands the task to the agent.
+Use `next upgrade --agent` para que um agente de programação atualize e verifique seu app. O comando determina a versão de destino com base na política configurada, prepara os guias de migração e as Skills relevantes e entrega a tarefa ao agente.
 
-The command supports App Router and Pages Router projects. Running [`next upgrade`](/docs/app/api-reference/cli/next#next-upgrade-options) on its own starts the interactive codemod workflow.
+O comando funciona com projetos do App Router e do Pages Router. Executar [`next upgrade`](/docs/app/api-reference/cli/next#next-upgrade-options) sozinho inicia o fluxo interativo de codemods.
 
-## Start an upgrade
+## Iniciar uma atualização
 
-Run the latest upgrade CLI from your app's directory:
+Execute a CLI de atualização mais recente a partir do diretório do seu app:
 
 ```bash filename="Terminal"
 npx next@canary upgrade --agent=latest
 ```
 
-From a workspace root, pass the app directory:
+A partir da raiz de um workspace, passe o diretório do app:
 
 ```bash filename="Terminal"
 npx next@canary upgrade apps/web --agent=latest
 ```
 
-Using `next@canary` runs the latest upgrade tooling, even when the app uses an older Next.js version. The CLI reads the version installed in the app and selects a canary target only when the app already uses a canary version. If the project's package manager sets a minimum release age, the CLI uses the newest canary that policy allows.
+Usar `next@canary` executa a ferramenta de atualização mais recente, mesmo quando o app usa uma versão mais antiga do Next.js. A CLI lê a versão instalada no app e escolhe um alvo canary somente quando o app já usa uma versão canary. Se o gerenciador de pacotes do projeto definir uma idade mínima de release, a CLI usa o canary mais recente que essa política permite.
 
-## Choose a policy
+## Escolha uma política
 
-| Policy                | Behavior                                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `security`            | For an affected stable version, selects the latest safe release in the earliest eligible major.                     |
-| `latest`              | Moves stable, RC, beta, and preview apps to npm's `latest` stable release, or a canary app to the `canary` release. |
-| `experimental-future` | Applies the `latest` policy, then adopts applicable [Future Defaults](#adopt-future-defaults).                      |
+| Política              | Comportamento                                                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `security`            | Para uma versão estável afetada, seleciona a versão segura mais recente na major elegível mais antiga.                                                     |
+| `latest`              | Move apps stable, RC, beta e preview para a versão estável `latest` do npm, ou um app canary para a versão `canary`.                                       |
+| `experimental-future` | Aplica a política `latest` e depois adota os [Future Defaults](#adopt-future-defaults) aplicáveis.                                                         |
 
-Omit the policy to use the string value from [`experimental.agentUpgrade`](/docs/app/api-reference/config/next-config-js/agentUpgrade). Otherwise, the command uses `security`:
+Omita a política para usar o valor de string de [`experimental.agentUpgrade`](/docs/app/api-reference/config/next-config-js/agentUpgrade). Caso contrário, o comando usa `security`:
 
 ```bash filename="Terminal"
 npx next@canary upgrade --agent
 ```
 
-`--agent` cannot be combined with `--revision`.
+`--agent` não pode ser combinado com `--revision`.
 
-`security` supports stable installations. Canary installations can use `latest` or `experimental-future`. RC, beta, and preview installations can use `latest` to move to a newer stable release. Other prerelease channels are not supported.
+`security` funciona com instalações estáveis. Instalações canary podem usar `latest` ou `experimental-future`. Instalações RC, beta e preview podem usar `latest` para migrar para uma versão estável mais recente. Outros canais de pré-lançamento não são aceitos.
 
-### Adopt future defaults
+### Adote os Future Defaults
 
-Future Defaults are features Next.js plans to enable by default, such as Cache Components and Partial Prefetching. The `experimental-future` policy is an early version of how upgrades will help apps adopt them, even when the app already uses the latest Next.js version. Moving to a new default then becomes part of the upgrade instead of a separate migration.
+Future Defaults são recursos que o Next.js planeja ativar por padrão, como Cache Components e Partial Prefetching. A política `experimental-future` é uma versão inicial de como as atualizações vão ajudar os apps a adotá-los, mesmo quando o app já usa a versão mais recente do Next.js. Assim, mudar para um novo padrão passa a fazer parte da atualização, em vez de ser uma migração separada.
 
-For App Router projects on Next.js 16.3 or later, the policy currently prepares the Cache Components guide and adoption Skill:
+Para apps com App Router no Next.js 16.3 ou posterior, a política atualmente prepara o guia de Cache Components e a Skill de adoção:
 
 ```bash filename="Terminal"
 npx next@canary upgrade --agent=experimental-future
 ```
 
-Pages Router projects can use it for version upgrades, but it does not offer Cache Components until the project uses the App Router.
+Projetos com Pages Router podem usá-la para atualizações de versão, mas ela não oferece Cache Components até que o projeto use o App Router.
 
-To adopt new features today, use their adoption Skills directly. See [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components#use-the-adoption-skill-recommended) and [Adopting Partial Prefetching](/docs/app/guides/adopting-partial-prefetching#use-the-adoption-skill-recommended).
+Para adotar novos recursos hoje, use diretamente as Skills de adoção deles. Veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components#use-the-adoption-skill-recommended) e [Adotando Partial Prefetching](/docs/app/guides/adopting-partial-prefetching#use-the-adoption-skill-recommended).
 
-## What the command does
+## O que o comando faz
 
-Before starting an agent session, the CLI checks the installed version, release metadata, and any security data required by the selected policy. It stops with an explanation when no upgrade is needed or it cannot establish a target.
+Antes de iniciar uma sessão de agente, a CLI verifica a versão instalada, os metadados de release e quaisquer dados de segurança exigidos pela política selecionada. Ela para com uma explicação quando nenhuma atualização é necessária ou quando não consegue definir um alvo.
 
-For a ready upgrade, the CLI copies the relevant migration guides into a temporary directory, prepares the applicable Skills, and creates a task for the selected target. For a major upgrade, the task includes the guide for every major version crossed. It also asks the agent to check for duplicate work, use a separate Git worktree when available, run the relevant checks, and verify the result.
+Para uma atualização pronta, a CLI copia os guias de migração relevantes para um diretório temporário, prepara as Skills aplicáveis e cria uma tarefa para o alvo selecionado. Em uma atualização major, a tarefa inclui o guia de cada versão major cruzada. Ela também pede ao agente que verifique se há trabalho duplicado, use uma worktree separada do Git quando disponível, execute as verificações relevantes e confirme o resultado.
 
-The task also asks the agent to save the selected policy as `experimental.agentUpgrade` in `next.config` for future upgrade reminders. To disable reminders, set the option to `false`.
+A tarefa também pede ao agente que salve a política escolhida como `experimental.agentUpgrade` no `next.config`, para lembretes de atualização futuros. Para desativar os lembretes, defina a opção como `false`.
 
-When you run the command inside a coding agent, the CLI prints the task for the current agent to follow. In an interactive terminal, it can start an installed Codex or Claude Code session, or copy the task for another agent. In a non-interactive terminal, it prints the task.
+Quando você executa o comando dentro de um agente de programação, a CLI imprime a tarefa para que o agente atual a siga. Em um terminal interativo, ela pode iniciar uma sessão instalada do Codex ou do Claude Code, ou copiar a tarefa para outro agente. Em um terminal não interativo, ela apenas imprime a tarefa.
 
-## Choose how to run the agent
+## Escolha como executar o agente
 
-When you start the command from an interactive terminal, it asks which installed agent to use. For a new agent session, you can also choose its model, reasoning effort, whether to use Auto permissions, and whether to use a separate Git worktree. The available choices depend on the selected agent and CLI version.
+Quando você inicia o comando em um terminal interativo, ele pergunta qual agente instalado usar. Para uma nova sessão de agente, você também pode escolher o modelo, o esforço de raciocínio, se quer usar o modo de permissões Auto e se quer uma worktree separada do Git. As opções disponíveis dependem do agente selecionado e da versão da CLI.
 
-The terminal shows prompts similar to the following:
+O terminal mostra prompts semelhantes aos seguintes:
 
 ```txt filename="Terminal"
 Multiple coding agents detected. Which one would you like to use?
@@ -112,24 +112,24 @@ Open the upgrade in a separate Git worktree?
   No
 ```
 
-When you run the command from an existing coding agent, it provides the prepared task to that agent instead. The agent keeps the model, reasoning effort, and permissions already configured for its session.
+Quando você executa o comando a partir de um agente de programação já existente, ele entrega a tarefa preparada a esse agente. O agente mantém o modelo, o esforço de raciocínio e as permissões já configurados na sua sessão.
 
-## Run scheduled upgrades on GitHub
+## Execute atualizações agendadas no GitHub
 
-The agent upgrade can also run automatically in CI with GitHub Actions. To set up the workflow, run the upgrade CLI with `--ci` in an interactive terminal from your app's directory:
+A atualização com agente também pode rodar automaticamente no CI com GitHub Actions. Para configurar o fluxo de trabalho, execute a CLI de atualização com `--ci` em um terminal interativo, a partir do diretório do seu app:
 
 ```bash filename="Terminal"
 npx next@canary upgrade --ci
 ```
 
-The command uses the [GitHub CLI](https://cli.github.com) to open a pull request that adds the workflow to your repository. If a setup pull request is already open or the workflow is already installed, the CLI gives you a link to it.
+O comando usa a [CLI do GitHub](https://cli.github.com) para abrir um pull request que adiciona o workflow ao seu repositório. Se um pull request de configuração já estiver aberto ou o workflow já estiver instalado, a CLI mostra um link para ele.
 
-Setup requires:
+A configuração exige:
 
-- A GitHub.com `origin` and a signed-in GitHub CLI account that can push to the repository and add workflow files.
-- A single app using npm, pnpm, or Yarn 1, with one lockfile committed alongside its `package.json` on the default branch. Workspaces, Yarn 2 and later, and Bun aren't supported.
+- Um `origin` no GitHub.com e uma conta da CLI do GitHub conectada que possa fazer push no repositório e adicionar arquivos de workflow.
+- Um único app que usa npm, pnpm ou Yarn 1, com um lockfile commitado junto ao `package.json` na branch padrão. Workspaces, Yarn 2 ou superior e Bun não são compatíveis.
 
-The CLI asks which upgrades to check for, which hosted agent and model to use, and whether to open a setup pull request. Passing `--ci security` or `--ci latest` skips the policy question. Here's an example of what setup looks like in the terminal:
+A CLI pergunta quais atualizações verificar, qual agente e modelo hospedado usar e se deve abrir um pull request de configuração. Passar `--ci security` ou `--ci latest` pula a pergunta sobre a política. Veja um exemplo de como a configuração aparece no terminal:
 
 ```txt filename="Terminal"
 Choose the upgrade policy:
@@ -156,14 +156,14 @@ Open a setup pull request against acme/web (main)?
   Cancel
 ```
 
-After opening the setup pull request, the CLI walks you through the two GitHub Actions repository secrets. For each one, it can open the page that creates the value, then reads the value you paste without showing it and stores it with the GitHub CLI. You can also skip a secret and add it later with `gh secret set` or in **Settings > Secrets and variables > Actions**.
+Depois de abrir o pull request de configuração, a CLI guia você pelos dois secrets do GitHub Actions. Para cada um, ela pode abrir a página que cria o valor e, em seguida, lê o valor que você colar, sem exibi-lo, e o armazena com a CLI do GitHub. Você também pode pular um secret e adicioná-lo depois com `gh secret set` ou em **Settings > Secrets and variables > Actions**.
 
-| Secret                          | Value                                                                                                                                                                                                     |
-| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NEXT_UPGRADE_AGENT_CREDENTIAL` | An OpenAI API key for Codex, an Anthropic API key for Claude Code, a [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) API key for either, or a Claude subscription token from `claude setup-token` |
-| `NEXT_UPGRADE_PUBLISH_TOKEN`    | A fine-grained personal access token for this repository with read and write access to Contents and Pull requests                                                                                         |
+| Secret                          | Valor                                                                                                                                                                                                                                  |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `NEXT_UPGRADE_AGENT_CREDENTIAL` | Uma chave de API da OpenAI para o Codex, uma chave de API da Anthropic para o Claude Code, uma chave de API do [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) para qualquer um dos dois, ou um token de assinatura do Claude gerado por `claude setup-token` |
+| `NEXT_UPGRADE_PUBLISH_TOKEN`    | Um token de acesso pessoal de granularidade fina para este repositório, com acesso de leitura e escrita a Contents e Pull requests                                                                                                    |
 
-The setup pull request adds `.github/workflows/next-upgrade.yml`. This file pins the reusable workflow to a specific commit and records the version of the Next.js CLI used for setup. Here's an excerpt for an app using Codex with the `security` policy:
+O pull request de configuração adiciona `.github/workflows/next-upgrade.yml`. Este arquivo fixa o workflow reutilizável em um commit específico e registra a versão da CLI do Next.js usada na configuração. Aqui está um trecho para um app que usa Codex com a política `security`:
 
 ```yaml filename=".github/workflows/next-upgrade.yml"
 on:
@@ -183,17 +183,17 @@ jobs:
       publish-token: ${{ secrets.NEXT_UPGRADE_PUBLISH_TOKEN }}
 ```
 
-Once you merge the setup pull request, the workflow runs daily by default. You can change the schedule by editing the cron expression. To start a run manually, go to **Actions > Next.js upgrade > Run workflow**.
+Depois de fazer o merge do pull request de configuração, o workflow roda diariamente por padrão. Você pode mudar o agendamento editando a expressão cron. Para iniciar uma execução manualmente, vá em **Actions > Next.js upgrade > Run workflow**.
 
-Each CI run checks whether an upgrade is needed before it starts a hosted agent:
+Cada execução do CI verifica se uma atualização é necessária antes de iniciar um agente hospedado:
 
-1. If an upgrade pull request from an earlier run is still open, the workflow stops.
-2. Otherwise, the workflow checks the app against the selected policy. If the app is already up to date for that policy, the workflow stops here.
-3. If an upgrade is available, the hosted agent upgrades and verifies the app. The workflow then opens a pull request with the changes for review.
+1. Se um pull request de atualização de uma execução anterior ainda estiver aberto, o workflow para.
+2. Caso contrário, o workflow verifica o app contra a política selecionada. Se o app já estiver atualizado para essa política, o workflow para aqui.
+3. Se houver uma atualização disponível, o agente hospedado atualiza e verifica o app. Em seguida, o workflow abre um pull request com as mudanças para revisão.
 
-## Configure upgrade reminders
+## Configure os lembretes de atualização
 
-Upgrade reminders are enabled by default with the `security` policy. Set [`experimental.agentUpgrade`](/docs/app/api-reference/config/next-config-js/agentUpgrade) to choose another policy or disable reminders:
+Os lembretes de atualização vêm ativados por padrão com a política `security`. Defina [`experimental.agentUpgrade`](/docs/app/api-reference/config/next-config-js/agentUpgrade) para escolher outra política ou desativar os lembretes:
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -207,12 +207,14 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-Set the option to `false` to disable reminders.
+Defina a opção como `false` para desativar os lembretes.
 
-The option does not upgrade the app automatically. In an interactive terminal, `next dev` or `next build` continues while the reminder is open and buffers its output. **Upgrade now** stops the command before starting the upgrade. **Skip** returns to the running command and replays that output. **Skip until next version** dismisses the reminder for the installed version. See [Reminder behavior](/docs/app/api-reference/config/next-config-js/agentUpgrade#reminder-behavior) for details.
+A opção não atualiza o app automaticamente. Em um terminal interativo, `next dev` ou `next build` continua enquanto o lembrete está aberto e armazena a saída em buffer. **Upgrade now** interrompe o comando antes de iniciar a atualização. **Skip** volta ao comando em execução e reexibe essa saída. **Skip until next version** dispensa o lembrete para a versão instalada. Veja [Comportamento do lembrete](/docs/app/api-reference/config/next-config-js/agentUpgrade#reminder-behavior) para detalhes.
 
-When a coding agent encounters a reminder, it reports the available upgrade and can continue the original task after retrying the command.
+Quando um agente de programação encontra um lembrete, ele informa a atualização disponível e pode continuar a tarefa original depois de executar o comando novamente.
 
-During `next dev`, Next.js DevTools can also show a **Vulnerability Insight** when the installed version is affected by a known security vulnerability. The insight provides a copyable prompt for starting a `security` upgrade with a coding agent.
+Durante o `next dev`, o Next.js DevTools também pode mostrar um **Vulnerability Insight** quando a versão instalada é afetada por uma vulnerabilidade de segurança conhecida. O insight fornece um prompt copiável para iniciar uma atualização `security` com um agente de programação.
 
-The CLI needs access to release metadata and, for stable targets, security advisory data. If it cannot establish a target, it reports the reason without starting an agent session.
+A CLI precisa de acesso aos metadados de release e, para alvos estáveis, aos dados de avisos de segurança. Se não conseguir definir um alvo, ela informa o motivo sem iniciar uma sessão de agente.
+
+{/* ia-translate: true */}

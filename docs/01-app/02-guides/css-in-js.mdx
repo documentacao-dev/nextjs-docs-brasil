@@ -30,9 +30,9 @@ As bibliotecas a seguir estão trabalhando para ter suporte:
 
 - [`emotion`](https://github.com/emotion-js/emotion/issues/2928)
 
-> **Good to know**: Estamos testando diferentes bibliotecas CSS-in-JS e vamos adicionar mais exemplos para as bibliotecas que aceitam recursos do React 18 e/ou o diretório `app`.
+> **Bom saber**: Estamos testando diferentes bibliotecas CSS-in-JS e vamos adicionar mais exemplos para as bibliotecas que aceitam recursos do React 18 e/ou o diretório `app`.
 
-## Configurando CSS-in-JS no `app`
+## Configurando CSS-in-JS no `app` \{#configuring-css-in-js-in-app}
 
 Configurar CSS-in-JS é um processo de três etapas que envolve:
 
@@ -40,7 +40,7 @@ Configurar CSS-in-JS é um processo de três etapas que envolve:
 2. O hook [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) para injetar as regras antes de qualquer conteúdo que possa usá-las.
 3. Um Client Component que envolve seu app com o registro de estilos durante a renderização inicial no servidor.
 
-### `styled-jsx`
+### `styled-jsx` \{#styled-jsx}
 
 Usar `styled-jsx` em Client Components exige a versão `v5.1.0`. Primeiro, crie um novo registro:
 
@@ -128,7 +128,7 @@ export default function RootLayout({ children }) {
 
 [Veja um exemplo aqui](https://github.com/vercel/next.js/tree/canary/examples/with-styled-jsx).
 
-### Styled Components
+### Styled Components \{#styled-components}
 
 A seguir, um exemplo de como configurar `styled-components@6` ou uma versão mais recente:
 
@@ -240,7 +240,7 @@ export default function RootLayout({ children }) {
 
 [Veja um exemplo aqui](https://github.com/vercel/next.js/tree/canary/examples/with-styled-components).
 
-> **Good to know**:
+> **Bom saber**:
 >
 > - Durante a renderização no servidor, os estilos são extraídos para um registro global e enviados ao `<head>` do seu HTML. Isso garante que as regras de estilo sejam colocadas antes de qualquer conteúdo que possa usá-las. No futuro, podemos usar um recurso do React, ainda em desenvolvimento, para decidir onde injetar os estilos.
 > - Durante o streaming, os estilos de cada trecho são coletados e adicionados aos estilos existentes. Quando a hidratação no cliente termina, o `styled-components` assume normalmente e injeta os estilos dinâmicos que faltarem.
@@ -312,7 +312,7 @@ export default HelloWorld
 
 Veja a [documentação do styled-jsx](https://github.com/vercel/styled-jsx) para mais exemplos.
 
-### Desativando JavaScript
+### Desativando JavaScript \{#disabling-javascript}
 
 Sim, se você desativar o JavaScript, o CSS continua sendo carregado no build de produção (`next start`). Durante o desenvolvimento, exigimos que o JavaScript esteja ativado para oferecer a melhor experiência de desenvolvimento com o [Fast Refresh](https://nextjs.org/blog/next-9-4#fast-refresh).
 

@@ -1,116 +1,116 @@
 ---
-title: How to use Next.js DevTools
+title: Como usar o Next.js DevTools
 nav_title: DevTools
-description: Use Next.js DevTools to inspect diagnostics, preview loading states, and move or hide the development indicator when it covers your app.
+description: Use o Next.js DevTools para inspecionar diagnósticos, visualizar estados de carregamento e mover ou ocultar o indicador de desenvolvimento quando ele cobrir seu app.
 related:
-  title: Next steps
-  description: Configure the development indicator and inspect your application's behavior.
+  title: Próximos passos
+  description: Configure o indicador de desenvolvimento e inspecione o comportamento do seu app.
   links:
     - app/api-reference/config/next-config-js/devIndicators
     - app/guides/instant-navigation
     - app/guides/debugging
 ---
 
-Next.js DevTools helps you inspect errors, route information, and loading states while running `next dev`. Its development indicator appears in the bottom-left corner of your app by default.
+O Next.js DevTools ajuda a inspecionar erros, informações de rota e estados de carregamento enquanto você executa o `next dev`. O indicador de desenvolvimento aparece por padrão no canto inferior esquerdo do seu app.
 
-## Open DevTools
+## Abra o DevTools
 
-When you start `next dev`, the **Next.js DevTools button** appears as a circular **N** logo:
+Ao iniciar o `next dev`, o **botão do Next.js DevTools** aparece como um logo circular com a letra **N**:
 
 <Image
   srcLight="/docs/light/devtools-guide-idle.png"
   srcDark="/docs/dark/devtools-guide-idle.png"
-  alt="The default Next.js development indicator, a circular N button"
+  alt="O indicador de desenvolvimento padrão do Next.js, um botão circular com a letra N"
   width="52"
   height="53"
 />
 
-Click the Next.js DevTools button to open the menu, or drag it to another corner if it covers a control in your app. While Next.js compiles or renders, status text appears beside the button.
+Clique no botão do Next.js DevTools para abrir o menu, ou arraste-o para outro canto se ele cobrir um controle do seu app. Enquanto o Next.js compila ou renderiza, um texto de status aparece ao lado do botão.
 
-## Explore the menu
+## Explore o menu
 
-The DevTools menu gives you access to route information, debugging tools, and Preferences:
+O menu do DevTools dá acesso às informações de rota, às ferramentas de depuração e às Preferences:
 
 <Image
   srcLight="/docs/light/devtools-guide-menu.png"
   srcDark="/docs/dark/devtools-guide-menu.png"
-  alt="DevTools menu, from top to bottom: Bundler, Cache Components, Navigation Inspector, Route Info, and Preferences"
+  alt="Menu do DevTools, de cima para baixo: Bundler, Cache Components, Navigation Inspector, Route Info e Preferences"
   width="264"
   height="223"
 />
 
-The entries shown above, from top to bottom:
+As entradas mostradas acima, de cima para baixo:
 
-| Entry                    | What it does                                                                                                                                                                                            |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bundler**              | Shows the bundler running your app, such as [Turbopack](/docs/app/api-reference/config/next-config-js/turbopack).                                                                                       |
-| **Cache Components**     | Confirms that [Cache Components](/docs/app/getting-started/caching) is enabled.                                                                                                                         |
-| **Navigation Inspector** | Pauses page loads and navigations so you can inspect loading states. See the [Navigation Inspector walkthrough](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools). |
-| **Route Info**           | Shows the current route's layouts and page. Open files in your editor, or preview existing loading, error, and not-found boundaries. Clear the preview to return to normal rendering.                   |
-| **Preferences**          | Opens appearance, indicator visibility, and dev server settings. To hide the indicator, use **Show indicator** here.                                                                                    |
+| Entrada                  | O que faz                                                                                                                                                                                                  |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Bundler**              | Mostra o bundler que executa seu app, como o [Turbopack](/docs/app/api-reference/config/next-config-js/turbopack).                                                                                        |
+| **Cache Components**     | Confirma que o [Cache Components](/docs/app/getting-started/caching) está ativado.                                                                                                                         |
+| **Navigation Inspector** | Pausa carregamentos de página e navegações para que você possa inspecionar os estados de carregamento. Veja o [passo a passo do Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools). |
+| **Route Info**           | Mostra os layouts e a página da rota atual. Abra arquivos no seu editor ou visualize os limites de loading, erro e not-found existentes. Limpe a visualização para voltar à renderização normal.           |
+| **Preferences**          | Abre as configurações de aparência, de visibilidade do indicador e do dev server. Para ocultar o indicador, use **Show indicator** aqui.                                                                   |
 
-Some entries appear only when relevant, in this order:
+Algumas entradas aparecem somente quando são relevantes, nesta ordem:
 
-- **Diagnostics**, at the top, shows red Issue and amber Insight counts. It opens Issues when there are errors, otherwise Insights. See [Issues and Insights](#issues-and-insights).
-- **Route**, above **Bundler**, shows Static or Dynamic when Cache Components is off. See [Route information](#route-information).
-- **Request Insights**, below **Navigation Inspector**, shows request timelines, server fetches, and cache activity when `experimental.requestInsights` is enabled. Agents can read this data using the [MCP runtime tools](/docs/app/guides/mcp#runtime-tools).
-- **Cache**, above **Route Info**, explains a **Disabled** or **Cold** cache state. Disabled means the load bypassed caches, for example after a hard reload. Cold means the load filled empty caches; reload to see the loading sequence with warm caches.
+- **Diagnostics**, no topo, mostra as contagens vermelhas de Issue e âmbar de Insight. Ele abre Issues quando há erros, caso contrário, Insights. Veja [Issues e Insights](#issues-and-insights).
+- **Route**, acima de **Bundler**, mostra Static ou Dynamic quando o Cache Components está desativado. Veja [Informações da rota](#route-information).
+- **Request Insights**, abaixo de **Navigation Inspector**, mostra linhas do tempo de requisições, buscas no servidor e atividade de cache quando `experimental.requestInsights` está ativado. Agentes podem ler esses dados usando as [ferramentas de runtime do MCP](/docs/app/guides/mcp#runtime-tools).
+- **Cache**, acima de **Route Info**, explica um estado de cache **Disabled** ou **Cold**. Disabled significa que o carregamento ignorou os caches, por exemplo após um hard reload. Cold significa que o carregamento preencheu caches vazios; recarregue a página para ver a sequência de carregamento com os caches aquecidos.
 
-Navigation Inspector, Request Insights, and Route Info are available in the App Router. Navigation Inspector requires [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents).
+Navigation Inspector, Request Insights e Route Info estão disponíveis no App Router. O Navigation Inspector exige [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents).
 
-### Route information
+### Informações da rota
 
-Without Cache Components, **Route** shows **Static** for a [prerendered](/docs/app/glossary#prerendering) route or **Dynamic** for a route [rendered at request time](/docs/app/glossary#dynamic-rendering). Click the entry for an explanation, or run [`next build --debug`](/docs/app/api-reference/cli/next#next-build-options) to check the build output.
+Sem Cache Components, **Route** mostra **Static** para uma rota com [prerendering](/docs/app/glossary#prerendering) ou **Dynamic** para uma rota [renderizada em tempo de requisição](/docs/app/glossary#dynamic-rendering). Clique na entrada para ver uma explicação, ou execute [`next build --debug`](/docs/app/api-reference/cli/next#next-build-options) para verificar a saída do build.
 
-If you expected a static route:
+Se você esperava uma rota estática:
 
-- **App Router**: Check for [request-time APIs](/docs/app/glossary#request-time-apis) and [uncached data requests](/docs/app/getting-started/fetching-data). When a route needs request-time rendering, use [`loading.js`](/docs/app/api-reference/file-conventions/loading) or [`Suspense`](https://react.dev/reference/react/Suspense) to [stream its content](/docs/app/getting-started/linking-and-navigating#streaming).
-- **Pages Router**: Pages using [`getServerSideProps`](/docs/pages/building-your-application/data-fetching/get-server-side-props) or [`getInitialProps`](/docs/pages/api-reference/functions/get-initial-props) are dynamic.
+- **App Router**: verifique as [APIs de tempo de requisição](/docs/app/glossary#request-time-apis) e as [requisições de dados sem cache](/docs/app/getting-started/fetching-data). Quando uma rota precisa de renderização em tempo de requisição, use [`loading.js`](/docs/app/api-reference/file-conventions/loading) ou [`Suspense`](https://react.dev/reference/react/Suspense) para [fazer streaming do conteúdo](/docs/app/getting-started/linking-and-navigating#streaming).
+- **Pages Router**: páginas que usam [`getServerSideProps`](/docs/pages/building-your-application/data-fetching/get-server-side-props) ou [`getInitialProps`](/docs/pages/api-reference/functions/get-initial-props) são dinâmicas.
 
-With [Cache Components](/docs/app/getting-started/caching), the Static/Dynamic entry is hidden because a route can combine prerendered and request-time content. Use Navigation Inspector to inspect its loading states.
+Com [Cache Components](/docs/app/getting-started/caching), a entrada Static/Dynamic fica oculta, porque uma rota pode combinar conteúdo com prerendering e conteúdo em tempo de requisição. Use o Navigation Inspector para inspecionar os estados de carregamento.
 
-## Issues and Insights
+## Issues e Insights
 
-The indicator expands when Next.js has something to report. **Issues** shows errors in your app. **Insights** shows guidance, for example when uncached data blocks a navigation in an app with [Cache Components](/docs/app/getting-started/caching).
+O indicador se expande quando o Next.js tem algo a informar. **Issues** mostra erros do seu app. **Insights** mostra orientações, por exemplo, quando dados sem cache bloqueiam uma navegação em um app com [Cache Components](/docs/app/getting-started/caching).
 
 <Image
   srcLight="/docs/light/devtools-guide-badge.png"
   srcDark="/docs/dark/devtools-guide-badge.png"
-  alt="DevTools badge, from left to right: DevTools button, 2 Issues, 1 Insight, and collapse chevron"
+  alt="Badge do DevTools, da esquerda para a direita: botão do DevTools, 2 Issues, 1 Insight e chevron de recolher"
   width="243"
   height="53"
 />
 
-Select a count to open its tab in the diagnostics panel. You can also open the panel from **Diagnostics** in the DevTools menu.
+Selecione uma contagem para abrir a aba correspondente no painel de diagnósticos. Você também pode abrir o painel em **Diagnostics** no menu do DevTools.
 
-> **Good to know:** Next.js [validates navigations](/docs/app/guides/instant-navigation#validate-instant-navigation) in the background, so an Insight can appear after the page is visible. If you're testing for an expected Insight, wait for the **Insights** badge or its message in the browser console. The terminal running `next dev` also logs the message.
+> **Bom saber:** O Next.js [valida navegações](/docs/app/guides/instant-navigation#validate-instant-navigation) em segundo plano, então um Insight pode aparecer depois que a página já está visível. Se você estiver testando um Insight esperado, aguarde o badge **Insights** ou a mensagem no console do navegador. O terminal que executa o `next dev` também registra a mensagem.
 
-### Inside the diagnostics panel
+### Dentro do painel de diagnósticos
 
-Use the arrows at the top of the panel, or the left and right arrow keys, to move between reports. The top-right corner shows the Next.js version and bundler.
+Use as setas no topo do painel, ou as teclas de seta para a esquerda e para a direita, para navegar entre os relatórios. O canto superior direito mostra a versão do Next.js e o bundler.
 
 <Image
   srcLight="/docs/light/devtools-guide-diagnostics.png"
   srcDark="/docs/dark/devtools-guide-diagnostics.png"
-  alt="An Issue with the failing line highlighted, the Open in Editor button, and the call stack with ignore-listed frames hidden."
+  alt="Um Issue com a linha com falha destacada, o botão Open in Editor e a pilha de chamadas (call stack) com os frames ignorados ocultos."
   width="960"
   height="663"
 />
 
-DevTools lists runtime Issues in the order it receives them, including unhandled promise rejections in the browser. If several Issues appear together, the first one you see may be a symptom. For example, after a [hydration mismatch](/docs/messages/react-hydration-error), React can render the affected tree again on the client and warn about an inline `<script>`. Fixing the mismatch can clear both messages.
+O DevTools lista os Issues de runtime na ordem em que os recebe, incluindo rejeições de promises não tratadas no navegador. Se vários Issues aparecerem juntos, o primeiro que você vê pode ser um sintoma. Por exemplo, depois de um [erro de incompatibilidade na hydration](/docs/messages/react-hydration-error), o React pode renderizar a árvore afetada novamente no cliente e emitir um aviso sobre um `<script>` inline. Corrigir a incompatibilidade pode eliminar as duas mensagens.
 
-- **Error message and toolbar:** **Copy Error Info** copies the message and any available stack trace and code snippet. The book icon opens related documentation when available. To [debug the server in Chrome](/docs/app/guides/debugging#inspect-server-errors-with-browser-devtools), use the Node.js icon to attach the inspector, then click it to copy the DevTools URL.
-- **Source:** When DevTools can locate the source, it highlights the relevant line. Choose **Open in Editor** to jump to that line in your project. Navigation Insights can also show [fix cards](#fix-cards-in-navigation-insights) below the snippet.
-- **Call Stack:** Each frame shows a function call. Use its editor icon to open the source, or choose **Show** next to the frame count to include ignore-listed calls from dependencies. If an error wraps another error using `cause`, look under **Caused by** for the original message and stack.
+- **Mensagem de erro e barra de ferramentas:** **Copy Error Info** copia a mensagem e qualquer stack trace e trecho de código disponíveis. O ícone de livro abre a documentação relacionada quando disponível. Para [depurar o servidor no Chrome](/docs/app/guides/debugging#inspect-server-errors-with-browser-devtools), use o ícone do Node.js para conectar o inspector e clique nele para copiar a URL do DevTools.
+- **Fonte:** Quando o DevTools consegue localizar a fonte, ele destaca a linha relevante. Escolha **Open in Editor** para ir até essa linha no seu projeto. Os Navigation Insights também podem mostrar [cards de correção](#fix-cards-in-navigation-insights) abaixo do trecho.
+- **Call Stack:** Cada frame mostra uma chamada de função. Use o ícone de editor dele para abrir a fonte, ou escolha **Show** ao lado da contagem de frames para incluir chamadas ignoradas de dependências. Se um erro envolve outro erro usando `cause`, procure em **Caused by** a mensagem e a stack originais.
 
-#### Fix cards in navigation Insights
+#### Cards de correção nos Insights de navegação
 
-When [Instant Navigation validation](/docs/app/guides/instant-navigation#validate-instant-navigation) finds a blocking operation, look for **Ways to fix this** below the source. The cards depend on what blocked the route. For example, if a request needs fresh data, **Stream** lets the rest of the page render while it loads. If you can reuse the result, choose **Cache**.
+Quando a [validação do Instant Navigation](/docs/app/guides/instant-navigation#validate-instant-navigation) encontra uma operação bloqueante, procure **Ways to fix this** abaixo da fonte. Os cards dependem do que bloqueou a rota. Por exemplo, se uma requisição precisa de dados novos, **Stream** permite que o restante da página seja renderizado enquanto ela carrega. Se você pode reutilizar o resultado, escolha **Cache**.
 
 <FixCardGrid>
   <FixCard
     group="stream"
-    title="Wrap in or move into Suspense"
+    title="Envolva em Suspense ou mova para dentro de um Suspense"
     href="/docs/messages/blocking-prerender-dynamic#wrap-in-or-move-into-suspense"
     snippets={[
       { text: '<Suspense fallback={…}>', highlight: true },
@@ -120,7 +120,7 @@ When [Instant Navigation validation](/docs/app/guides/instant-navigation#validat
   />
   <FixCard
     group="cache"
-    title="Cache the component or data"
+    title="Armazene em cache o componente ou os dados"
     href="/docs/messages/blocking-prerender-dynamic#cache-the-component-or-data"
     snippets={[
       { text: 'async function Posts() {' },
@@ -130,29 +130,29 @@ When [Instant Navigation validation](/docs/app/guides/instant-navigation#validat
   />
 </FixCardGrid>
 
-Click a card to read its walkthrough. In the panel, **Copy prompt** copies instructions for that fix and the diagnostic details to share with a coding agent. See the [Instant Navigation walkthrough](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks) for an example that uses both streaming and caching, or browse the [validation messages](/docs/messages/instant-navigation-validation).
+Clique em um card para ler o passo a passo dele. No painel, **Copy prompt** copia as instruções para aquela correção e os detalhes do diagnóstico, para compartilhar com um agente de programação. Veja o [passo a passo do Instant Navigation](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks) para um exemplo que usa streaming e cache, ou navegue pelas [mensagens de validação](/docs/messages/instant-navigation-validation).
 
-### Collapse the badge
+### Recolha o badge
 
-Click the chevron (‹) at the end of the badge to collapse it to the DevTools button with a diagnostic count:
+Clique no chevron (‹) no fim do badge para recolhê-lo ao botão do DevTools com uma contagem de diagnósticos:
 
 <Image
   srcLight="/docs/light/devtools-guide-collapsed.png"
   srcDark="/docs/dark/devtools-guide-collapsed.png"
-  alt="Collapsed red N badge with a diagnostic count"
+  alt="Badge vermelho N recolhido com uma contagem de diagnósticos"
   width="52"
   height="53"
 />
 
-The collapsed count includes both Issues and Insights. For example, one Issue and one Insight show a count of **2**. Click the Next.js DevTools button to expand the badge again, then click **Issues** or **Insights** to reopen its tab.
+A contagem recolhida inclui Issues e Insights. Por exemplo, um Issue e um Insight mostram a contagem **2**. Clique no botão do Next.js DevTools para expandir o badge de novo e, depois, clique em **Issues** ou **Insights** para reabrir a aba.
 
-When the idle indicator is [hidden](#show-indicator), **×** replaces the chevron and dismisses the diagnostic badge until a new diagnostic appears. Build errors remain available until you fix them.
+Quando o indicador ocioso está [oculto](#show-indicator), **×** substitui o chevron e dispensa o badge de diagnóstico até que um novo diagnóstico apareça. Erros de build continuam disponíveis até que você os corrija.
 
-## Move the badge
+## Mova o badge
 
-Close any open DevTools panels, then drag the Next.js DevTools button to another corner. You can also choose a corner under [**Position**](#position) in Preferences. To set the starting corner for your project, configure [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position).
+Feche os painéis do DevTools abertos e arraste o botão do Next.js DevTools para outro canto. Você também pode escolher um canto em [**Position**](#position) nas Preferences. Para definir o canto inicial do seu projeto, configure [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position).
 
-For browser automation, collapse or move an obstructing badge instead of setting `instant = false`, which disables Instant Navigation validation for the route. For example, in Playwright:
+Para automação de navegador, recolha ou mova um badge que esteja obstruindo a tela, em vez de definir `instant = false`, que desativa a validação do Instant Navigation na rota. Por exemplo, no Playwright:
 
 ```ts filename="tests/navigation.spec.ts"
 const collapse = page.getByRole('button', { name: 'Collapse badge' })
@@ -163,60 +163,62 @@ if (await collapse.isVisible()) {
 
 ## Preferences
 
-Open **Preferences** from the menu. Each **?** links to the matching section of this guide.
+Abra **Preferences** pelo menu. Cada **?** leva à seção correspondente deste guia.
 
 <Image
   srcLight="/docs/light/devtools-guide-preferences.png"
   srcDark="/docs/dark/devtools-guide-preferences.png"
-  alt="Preferences panel, with Appearance, Indicator, and Dev server settings"
+  alt="Painel de Preferences, com as configurações de Appearance, Indicator e Dev server"
   width="528"
   height="617"
 />
 
-The settings below follow the panel from top to bottom.
+As configurações abaixo seguem o painel de cima para baixo.
 
-### Theme
+### Tema
 
-Under **Appearance**, choose **System**, **Light**, or **Dark** for DevTools.
+Em **Appearance**, escolha **System**, **Light** ou **Dark** para o DevTools.
 
-### Position
+### Posição
 
-Choose one of the four corners for the badge. Dragging the DevTools button updates the same setting. See [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position) to configure the starting corner in `next.config`.
+Escolha um dos quatro cantos para o badge. Arrastar o botão do DevTools atualiza a mesma configuração. Veja [`devIndicators.position`](/docs/app/api-reference/config/next-config-js/devIndicators#position) para configurar o canto inicial no `next.config`.
 
-### Size
+### Tamanho
 
-Choose **Small**, **Medium**, or **Large** to scale the badge and DevTools panels.
+Escolha **Small**, **Medium** ou **Large** para dimensionar o badge e os painéis do DevTools.
 
-### Show indicator
+### Mostrar indicador
 
-Under **Indicator**, turn off **Show indicator** to hide the idle badge and dismiss the current diagnostics. New errors and Insights still appear, and build errors remain available.
+Em **Indicator**, desative **Show indicator** para ocultar o badge ocioso e dispensar os diagnósticos atuais. Novos erros e Insights continuam aparecendo, e os erros de build permanecem disponíveis.
 
 <Image
   srcLight="/docs/light/devtools-guide-hidden.png"
   srcDark="/docs/dark/devtools-guide-hidden.png"
-  alt="Indicator hidden confirmation with an Undo button and instructions to restart the dev server"
+  alt="Confirmação de indicador oculto com um botão Undo e instruções para reiniciar o dev server"
   width="345"
   height="76"
 />
 
-Click **Undo** in the temporary confirmation to bring the indicator back. You can also use your [recorded shortcut](#keyboard-shortcut) or restart the dev server. If a new diagnostic appears, open **DevTools → Preferences** and turn **Show indicator** back on.
+Clique em **Undo** na confirmação temporária para trazer o indicador de volta. Você também pode usar seu [atalho gravado](#keyboard-shortcut) ou reiniciar o dev server. Se um novo diagnóstico aparecer, abra **DevTools → Preferences** e ative **Show indicator** novamente.
 
-Hiding lasts until the dev server restarts or one day passes. Reload the page after that time to show the indicator again. To hide the idle indicator through configuration, set [`devIndicators: false`](/docs/app/api-reference/config/next-config-js/devIndicators#hide-the-indicator). Change that setting to restore the idle indicator for the project.
+Ocultar dura até o dev server reiniciar ou até que um dia se passe. Recarregue a página depois desse tempo para mostrar o indicador de novo. Para ocultar o indicador ocioso por configuração, defina [`devIndicators: false`](/docs/app/api-reference/config/next-config-js/devIndicators#hide-the-indicator). Altere essa configuração para restaurar o indicador ocioso do projeto.
 
-### Keyboard shortcut
+### Atalho do teclado
 
-Use **Shortcut** to show or hide the indicator. Your browser saves the shortcut for this app. If your shortcut no longer works after upgrading Next.js, record it again in **DevTools → Preferences**.
+Use **Shortcut** para mostrar ou ocultar o indicador. Seu navegador salva o atalho deste app. Se o atalho deixar de funcionar depois de atualizar o Next.js, grave-o novamente em **DevTools → Preferences**.
 
-1. Click **Record shortcut**. The field changes to **Press shortcut…**.
-2. Press your preferred key combination. The field displays the keys and briefly shows **Saved**.
-3. Click outside the field. Press the recorded keys to hide the indicator, then press them again to show it.
+1. Clique em **Record shortcut**. O campo muda para **Press shortcut…**.
+2. Pressione a combinação de teclas desejada. O campo mostra as teclas e exibe brevemente **Saved**.
+3. Clique fora do campo. Pressione as teclas gravadas para ocultar o indicador e pressione-as de novo para mostrá-lo.
 
-Click the saved combination to record a replacement, or its **×** to clear it. With no shortcut recorded, the hide confirmation tells you to restart the dev server to restore the indicator.
+Clique na combinação salva para gravar uma substituta, ou no seu **×** para limpá-la. Sem um atalho gravado, a confirmação de ocultação orienta você a reiniciar o dev server para restaurar o indicador.
 
-### Restart dev server
+### Reiniciar o dev server
 
-Under **Dev server**, click **Restart** to restart the server from your browser. This keeps the bundler cache.
+Em **Dev server**, clique em **Restart** para reiniciar o servidor a partir do navegador. Isso mantém o cache do bundler.
 
-### Reset bundler cache
+### Redefinir o cache do bundler
 
-Click **Reset** to clear the bundler's filesystem cache and restart the dev server. Use this when stale errors persist or changes don't appear. This option is available for bundlers that support a persistent cache.
+Clique em **Reset** para limpar o cache do sistema de arquivos do bundler e reiniciar o dev server. Use isso quando erros antigos persistirem ou quando as mudanças não aparecerem. Esta opção está disponível para bundlers que aceitam cache persistente.
+
+{/* ia-translate: true */}
