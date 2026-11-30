@@ -1,10 +1,10 @@
 ---
-title: Building your application
-description: Learn what happens when you run next build and how to read the build output.
-nav_title: Building
+title: Construindo seu app
+description: Saiba o que acontece quando você executa next build e como ler a saída do build.
+nav_title: Build
 related:
-  title: Next Steps
-  description: Learn more about deploying, caching, and configuring production builds.
+  title: Próximos passos
+  description: Saiba mais sobre deploy, cache e configuração de builds de produção.
   links:
     - app/getting-started/deploying
     - app/getting-started/caching
@@ -12,26 +12,26 @@ related:
     - app/guides/ci-build-caching
 ---
 
-Running `next build` compiles your application for production, [prerenders](/docs/app/glossary#prerendering) eligible routes, and prints a route table showing how each route is served.
+Executar `next build` compila seu app para produção, faz [prerendering](/docs/app/glossary#prerendering) das rotas elegíveis e imprime uma tabela de rotas mostrando como cada rota é servida.
 
-## What `next build` does
+## O que `next build` faz \{#what-next-build-does}
 
-When you run `next build`, the build moves through these phases:
+Quando você executa `next build`, o build passa por estas fases:
 
-1. **Setup.** Loads [environment variables](/docs/app/guides/environment-variables) (`.env` files), validates your [`next.config`](/docs/app/api-reference/config/next-config-js), and generates a [build ID](/docs/app/api-reference/config/next-config-js/generateBuildId).
-2. **Route discovery.** Scans the `app/` and `pages/` directories for routes, and detects root-level convention files like [`proxy`](/docs/app/api-reference/file-conventions/proxy) and [`instrumentation`](/docs/app/api-reference/file-conventions/instrumentation). Generates TypeScript route definitions.
-3. **Compilation.** Bundles client, server, and edge code with [Turbopack](/docs/app/api-reference/turbopack) (or webpack). Transpiles TypeScript and JSX, tree-shakes unused code, and optimizes CSS and fonts.
-4. **Static analysis.** Classifies each route for prerendering versus on-demand rendering. Collects [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) output. With Cache Components, checks for [prerender-blocking errors](/docs/messages/blocking-prerender-dynamic).
-5. **Prerendering.** Prerenders static pages and PPR shells to HTML. Generates [RSC payloads](/docs/app/getting-started/server-and-client-components#on-the-server) for client-side navigation.
-6. **Output.** Writes the build to `.next/`. For [`output: 'standalone'`](/docs/app/guides/self-hosting), bundles only the files needed at runtime. For [`output: 'export'`](/docs/app/guides/static-exports), generates a full static site. Prints the route table.
+1. **Configuração.** Carrega as [variáveis de ambiente](/docs/app/guides/environment-variables) (arquivos `.env`), valida seu [`next.config`](/docs/app/api-reference/config/next-config-js) e gera um [build ID](/docs/app/api-reference/config/next-config-js/generateBuildId).
+2. **Descoberta de rotas.** Varre os diretórios `app/` e `pages/` em busca de rotas, e detecta arquivos de convenção na raiz, como [`proxy`](/docs/app/api-reference/file-conventions/proxy) e [`instrumentation`](/docs/app/api-reference/file-conventions/instrumentation). Gera as definições de rota em TypeScript.
+3. **Compilação.** Empacota o código do cliente, do servidor e do edge com o [Turbopack](/docs/app/api-reference/turbopack) (ou webpack). Transpila TypeScript e JSX, remove o código não utilizado (tree-shaking) e otimiza CSS e fontes.
+4. **Análise estática.** Classifica cada rota para prerendering ou renderização sob demanda. Coleta a saída de [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params). Com Cache Components, verifica [erros de bloqueio de prerendering](/docs/messages/blocking-prerender-dynamic).
+5. **Prerendering.** Faz prerendering de páginas estáticas e shells de PPR para HTML. Gera [payloads RSC](/docs/app/getting-started/server-and-client-components#on-the-server) para a navegação no lado do cliente.
+6. **Saída.** Grava o build em `.next/`. Para [`output: 'standalone'`](/docs/app/guides/self-hosting), empacota apenas os arquivos necessários em runtime. Para [`output: 'export'`](/docs/app/guides/static-exports), gera um site estático completo. Imprime a tabela de rotas.
 
-The build checks TypeScript unless [`typescript.ignoreBuildErrors`](/docs/app/api-reference/config/next-config-js/typescript) is enabled.
+O build verifica o TypeScript, a menos que [`typescript.ignoreBuildErrors`](/docs/app/api-reference/config/next-config-js/typescript) esteja ativado.
 
-`next dev` stores the running development server's state and incremental compilation caches in `.next/dev`. Deleting or moving `.next` discards that state, so the development server has to recreate it. To run an isolated production build, configure a separate [`distDir`](/docs/app/api-reference/config/next-config-js/distDir).
+`next dev` armazena o estado do dev server em execução e os caches de compilação incremental em `.next/dev`. Apagar ou mover `.next` descarta esse estado, e o dev server precisa recriá-lo. Para executar um build de produção isolado, configure um [`distDir`](/docs/app/api-reference/config/next-config-js/distDir) separado.
 
-## Reading the build output
+## Lendo a saída do build \{#reading-the-build-output}
 
-The build command depends on your package manager:
+O comando de build depende do seu gerenciador de pacotes:
 
 ```bash package="pnpm"
 pnpm build
@@ -49,65 +49,65 @@ yarn build
 bun run build
 ```
 
-After a successful build, Next.js prints a route table with a symbol next to each route.
+Depois de um build bem-sucedido, o Next.js imprime uma tabela de rotas com um símbolo ao lado de cada rota.
 
-The symbols differ depending on whether Cache Components is enabled.
+Os símbolos variam conforme o Cache Components esteja ativado ou não.
 
-### Without Cache Components
+### Sem Cache Components \{#without-cache-components}
 
-Without Cache Components, App Router pages and Pages Router routes use these rendering classifications:
+Sem Cache Components, as páginas do App Router e as rotas do Pages Router usam estas classificações de renderização:
 
-| Symbol | Name    | Behavior                                                                          |
-| ------ | ------- | --------------------------------------------------------------------------------- |
-| `○`    | Static  | Next.js prerenders the entire route as HTML.                                      |
-| `●`    | SSG     | Next.js prerenders paths from `generateStaticParams` or `getStaticProps` as HTML. |
-| `ƒ`    | Dynamic | Next.js renders the route on demand.                                              |
+| Símbolo | Nome    | Comportamento                                                                        |
+| ------- | ------- | ------------------------------------------------------------------------------------ |
+| `○`     | Static  | O Next.js faz prerendering da rota inteira como HTML.                                |
+| `●`     | SSG     | O Next.js faz prerendering dos caminhos de `generateStaticParams` ou `getStaticProps` como HTML. |
+| `ƒ`     | Dynamic | O Next.js renderiza a rota sob demanda.                                              |
 
-### With Cache Components
+### Com Cache Components \{#with-cache-components}
 
-With [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), [Partial Prerendering](/docs/app/getting-started/caching#static-cached-and-streaming) is the only rendering model for App Router pages. For these pages, the symbols describe how much HTML the build produced:
+Com [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), o [Partial Prerendering](/docs/app/getting-started/caching#static-cached-and-streaming) é o único modelo de renderização para páginas do App Router. Para essas páginas, os símbolos descrevem quanto HTML o build produziu:
 
-| Symbol | Name              | Behavior                                                                            |
-| ------ | ----------------- | ----------------------------------------------------------------------------------- |
-| `○`    | Static            | Next.js prerenders the entire route as HTML.                                        |
-| `◐`    | Partial Prerender | Next.js prerenders a static HTML shell and renders the remaining content on demand. |
-| `ƒ`    | Dynamic           | Next.js renders the route on demand.                                                |
+| Símbolo | Nome              | Comportamento                                                                       |
+| ------- | ----------------- | ----------------------------------------------------------------------------------- |
+| `○`     | Static            | O Next.js faz prerendering da rota inteira como HTML.                               |
+| `◐`     | Partial Prerender | O Next.js faz prerendering de um shell HTML estático e renderiza o restante do conteúdo sob demanda. |
+| `ƒ`     | Dynamic           | O Next.js renderiza a rota sob demanda.                                             |
 
-For a Cache Components page, `ƒ` means the build accepted an empty HTML prerender. Next.js renders the route on request. A dynamic route can also include a fallback for pathnames not returned by `generateStaticParams`.
+Para uma página com Cache Components, `ƒ` significa que o build aceitou um prerender HTML vazio. O Next.js renderiza a rota na requisição. Uma rota dinâmica também pode incluir um fallback para caminhos não retornados por `generateStaticParams`.
 
-### Other route entries
+### Outras entradas de rota \{#other-route-entries}
 
-Request-dependent [Route Handlers](/docs/app/api-reference/file-conventions/route) (API endpoints), Proxy (Middleware), and dynamic metadata routes such as `icon`, `opengraph-image`, and `twitter-image` use `ƒ`. These entries render on demand and do not use PPR.
+[Route handlers](/docs/app/api-reference/file-conventions/route) (endpoints de API) dependentes de requisição, Proxy (Middleware) e rotas de metadados dinâmicos, como `icon`, `opengraph-image` e `twitter-image`, usam `ƒ`. Essas entradas são renderizadas sob demanda e não usam PPR.
 
-### Prerender validation
+### Validação de prerendering \{#prerender-validation}
 
-With Cache Components, `next build` validates that each App Router page can produce a static shell. Request-time values such as `params`, `cookies()`, and `headers()` outside of `<Suspense>` produce a [runtime data error](/docs/messages/blocking-prerender-runtime). Uncached data produces an [uncached data error](/docs/messages/blocking-prerender-dynamic). Each error links to the fixes that apply to that data source.
+Com Cache Components, `next build` valida que cada página do App Router consegue gerar um shell estático. Valores em tempo de requisição, como `params`, `cookies()` e `headers()`, fora de `<Suspense>` geram um [erro de dados em runtime](/docs/messages/blocking-prerender-runtime). Dados não armazenados em cache geram um [erro de dados sem cache](/docs/messages/blocking-prerender-dynamic). Cada erro linka para as correções que se aplicam àquela fonte de dados.
 
-### Debug prerender errors
+### Depure erros de prerendering \{#debug-prerender-errors}
 
-Production builds minify server code and omit server source maps by default. Use [`--debug-prerender`](/docs/app/api-reference/cli/next#debugging-prerender-errors) for more detailed stack traces and code frames:
+Builds de produção minificam o código do servidor e omitem os source maps do servidor por padrão. Use [`--debug-prerender`](/docs/app/api-reference/cli/next#debugging-prerender-errors) para stack traces e trechos de código mais detalhados:
 
 ```bash filename="Terminal"
 next build --debug-prerender
 ```
 
-The option disables server minification, enables server source maps, and prevents one failed route from stopping the rest of the build.
+A opção desativa a minificação do servidor, ativa os source maps do servidor e impede que uma rota com falha interrompa o restante do build.
 
-> **Warning**: Do not deploy builds produced with `--debug-prerender`. These builds include debugging options and are not optimized for production.
+> **Aviso**: Não faça deploy de builds produzidos com `--debug-prerender`. Esses builds incluem opções de depuração e não são otimizados para produção.
 
-### Build specific routes
+### Build de rotas específicas \{#build-specific-routes}
 
-Use [`--debug-build-paths`](/docs/app/api-reference/cli/next#building-specific-routes) to compile and prerender selected routes while debugging a large application. The option accepts comma-separated paths and glob patterns. Prefix a pattern with `!` to exclude it. You can also combine it with `--debug-prerender`.
+Use [`--debug-build-paths`](/docs/app/api-reference/cli/next#building-specific-routes) para compilar e fazer prerendering de rotas selecionadas ao depurar um app grande. A opção aceita caminhos separados por vírgula e padrões glob. Prefixe um padrão com `!` para excluí-lo. Você também pode combiná-la com `--debug-prerender`.
 
-Only matching routes appear in the route table. When you select an App Router route, Next.js also includes the built-in `/_not-found` route.
+Só as rotas correspondentes aparecem na tabela de rotas. Quando você seleciona uma rota do App Router, o Next.js também inclui a rota integrada `/_not-found`.
 
-## Example
+## Exemplo \{#example}
 
-> **Good to know**: The following example uses [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) with [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), enabled with `cacheComponents: true` and `partialPrefetching: true` in `next.config.ts`. The route symbols and prerender errors differ when Cache Components is disabled. See [Enabling Cache Components](/docs/app/getting-started/caching#enabling-cache-components) for setup.
+> **Bom saber**: O exemplo a seguir usa [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) com [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), ativados com `cacheComponents: true` e `partialPrefetching: true` em `next.config.ts`. Os símbolos das rotas e os erros de prerendering são diferentes quando o Cache Components está desativado. Veja [Ativando Cache Components](/docs/app/getting-started/caching#enabling-cache-components) para a configuração.
 
-### Find blocking work
+### Encontre trabalho bloqueante \{#find-blocking-work}
 
-In this example, a store application has a product page with a dynamic `[id]` segment:
+Neste exemplo, um app de loja tem uma página de produto com um segmento dinâmico `[id]`:
 
 ```txt
 app/
@@ -118,7 +118,7 @@ app/
         └── page.tsx
 ```
 
-The page reads the `id` param to fetch the product:
+A página lê o param `id` para buscar o produto:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 export default async function Page(props: PageProps<'/products/[id]'>) {
@@ -138,7 +138,7 @@ export default async function Page({ params }) {
 }
 ```
 
-Run `next build`. Next.js prerenders as much of each route as it can before printing the build output. In this case, the build fails:
+Execute `next build`. O Next.js faz prerendering do máximo possível de cada rota antes de imprimir a saída do build. Neste caso, o build falha:
 
 ```bash filename="Terminal"
 Error: Route "/products/[id]": Next.js encountered uncached or runtime data during prerendering.
@@ -159,13 +159,13 @@ To get a more detailed stack trace and pinpoint the issue, try one of the follow
 Error occurred prerendering page "/products/[id]".
 ```
 
-The error shows that request-time work is blocking prerendering, but the stack only points to `body` and `html`. It does not identify the source line. Combining the two debugging options produces a detailed stack trace for the product route:
+O erro mostra que um trabalho em tempo de requisição está bloqueando o prerendering, mas a stack aponta apenas para `body` e `html`. Ele não identifica a linha de origem. Combinar as duas opções de depuração produz uma stack trace detalhada para a rota do produto:
 
 ```bash filename="Terminal"
 next build --debug-prerender --debug-build-paths="app/products/[id]/page.tsx"
 ```
 
-The stack now points to the first blocked access in the page, the `params` read:
+Agora a stack aponta para o primeiro acesso bloqueado na página, a leitura de `params`:
 
 ```bash filename="Terminal"
 Error: Route "/products/[id]": Next.js encountered uncached or runtime data during prerendering.
@@ -178,17 +178,17 @@ Error: Route "/products/[id]": Next.js encountered uncached or runtime data duri
   4 |   const product = await res.json()
 ```
 
-The detailed stack identifies the [`params`](/docs/app/api-reference/file-conventions/page#params-optional) read as the first blocked access.
+A stack detalhada identifica a leitura de [`params`](/docs/app/api-reference/file-conventions/page#params-optional) como o primeiro acesso bloqueado.
 
-During development, `next dev` shows all validation errors in the dev overlay and terminal with stack frames that resolve to your source. It reruns validation as you edit. See [Ensuring instant navigations](/docs/app/guides/instant-navigation) for the development workflow.
+Durante o desenvolvimento, `next dev` mostra todos os erros de validação no overlay do dev e no terminal, com frames de stack que apontam para o seu código-fonte. Ele executa a validação novamente conforme você edita. Veja [Garantindo navegações instantâneas](/docs/app/guides/instant-navigation) para o fluxo de desenvolvimento.
 
-This guide uses production builds for the rest of the walkthrough so you can compare how each change affects the route table.
+Este guia usa builds de produção no restante do passo a passo, para que você possa comparar como cada mudança afeta a tabela de rotas.
 
-The error offers three options based on whether the request-time work can stream, be cached, or must block the route. The first approach streams fallback UI.
+O erro oferece três opções, dependendo de o trabalho em tempo de requisição poder fazer streaming, ser armazenado em cache ou precisar bloquear a rota. A primeira abordagem faz streaming de uma UI de fallback.
 
-### A streaming product page
+### Uma página de produto com streaming \{#a-streaming-product-page}
 
-Choose the error's `[stream]` option when the route has useful UI to show while request-time data loads. Next.js prerenders that fallback, then replaces it with the product page after the params and product data resolve. In this route, a [`loading.js`](/docs/app/api-reference/file-conventions/loading) file provides the fallback:
+Escolha a opção `[stream]` do erro quando a rota tem uma UI útil para mostrar enquanto os dados da requisição carregam. O Next.js faz prerendering desse fallback e depois o substitui pela página do produto quando os params e os dados do produto são resolvidos. Nesta rota, um arquivo [`loading.js`](/docs/app/api-reference/file-conventions/loading) fornece o fallback:
 
 ```tsx filename="app/products/[id]/loading.tsx" switcher
 export default function Loading() {
@@ -202,17 +202,17 @@ export default function Loading() {
 }
 ```
 
-`loading.js` wraps the page in a `<Suspense>` boundary and uses the loading component as its fallback. Next.js prerenders this fallback as the product route's static shell. The page reads the params and fetches the product at request time, then replaces the fallback with the completed content.
+`loading.js` envolve a página em um limite de `<Suspense>` e usa o componente de loading como fallback. O Next.js faz prerendering desse fallback como o shell estático da rota do produto. A página lê os params e busca o produto em tempo de requisição, depois substitui o fallback pelo conteúdo completo.
 
-For more granular streaming, add an explicit `<Suspense>` boundary around only the component that needs request-time data. More of the page can then stay in the static shell. See [Streaming](/docs/app/guides/streaming).
+Para um streaming mais granular, adicione um limite `<Suspense>` explícito apenas ao redor do componente que precisa de dados em tempo de requisição. Mais partes da página podem então permanecer no shell estático. Veja [Streaming](/docs/app/guides/streaming).
 
-Build the application:
+Construa o app:
 
 ```bash filename="Terminal"
 next build
 ```
 
-The build passes:
+O build passa:
 
 ```bash filename="Terminal"
 Route (app)
@@ -224,11 +224,11 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-The `◐` symbol shows that the route serves a static shell and streams the remaining content.
+O símbolo `◐` mostra que a rota serve um shell estático e faz streaming do restante do conteúdo.
 
-### Prerendered product pages
+### Páginas de produto com prerendering \{#prerendered-product-pages}
 
-The route now has a segment-wide fallback from `loading.js`. To prerender pages for known products, keep `loading.js` and use [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) to provide their IDs:
+A rota agora tem um fallback de segmento inteiro vindo do `loading.js`. Para fazer prerendering de páginas de produtos conhecidos, mantenha o `loading.js` e use [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) para fornecer os IDs deles:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 export async function generateStaticParams() {
@@ -260,13 +260,13 @@ export default async function Page({ params }) {
 }
 ```
 
-Rebuild the application:
+Refaça o build do app:
 
 ```bash filename="Terminal"
 next build
 ```
 
-Next.js now attempts to prerender a page for each product ID:
+O Next.js agora tenta fazer prerendering de uma página para cada ID de produto:
 
 ```bash filename="Terminal"
 Route (app)
@@ -282,13 +282,13 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-The unmarked `/products/[id]` row groups the route outputs beneath it. When there are more prerendered paths than fit in the table, Next.js prints a short list ending with `[+N more paths]`. Each indented row stays `◐`. The `loading.js` fallback is prerendered, then the product loads at request time and streams into that shell.
+A linha `/products/[id]` sem marcação agrupa as saídas de rota abaixo dela. Quando há mais caminhos com prerendering do que cabem na tabela, o Next.js imprime uma lista curta terminando com `[+N more paths]`. Cada linha indentada continua `◐`. O fallback `loading.js` recebe prerendering, depois o produto carrega em tempo de requisição e faz streaming para dentro desse shell.
 
-> **Good to know**: `generateStaticParams` is optional. Use it when a set of pathnames is known at build time and worth prerendering. With Cache Components, it must return at least one param. An empty array causes a [build error](/docs/messages/empty-generate-static-params).
+> **Bom saber**: `generateStaticParams` é opcional. Use-o quando um conjunto de caminhos é conhecido em build time e vale a pena fazer prerendering. Com Cache Components, ele precisa retornar pelo menos um param. Um array vazio causa um [erro de build](/docs/messages/empty-generate-static-params).
 
-### Cached product data
+### Dados de produto em cache \{#cached-product-data}
 
-Choose the error's `[cache]` option when the product lookup can be reused across requests instead of running for every visitor. Caching lets Next.js include the product data when it prerenders a known product, producing complete HTML for those paths. Add `use cache` to the lookup:
+Escolha a opção `[cache]` do erro quando a busca do produto pode ser reutilizada entre requisições, em vez de rodar para cada visitante. O cache permite que o Next.js inclua os dados do produto ao fazer prerendering de um produto conhecido, produzindo HTML completo para esses caminhos. Adicione `use cache` à busca:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 export async function generateStaticParams() {
@@ -330,7 +330,7 @@ export default async function Page({ params }) {
 }
 ```
 
-Rebuilding the application shows the listed params as `○`. Their params are known and their data is cached, so Next.js prerenders each page in full. The fallback row remains `◐`:
+Refazer o build do app mostra os params listados como `○`. Como os params são conhecidos e os dados estão em cache, o Next.js faz prerendering completo de cada página. A linha de fallback continua `◐`:
 
 ```bash filename="Terminal"
 Route (app)
@@ -346,9 +346,9 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-The `/products/[id]` fallback represents product IDs not returned by `generateStaticParams`. It stays `◐` because the build does not know every product ID. On the first visit to an unlisted product, [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) serves the `loading.js` fallback immediately while Next.js renders the page for that ID and stores it in the [ISR cache](/docs/app/glossary#incremental-static-regeneration-isr). Later visits receive the completed page instead of the fallback. See [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) for the complete upgrade flow.
+O fallback `/products/[id]` representa IDs de produto não retornados por `generateStaticParams`. Ele continua `◐` porque o build não conhece todos os IDs de produto. Na primeira visita a um produto não listado, o [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) serve o fallback `loading.js` imediatamente enquanto o Next.js renderiza a página para esse ID e a armazena no [cache ISR](/docs/app/glossary#incremental-static-regeneration-isr). Visitas seguintes recebem a página completa em vez do fallback. Veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) para o fluxo de upgrade completo.
 
-Routes that contain cached functions or components can also show `Revalidate` and `Expire` columns. A route reports the shortest `revalidate` and `expire` across all the caches it contains. Caches use the [`default` profile](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) when there is no explicit [`cacheLife`](/docs/app/api-reference/functions/cacheLife) call. A `/products` listing page that renders the same cached data produces this output:
+Rotas que contêm funções ou componentes com cache também podem mostrar as colunas `Revalidate` e `Expire`. Uma rota informa o menor `revalidate` e `expire` entre todos os caches que ela contém. Os caches usam o [perfil `default`](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) quando não há uma chamada explícita de [`cacheLife`](/docs/app/api-reference/functions/cacheLife). Uma página de listagem `/products` que renderiza os mesmos dados em cache produz esta saída:
 
 ```bash filename="Terminal"
 Route (app)           Revalidate  Expire
@@ -362,13 +362,13 @@ Route (app)           Revalidate  Expire
   └ ○ [+10 more paths]
 ```
 
-The default [`use cache` profile](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) revalidates after 15 minutes. The route's default [`expireTime`](/docs/app/api-reference/config/next-config-js/expireTime) is one year, so the table shows `15m` and `1y`. You can configure both values in `next.config.ts`.
+O [perfil padrão de `use cache`](/docs/app/api-reference/functions/cacheLife#preset-cache-profiles) revalida após 15 minutos. O [`expireTime`](/docs/app/api-reference/config/next-config-js/expireTime) padrão da rota é de um ano, então a tabela mostra `15m` e `1y`. Você pode configurar os dois valores em `next.config.ts`.
 
-### A blocking product page
+### Uma página de produto bloqueante \{#a-blocking-product-page}
 
-Choose the error's `[block]` option when waiting for request-time work is the correct behavior for the route. The route may need the completed result before it responds, or you may want to defer a difficult refactor while [adopting Cache Components incrementally](/docs/app/guides/migrating-to-cache-components#adopting-incrementally).
+Escolha a opção `[block]` do erro quando esperar pelo trabalho em tempo de requisição é o comportamento correto para a rota. A rota pode precisar do resultado completo antes de responder, ou você pode adiar uma refatoração difícil enquanto [adota Cache Components de forma incremental](/docs/app/guides/migrating-to-cache-components#adopting-incrementally).
 
-Suppose this product route needs to remain blocking for now. Keep `generateStaticParams`, remove the `loading` file and the `use cache` directive, then set `instant = false`:
+Suponha que esta rota de produto precise continuar bloqueante por enquanto. Mantenha `generateStaticParams`, remova o arquivo `loading` e a diretiva `use cache`, e depois defina `instant = false`:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 import { notFound } from 'next/navigation'
@@ -414,11 +414,11 @@ export default async function Page({ params }) {
 }
 ```
 
-With the `loading` boundary removed, no fallback can render while the page awaits `params` and the product lookup. Removing `use cache` means the lookup also runs for each request. During a client navigation, the current page stays visible until the product page or not-found UI is ready.
+Com o limite `loading` removido, nenhum fallback pode renderizar enquanto a página aguarda `params` e a busca do produto. Remover `use cache` significa que a busca também roda para cada requisição. Durante uma navegação no cliente, a página atual continua visível até que a página do produto ou a UI de não encontrado esteja pronta.
 
-[`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) disables instant-navigation validation for this route, including the non-empty static shell check. This lets the navigation wait for the product page or not-found UI, while the route can still prerender.
+[`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) desativa a validação de navegação instantânea para esta rota, incluindo a verificação de shell estático não vazio. Isso permite que a navegação aguarde a página do produto ou a UI de não encontrado, enquanto a rota ainda pode fazer prerendering.
 
-The build output now shows:
+A saída do build agora mostra:
 
 ```bash filename="Terminal"
 Route (app)
@@ -434,6 +434,8 @@ Route (app)
 ƒ  (Dynamic)  server-rendered on demand
 ```
 
-The indented `/products/[id]` row is the fallback for IDs not returned by `generateStaticParams`. The other indented rows are the generated product paths. The product lookup blocks the generated paths before they produce HTML, while `params` blocks the fallback first. Every prerender is empty and uses `ƒ`. When a shared layout wraps `children` in `<Suspense>`, Next.js preserves its fallback as the static shell and uses `◐` instead.
+A linha indentada `/products/[id]` é o fallback para IDs não retornados por `generateStaticParams`. As outras linhas indentadas são os caminhos de produto gerados. A busca do produto bloqueia os caminhos gerados antes que produzam HTML, enquanto `params` bloqueia primeiro o fallback. Todos os prerenders estão vazios e usam `ƒ`. Quando um layout compartilhado envolve `children` em `<Suspense>`, o Next.js preserva o fallback dele como shell estático e usa `◐`.
 
-Synchronous values such as [`Math.random()`](/docs/messages/blocking-prerender-random), [`new Date()`](/docs/messages/blocking-prerender-current-time), and [`crypto.randomUUID()`](/docs/messages/blocking-prerender-crypto) still produce prerender errors.
+Valores síncronos como [`Math.random()`](/docs/messages/blocking-prerender-random), [`new Date()`](/docs/messages/blocking-prerender-current-time) e [`crypto.randomUUID()`](/docs/messages/blocking-prerender-crypto) continuam gerando erros de prerendering.
+
+{/* ia-translate: true */}

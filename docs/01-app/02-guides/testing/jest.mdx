@@ -1,18 +1,18 @@
 ---
-title: How to set up Jest with Next.js
+title: Como configurar o Jest com Next.js
 nav_title: Jest
-description: Learn how to set up Jest with Next.js for Unit Testing and Snapshot Testing.
+description: Aprenda a configurar o Jest com Next.js para testes unitários e testes de snapshot.
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-Jest and React Testing Library are frequently used together for **Unit Testing** and **Snapshot Testing**. This guide will show you how to set up Jest with Next.js and write your first tests.
+O Jest e o React Testing Library costumam ser usados juntos para **testes unitários** e **testes de snapshot**. Este guia mostra como configurar o Jest com Next.js e escrever seus primeiros testes.
 
-> **Good to know:** Since `async` Server Components are new to the React ecosystem, Jest currently does not support them. While you can still run **unit tests** for synchronous Server and Client Components, we recommend using an **E2E tests** for `async` components.
+> **Bom saber:** Como Server Components `async` são uma novidade no ecossistema React, o Jest atualmente não os suporta. Embora você ainda possa executar **testes unitários** para Server Components e Client Components síncronos, recomendamos usar **testes E2E** para componentes `async`.
 
-## Quickstart
+## Início rápido \{#quickstart}
 
-You can use `create-next-app` with the Next.js [with-jest](https://github.com/vercel/next.js/tree/canary/examples/with-jest) example to quickly get started:
+Você pode usar o `create-next-app` com o exemplo [with-jest](https://github.com/vercel/next.js/tree/canary/examples/with-jest) do Next.js para começar rapidamente:
 
 ```bash package="pnpm"
 pnpm create next-app --example with-jest with-jest-app
@@ -30,11 +30,11 @@ yarn create next-app --example with-jest with-jest-app
 bun create next-app --example with-jest with-jest-app
 ```
 
-## Manual setup
+## Configuração manual \{#manual-setup}
 
-Since the release of [Next.js 12](https://nextjs.org/blog/next-12), Next.js now has built-in configuration for Jest.
+Desde o lançamento do [Next.js 12](https://nextjs.org/blog/next-12), o Next.js tem configuração embutida para o Jest.
 
-To set up Jest, install `jest` and the following packages as dev dependencies:
+Para configurar o Jest, instale o `jest` e os pacotes a seguir como dependências de desenvolvimento:
 
 ```bash package="pnpm"
 pnpm add -D jest jest-environment-jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom ts-node @types/jest
@@ -52,7 +52,7 @@ yarn add -D jest jest-environment-jsdom @testing-library/react @testing-library/
 bun add -D jest jest-environment-jsdom @testing-library/react @testing-library/dom @testing-library/jest-dom ts-node @types/jest
 ```
 
-Generate a basic Jest configuration file by running the following command:
+Gere um arquivo de configuração básico do Jest executando o comando a seguir:
 
 ```bash package="pnpm"
 pnpm create jest@latest
@@ -70,9 +70,9 @@ yarn create jest@latest
 bun create jest@latest
 ```
 
-This will take you through a series of prompts to set up Jest for your project, including automatically creating a `jest.config.ts|js` file.
+Isso vai guiar você por uma série de perguntas para configurar o Jest no seu projeto, incluindo a criação automática de um arquivo `jest.config.ts|js`.
 
-Update your config file to use `next/jest`. This transformer has all the necessary configuration options for Jest to work with Next.js:
+Atualize seu arquivo de configuração para usar o `next/jest`. Esse transformador tem todas as opções de configuração necessárias para o Jest funcionar com o Next.js:
 
 ```ts filename="jest.config.ts" switcher
 import type { Config } from 'jest'
@@ -116,24 +116,24 @@ const config = {
 module.exports = createJestConfig(config)
 ```
 
-Under the hood, `next/jest` is automatically configuring Jest for you, including:
+Por baixo dos panos, o `next/jest` configura o Jest automaticamente para você, incluindo:
 
-- Setting up `transform` using the [Next.js Compiler](/docs/architecture/nextjs-compiler).
-- Auto mocking stylesheets (`.css`, `.module.css`, and their scss variants), image imports and [`next/font`](/docs/app/api-reference/components/font).
-- Loading `.env` (and all variants) into `process.env`.
-- Ignoring `node_modules` from test resolving and transforms.
-- Ignoring `.next` from test resolving.
-- Loading `next.config.js` for flags that enable SWC transforms.
+- Configurar o `transform` usando o [Next.js Compiler](/docs/architecture/nextjs-compiler).
+- Criar mocks automáticos para folhas de estilo (`.css`, `.module.css` e suas variantes scss), importações de imagens e o [`next/font`](/docs/app/api-reference/components/font).
+- Carregar o `.env` (e todas as variantes) em `process.env`.
+- Ignorar `node_modules` na resolução e nas transformações de testes.
+- Ignorar `.next` na resolução de testes.
+- Carregar o `next.config.js` para as flags que habilitam transformações do SWC.
 
-> **Good to know**: To test environment variables directly, load them manually in a separate setup script or in your `jest.config.ts` file. For more information, please see [Test Environment Variables](/docs/app/guides/environment-variables#test-environment-variables).
+> **Bom saber**: Para testar variáveis de ambiente diretamente, carregue-as manualmente em um script de configuração separado ou no seu arquivo `jest.config.ts`. Para mais informações, consulte [Variáveis de ambiente de teste](/docs/app/guides/environment-variables#test-environment-variables).
 
 <PagesOnly>
 
-## Setting up Jest (with Babel)
+## Configurando o Jest (com Babel) \{#setting-up-jest-with-babel}
 
-If you opt out of the [Next.js Compiler](/docs/architecture/nextjs-compiler) and use Babel instead, you will need to manually configure Jest and install `babel-jest` and `identity-obj-proxy` in addition to the packages above.
+Se você optar por não usar o [Next.js Compiler](/docs/architecture/nextjs-compiler) e usar o Babel, precisará configurar o Jest manualmente e instalar o `babel-jest` e o `identity-obj-proxy`, além dos pacotes listados acima.
 
-Here are the recommended options to configure Jest for Next.js:
+Aqui estão as opções recomendadas para configurar o Jest com Next.js:
 
 ```js filename="jest.config.js"
 module.exports = {
@@ -187,13 +187,13 @@ module.exports = {
 }
 ```
 
-You can learn more about each configuration option in the [Jest docs](https://jestjs.io/docs/configuration). We also recommend reviewing [`next/jest` configuration](https://github.com/vercel/next.js/blob/e02fe314dcd0ae614c65b505c6daafbdeebb920e/packages/next/src/build/jest/jest.ts) to see how Next.js configures Jest.
+Você pode saber mais sobre cada opção de configuração na [documentação do Jest](https://jestjs.io/docs/configuration). Também recomendamos revisar a [configuração do `next/jest`](https://github.com/vercel/next.js/blob/e02fe314dcd0ae614c65b505c6daafbdeebb920e/packages/next/src/build/jest/jest.ts) para ver como o Next.js configura o Jest.
 
-### Handling stylesheets and image imports
+### Tratando folhas de estilo e importações de imagens \{#handling-stylesheets-and-image-imports}
 
-Stylesheets and images aren't used in the tests but importing them may cause errors, so they will need to be mocked.
+Folhas de estilo e imagens não são usadas nos testes, mas importá-las pode causar erros, então elas precisam de mocks.
 
-Create the mock files referenced in the configuration above - `fileMock.js` and `styleMock.js` - inside a `__mocks__` directory:
+Crie os arquivos de mock referenciados na configuração acima, `fileMock.js` e `styleMock.js`, dentro de um diretório `__mocks__`:
 
 ```js filename="__mocks__/fileMock.js"
 module.exports = 'test-file-stub'
@@ -203,11 +203,11 @@ module.exports = 'test-file-stub'
 module.exports = {}
 ```
 
-For more information on handling static assets, please refer to the [Jest Docs](https://jestjs.io/docs/webpack#handling-static-assets).
+Para mais informações sobre como tratar recursos estáticos, consulte a [documentação do Jest](https://jestjs.io/docs/webpack#handling-static-assets).
 
-## Handling Fonts
+## Tratando fontes \{#handling-fonts}
 
-To handle fonts, create the `nextFontMock.js` file inside the `__mocks__` directory, and add the following configuration:
+Para tratar fontes, crie o arquivo `nextFontMock.js` dentro do diretório `__mocks__` e adicione a seguinte configuração:
 
 ```js filename="__mocks__/nextFontMock.js"
 module.exports = new Proxy(
@@ -226,9 +226,9 @@ module.exports = new Proxy(
 
 </PagesOnly>
 
-## Optional: Handling Absolute Imports and Module Path Aliases
+## Opcional: tratando importações absolutas e aliases de caminho de módulo \{#optional-handling-absolute-imports-and-module-path-aliases}
 
-If your project is using [Module Path Aliases](/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), you will need to configure Jest to resolve the imports by matching the paths option in the `jsconfig.json` file with the `moduleNameMapper` option in the `jest.config.js` file. For example:
+Se o seu projeto usa [Module Path Aliases](/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), você precisará configurar o Jest para resolver as importações, fazendo com que a opção paths do arquivo `jsconfig.json` corresponda à opção `moduleNameMapper` do arquivo `jest.config.js`. Por exemplo:
 
 ```json filename="tsconfig.json or jsconfig.json"
 {
@@ -250,9 +250,9 @@ moduleNameMapper: {
 }
 ```
 
-## Optional: Extend Jest with custom matchers
+## Opcional: estenda o Jest com matchers personalizados \{#optional-extend-jest-with-custom-matchers}
 
-`@testing-library/jest-dom` includes a set of convenient [custom matchers](https://github.com/testing-library/jest-dom#custom-matchers) such as `.toBeInTheDocument()` making it easier to write tests. You can import the custom matchers for every test by adding the following option to the Jest configuration file:
+`@testing-library/jest-dom` inclui um conjunto de [matchers personalizados](https://github.com/testing-library/jest-dom#custom-matchers) práticos, como `.toBeInTheDocument()`, que facilitam a escrita de testes. Você pode importar os matchers personalizados para todos os testes adicionando a seguinte opção ao arquivo de configuração do Jest:
 
 ```ts filename="jest.config.ts" switcher
 setupFilesAfterEnv: ['<rootDir>/jest.setup.ts']
@@ -262,7 +262,7 @@ setupFilesAfterEnv: ['<rootDir>/jest.setup.ts']
 setupFilesAfterEnv: ['<rootDir>/jest.setup.js']
 ```
 
-Then, inside `jest.setup`, add the following import:
+Depois, dentro de `jest.setup`, adicione o seguinte import:
 
 ```ts filename="jest.setup.ts" switcher
 import '@testing-library/jest-dom'
@@ -272,13 +272,13 @@ import '@testing-library/jest-dom'
 import '@testing-library/jest-dom'
 ```
 
-> **Good to know:** [`extend-expect` was removed in `v6.0`](https://github.com/testing-library/jest-dom/releases/tag/v6.0.0), so if you are using `@testing-library/jest-dom` before version 6, you will need to import `@testing-library/jest-dom/extend-expect` instead.
+> **Bom saber:** [`extend-expect` foi removido na `v6.0`](https://github.com/testing-library/jest-dom/releases/tag/v6.0.0), então, se você usa o `@testing-library/jest-dom` em uma versão anterior à 6, precisará importar `@testing-library/jest-dom/extend-expect`.
 
-If you need to add more setup options before each test, you can add them to the `jest.setup` file above.
+Se precisar adicionar mais opções de configuração antes de cada teste, você pode incluí-las no arquivo `jest.setup` acima.
 
-## Add a test script to `package.json`
+## Adicione um script de teste ao `package.json` \{#add-a-test-script-to-packagejson}
 
-Finally, add a Jest `test` script to your `package.json` file:
+Por fim, adicione um script `test` do Jest ao seu arquivo `package.json`:
 
 ```json filename="package.json" highlight={6-7}
 {
@@ -292,15 +292,15 @@ Finally, add a Jest `test` script to your `package.json` file:
 }
 ```
 
-`jest --watch` will re-run tests when a file is changed. For more Jest CLI options, please refer to the [Jest Docs](https://jestjs.io/docs/cli#reference).
+`jest --watch` vai executar os testes novamente sempre que um arquivo for alterado. Para mais opções da CLI do Jest, consulte a [documentação do Jest](https://jestjs.io/docs/cli#reference).
 
-### Creating your first test
+### Criando seu primeiro teste \{#creating-your-first-test}
 
-Your project is now ready to run tests. Create a folder called `__tests__` in your project's root directory.
+Seu projeto agora está pronto para executar testes. Crie uma pasta chamada `__tests__` na raiz do projeto.
 
 <PagesOnly>
 
-For example, we can add a test to check if the `<Home />` component successfully renders a heading:
+Por exemplo, podemos adicionar um teste para verificar se o componente `<Home />` renderiza um título com sucesso:
 
 ```jsx filename="pages/index.js
 export default function Home() {
@@ -328,7 +328,7 @@ describe('Home', () => {
 
 <AppOnly>
 
-For example, we can add a test to check if the `<Page />` component successfully renders a heading:
+Por exemplo, podemos adicionar um teste para verificar se o componente `<Page />` renderiza um título com sucesso:
 
 ```jsx filename="app/page.js"
 import Link from 'next/link'
@@ -361,7 +361,7 @@ describe('Page', () => {
 
 </AppOnly>
 
-Optionally, add a [snapshot test](https://jestjs.io/docs/snapshot-testing) to keep track of any unexpected changes in your component:
+Opcionalmente, adicione um [teste de snapshot](https://jestjs.io/docs/snapshot-testing) para acompanhar qualquer mudança inesperada no seu componente:
 
 <PagesOnly>
 
@@ -375,7 +375,7 @@ it('renders homepage unchanged', () => {
 })
 ```
 
-> **Good to know**: Test files should not be included inside the Pages Router because any files inside the Pages Router are considered routes.
+> **Bom saber**: Arquivos de teste não devem ser incluídos dentro do Pages Router, porque qualquer arquivo dentro dele é considerado uma rota.
 
 </PagesOnly>
 
@@ -393,9 +393,9 @@ it('renders homepage unchanged', () => {
 
 </AppOnly>
 
-## Running your tests
+## Executando seus testes \{#running-your-tests}
 
-Then, run the following command to run your tests:
+Depois, execute o comando a seguir para rodar os testes:
 
 ```bash package="pnpm"
 pnpm test
@@ -413,11 +413,13 @@ yarn test
 bun run test
 ```
 
-## Additional Resources
+## Recursos adicionais \{#additional-resources}
 
-For further reading, you may find these resources helpful:
+Para leitura complementar, estes recursos podem ajudar:
 
-- [Next.js with Jest example](https://github.com/vercel/next.js/tree/canary/examples/with-jest)
-- [Jest Docs](https://jestjs.io/docs/getting-started)
-- [React Testing Library Docs](https://testing-library.com/docs/react-testing-library/intro/)
-- [Testing Playground](https://testing-playground.com/) - use good testing practices to match elements.
+- [Exemplo de Next.js com Jest](https://github.com/vercel/next.js/tree/canary/examples/with-jest)
+- [Documentação do Jest](https://jestjs.io/docs/getting-started)
+- [Documentação do React Testing Library](https://testing-library.com/docs/react-testing-library/intro/)
+- [Testing Playground](https://testing-playground.com/) - use boas práticas de teste para encontrar elementos.
+
+{/* ia-translate: true */}

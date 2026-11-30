@@ -1,18 +1,18 @@
 ---
-title: How to set up Playwright with Next.js
+title: Como configurar o Playwright com Next.js
 nav_title: Playwright
-description: Learn how to set up Playwright with Next.js for End-to-End (E2E) Testing.
+description: Aprenda a configurar o Playwright com Next.js para testes End-to-End (E2E).
 related:
-  description: Learn more about testing instant navigations.
+  description: Saiba mais sobre como testar navegações instantâneas.
   links:
     - app/guides/instant-navigation
 ---
 
-Playwright is a testing framework that lets you automate Chromium, Firefox, and WebKit with a single API. You can use it to write **End-to-End (E2E)** testing. This guide will show you how to set up Playwright with Next.js and write your first tests.
+O Playwright é um framework de testes que permite automatizar Chromium, Firefox e WebKit com uma única API. Você pode usá-lo para escrever testes **End-to-End (E2E)**. Este guia mostra como configurar o Playwright com Next.js e escrever seus primeiros testes.
 
-## Quickstart
+## Início rápido
 
-The fastest way to get started is to use `create-next-app` with the [with-playwright example](https://github.com/vercel/next.js/tree/canary/examples/with-playwright). This will create a Next.js project complete with Playwright configured.
+A forma mais rápida de começar é usar o `create-next-app` com o [exemplo with-playwright](https://github.com/vercel/next.js/tree/canary/examples/with-playwright). Isso cria um projeto Next.js com o Playwright já configurado.
 
 ```bash package="pnpm"
 pnpm create next-app --example with-playwright with-playwright-app
@@ -30,9 +30,9 @@ yarn create next-app --example with-playwright with-playwright-app
 bun create next-app --example with-playwright with-playwright-app
 ```
 
-## Manual setup
+## Configuração manual
 
-To install Playwright, run the following command:
+Para instalar o Playwright, execute o comando a seguir:
 
 ```bash package="pnpm"
 pnpm create playwright
@@ -50,11 +50,11 @@ yarn create playwright
 bun create playwright
 ```
 
-This will take you through a series of prompts to set up and configure Playwright for your project, including adding a `playwright.config.ts` file. Please refer to the [Playwright installation guide](https://playwright.dev/docs/intro#installation) for the step-by-step guide.
+Esse comando vai guiá-lo por uma série de perguntas para configurar o Playwright no seu projeto, incluindo a criação do arquivo `playwright.config.ts`. Consulte o [guia de instalação do Playwright](https://playwright.dev/docs/intro#installation) para o passo a passo.
 
-## Creating your first Playwright E2E test
+## Criando seu primeiro teste E2E com Playwright
 
-Create two new Next.js pages:
+Crie duas novas páginas do Next.js:
 
 <AppOnly>
 
@@ -116,7 +116,7 @@ export default function About() {
 
 </PagesOnly>
 
-Then, add a test to verify that your navigation is working correctly:
+Depois, adicione um teste para verificar se a navegação está funcionando corretamente:
 
 ```ts filename="tests/example.spec.ts"
 import { test, expect } from '@playwright/test'
@@ -133,45 +133,45 @@ test('should navigate to the about page', async ({ page }) => {
 })
 ```
 
-> **Good to know**: You can use `page.goto("/")` instead of `page.goto("http://localhost:3000/")`, if you add [`"baseURL": "http://localhost:3000"`](https://playwright.dev/docs/api/class-testoptions#test-options-base-url) to the `playwright.config.ts` [configuration file](https://playwright.dev/docs/test-configuration).
+> **Good to know**: Você pode usar `page.goto("/")` no lugar de `page.goto("http://localhost:3000/")` se adicionar [`"baseURL": "http://localhost:3000"`](https://playwright.dev/docs/api/class-testoptions#test-options-base-url) ao [arquivo de configuração](https://playwright.dev/docs/test-configuration) `playwright.config.ts`.
 
 <AppOnly>
 
-### Testing routes preserved by Cache Components
+### Testando rotas preservadas pelo Cache Components
 
-With Cache Components, previous pages remain hidden in the DOM after client-side navigation. Test locators can match elements in both visible and hidden routes. Use visibility-aware locators. See [Testing preserved UI](/docs/app/guides/preserving-ui-state#testing) for examples and locator behavior.
+Com o Cache Components, as páginas anteriores continuam ocultas no DOM depois da navegação no cliente. Os localizadores de teste podem encontrar elementos tanto de rotas visíveis quanto de rotas ocultas. Use localizadores que levem a visibilidade em conta. Veja [Testando UI preservada](/docs/app/guides/preserving-ui-state#testing) para exemplos e para o comportamento dos localizadores.
 
 </AppOnly>
 
-### Running your Playwright tests
+### Executando seus testes Playwright
 
-Playwright will simulate a user navigating your application using three browsers: Chromium, Firefox and WebKit, this requires your Next.js server to be running. We recommend running your tests against your production code to more closely resemble how your application will behave.
+O Playwright simula um usuário navegando pelo seu app em três navegadores: Chromium, Firefox e WebKit. Para isso, o servidor do Next.js precisa estar em execução. Recomendamos executar os testes contra o código de produção, para se aproximar mais do comportamento real do app.
 
-Run `npm run build` and `npm run start`, then run `npx playwright test` in another terminal window to run the Playwright tests.
+Execute `npm run build` e `npm run start` e, em outro terminal, execute `npx playwright test` para rodar os testes do Playwright.
 
-> **Good to know**: Alternatively, you can use the [`webServer`](https://playwright.dev/docs/test-webserver/) feature to let Playwright start the development server and wait until it's fully available.
+> **Good to know**: Como alternativa, você pode usar o recurso [`webServer`](https://playwright.dev/docs/test-webserver/) para que o Playwright inicie o servidor de desenvolvimento e espere até que ele esteja totalmente disponível.
 
-### Running Playwright on Continuous Integration (CI)
+### Executando o Playwright na integração contínua (CI)
 
-Playwright will by default run your tests in the [headless mode](https://playwright.dev/docs/ci#running-headed). To install all the Playwright dependencies, run `npx playwright install-deps`.
+Por padrão, o Playwright executa seus testes no [modo headless](https://playwright.dev/docs/ci#running-headed). Para instalar todas as dependências do Playwright, execute `npx playwright install-deps`.
 
-You can learn more about Playwright and Continuous Integration from these resources:
+Você pode saber mais sobre o Playwright e a integração contínua nestes recursos:
 
-- [Next.js with Playwright example](https://github.com/vercel/next.js/tree/canary/examples/with-playwright)
-- [Playwright on your CI provider](https://playwright.dev/docs/ci)
-- [Playwright Discord](https://discord.com/invite/playwright-807756831384403968)
+- [Exemplo de Next.js com Playwright](https://github.com/vercel/next.js/tree/canary/examples/with-playwright)
+- [Playwright no seu provedor de CI](https://playwright.dev/docs/ci)
+- [Discord do Playwright](https://discord.com/invite/playwright-807756831384403968)
 
 <AppOnly>
 
-## Testing instant navigations
+## Testando navegações instantâneas
 
-If you're using [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), the `instant()` helper from `@next/playwright` lets you assert what is visible immediately after a navigation, before any dynamic content streams in. The helper is experimental.
+Se você usa [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), o helper `instant()` do `@next/playwright` permite fazer asserções sobre o que fica visível logo após uma navegação, antes de qualquer conteúdo dinâmico chegar por streaming. O helper é experimental.
 
-> **Good to know:** The callback tests the same UI you can inspect with **Pause on navigations** in the [Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools). When the callback finishes, `instant()` releases the pause, like clicking **Resume**.
+> **Good to know:** O callback testa a mesma UI que você pode inspecionar com **Pause on navigations** no [Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools). Quando o callback termina, o `instant()` libera a pausa, como ao clicar em **Resume**.
 
-### Installing the helper
+### Instalando o helper
 
-Add the helper to the package that runs your Playwright checks:
+Adicione o helper ao pacote que executa suas verificações do Playwright:
 
 ```bash package="pnpm"
 pnpm add -D @next/playwright
@@ -189,13 +189,13 @@ yarn add -D @next/playwright
 bun add -D @next/playwright
 ```
 
-With Cache Components enabled, you can use the helper in `next dev` without additional configuration. For `next build` and `next start`, enable the testing API as shown in [Production builds](#production-builds).
+Com o Cache Components ativado, você pode usar o helper no `next dev` sem configuração adicional. Para `next build` e `next start`, ative a API de testes como mostrado em [Builds de produção](#production-builds).
 
-You can also pass a `Page` from `playwright` or `playwright-core` to `instant()` in a standalone script. The `@playwright/test` runner is optional.
+Você também pode passar um `Page` de `playwright` ou `playwright-core` para o `instant()` em um script independente. O runner `@playwright/test` é opcional.
 
-### Initial page loads
+### Carregamento inicial da página
 
-On an initial page load or reload, `instant()` lets you test the route's static shell while dynamic server content remains paused:
+No carregamento inicial da página ou em um reload, o `instant()` permite testar a casca estática da rota enquanto o conteúdo dinâmico do servidor continua pausado:
 
 ```ts filename="e2e/initial-load.test.ts" highlight={5-15}
 import { expect, test } from '@playwright/test'
@@ -215,11 +215,11 @@ test('shows the initial shell', async ({ page, baseURL }) => {
 })
 ```
 
-Pass Playwright's configured `baseURL` so the helper can set up the pause before `page.goto()`. Inside the callback, assert on the static content and loading states. After `instant()` returns, dynamic content can stream in and you can assert on the completed page.
+Passe o `baseURL` configurado no Playwright para que o helper possa preparar a pausa antes do `page.goto()`. Dentro do callback, faça asserções sobre o conteúdo estático e os estados de carregamento. Depois que o `instant()` retorna, o conteúdo dinâmico pode chegar por streaming e você pode fazer asserções sobre a página concluída.
 
-### Client navigations
+### Navegações no cliente
 
-On a client navigation, `instant()` lets you test the destination's prefetched UI. Click a link inside the callback:
+Em uma navegação no cliente, o `instant()` permite testar a UI com prefetch do destino. Clique em um link dentro do callback:
 
 ```ts filename="e2e/navigation.test.ts" highlight={7-11}
 import { expect, test } from '@playwright/test'
@@ -236,15 +236,15 @@ test('shows the dashboard shell', async ({ page }) => {
 })
 ```
 
-The prefetched UI can contain more than the initial static shell, depending on the link's [prefetch configuration](/docs/app/guides/optimizing-prefetching). If all the page's content is cached or prefetched, you can assert on the whole page inside the callback. Check any remaining dynamic content after `instant()` returns.
+A UI com prefetch pode conter mais do que a casca estática inicial, dependendo da [configuração de prefetch](/docs/app/guides/optimizing-prefetching) do link. Se todo o conteúdo da página estiver em cache ou com prefetch, você pode fazer asserções sobre a página inteira dentro do callback. Verifique qualquer conteúdo dinâmico restante depois que o `instant()` retornar.
 
-Wait for the destination URL before asserting on its UI. Otherwise, a shared selector could match the source page before the navigation completes. If the destination cannot appear while dynamic content is paused, the URL wait times out and the test fails.
+Aguarde a URL de destino antes de fazer asserções sobre a UI dele. Caso contrário, um seletor compartilhado pode encontrar a página de origem antes de a navegação terminar. Se o destino não puder aparecer enquanto o conteúdo dinâmico está pausado, a espera pela URL expira e o teste falha.
 
-Cache Components can preserve previous pages hidden in the DOM. Use `getByRole`, which excludes hidden elements by default, or filter other locators with `.filter({ visible: true })`. See [Testing preserved UI](/docs/app/guides/preserving-ui-state#testing).
+O Cache Components pode manter páginas anteriores ocultas no DOM. Use `getByRole`, que exclui elementos ocultos por padrão, ou filtre outros localizadores com `.filter({ visible: true })`. Veja [Testando UI preservada](/docs/app/guides/preserving-ui-state#testing).
 
-### Production builds
+### Builds de produção
 
-The testing API is available automatically in `next dev` with Cache Components. To test a production build, enable [`experimental.exposeTestingApiInProductionBuild`](/docs/app/api-reference/config/next-config-js/exposeTestingApiInProductionBuild) only for the test server:
+A API de testes fica disponível automaticamente no `next dev` com o Cache Components. Para testar um build de produção, ative a [`experimental.exposeTestingApiInProductionBuild`](/docs/app/api-reference/config/next-config-js/exposeTestingApiInProductionBuild) apenas no servidor de testes:
 
 ```ts filename="next.config.ts" switcher highlight={3,8}
 import type { NextConfig } from 'next'
@@ -275,16 +275,16 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-Set `EXPOSE_TESTING_API=1` when you build and start the test server.
+Defina `EXPOSE_TESTING_API=1` ao fazer o build e iniciar o servidor de testes.
 
 ```bash filename="Terminal"
 EXPOSE_TESTING_API=1 pnpm build
 EXPOSE_TESTING_API=1 pnpm start
 ```
 
-Keep this option disabled on user-facing production deployments.
+Mantenha essa opção desativada em deploys de produção voltados para usuários.
 
-### Parameters
+### Parâmetros
 
 ```ts
 function instant<T>(
@@ -294,35 +294,37 @@ function instant<T>(
 ): Promise<T>
 ```
 
-| Parameter         | Description                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `page`            | The Playwright page to navigate and inspect.                                                                           |
-| `callback`        | An async function containing navigation actions and assertions. Dynamic server content stays paused until it finishes. |
-| `options.baseURL` | The application URL. Required before the first page load. Defaults to `page.url()` once a page has loaded.             |
+| Parameter         | Description                                                                                                                                  |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `page`            | A página do Playwright para navegar e inspecionar.                                                                                           |
+| `callback`        | Uma função async que contém as ações de navegação e as asserções. O conteúdo dinâmico do servidor permanece pausado até ela terminar.        |
+| `options.baseURL` | A URL do app. Obrigatória antes do primeiro carregamento da página. Assume `page.url()` por padrão quando uma página já foi carregada.       |
 
-The returned promise resolves with the callback's result or rejects with its error. The helper releases the pause when the callback finishes, including when an assertion fails.
+A promise retornada resolve com o resultado do callback ou é rejeitada com o erro dele. O helper libera a pausa quando o callback termina, inclusive quando uma asserção falha.
 
-### Request interception in development
+### Interceptação de requisições em desenvolvimento
 
-Playwright lets you intercept network requests with [`page.route()`](https://playwright.dev/docs/api/class-page#page-route) or [`browserContext.route()`](https://playwright.dev/docs/api/class-browsercontext#browser-context-route). For example, a test can delay a response to inspect a loading state or return an error to see how the page handles a failed request.
+O Playwright permite interceptar requisições de rede com [`page.route()`](https://playwright.dev/docs/api/class-page#page-route) ou [`browserContext.route()`](https://playwright.dev/docs/api/class-browsercontext#browser-context-route). Por exemplo, um teste pode atrasar uma resposta para inspecionar um estado de carregamento ou retornar um erro para ver como a página lida com uma requisição que falhou.
 
-Registering either handler disables the browser's HTTP cache, even if no request matches. Chromium then sends `Cache-Control: no-cache` on requests, including the initial page load. When `next dev` receives that header, it [bypasses server caches](/docs/messages/cache-bypass-in-dev) and skips [Instant Navigation validation](/docs/messages/instant-navigation-validation) for that request. A test can pass without reporting that the navigation blocks.
+Registrar qualquer um desses handlers desativa o cache HTTP do navegador, mesmo que nenhuma requisição corresponda. O Chromium então envia `Cache-Control: no-cache` nas requisições, incluindo o carregamento inicial da página. Quando o `next dev` recebe esse header, ele [ignora os caches do servidor](/docs/messages/cache-bypass-in-dev) e pula a [validação de Instant Navigation](/docs/messages/instant-navigation-validation) para essa requisição. Um teste pode passar sem informar que a navegação está bloqueada.
 
-- **To check a loading state during navigation**, wrap the page load or link click in [`instant()`](#testing-instant-navigations) instead of delaying a request. Assert on the loading UI inside the callback, then check the finished page after the callback returns. The [Instant Navigation guide](/docs/app/guides/instant-navigation#prevent-regressions-with-e2e-tests) shows both kinds of navigation.
-- **To simulate a failed request**, keep the route handler. To validate navigation to the same page, open it in a fresh browser context without interception. If the route blocks, the browser or the `next dev` terminal shows [what blocked it](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks).
+- **Para verificar um estado de carregamento durante a navegação**, envolva o carregamento da página ou o clique no link em [`instant()`](#testing-instant-navigations) em vez de atrasar uma requisição. Faça asserções sobre a UI de carregamento dentro do callback e, depois que ele retornar, verifique a página concluída. O [guia de Instant Navigation](/docs/app/guides/instant-navigation#prevent-regressions-with-e2e-tests) mostra os dois tipos de navegação.
+- **Para simular uma requisição que falhou**, mantenha o route handler. Para validar a navegação para a mesma página, abra-a em um contexto de navegador novo, sem interceptação. Se a rota estiver bloqueada, o navegador ou o terminal do `next dev` mostra [o que a bloqueou](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks).
 
-### Limitations
+### Limitações
 
-- If a route has no static shell, `instant()` cannot display it and Next.js releases the pause. Open the route outside `instant()` in `next dev` to see what blocked it. See [Fixing a navigation that blocks](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks).
-- These tests assume a warm cache and check which UI can render before dynamic server content arrives. They do not measure cold-cache loading time or prefetch latency.
-- The pause applies to the browser context. Nested or concurrent `instant()` calls in the same context throw an error. Use separate contexts for concurrent tests.
-- The pause holds back dynamic server content but allows hydration to continue. Client Components that do not need that content may already be visible when assertions run.
-- The pause uses a cookie scoped to the hostname, not the port. Avoid using it across different applications on the same hostname in one browser context.
+- Se uma rota não tiver casca estática, o `instant()` não consegue exibi-la e o Next.js libera a pausa. Abra a rota fora do `instant()` no `next dev` para ver o que a bloqueou. Veja [Corrigindo uma navegação que bloqueia](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks).
+- Estes testes assumem um cache aquecido e verificam quais partes da UI podem ser renderizadas antes de o conteúdo dinâmico do servidor chegar. Eles não medem o tempo de carregamento com cache frio nem a latência de prefetch.
+- A pausa se aplica ao contexto do navegador. Chamadas `instant()` aninhadas ou simultâneas no mesmo contexto geram um erro. Use contextos separados para testes simultâneos.
+- A pausa segura o conteúdo dinâmico do servidor, mas permite que a hidratação continue. Client Components que não precisam desse conteúdo podem já estar visíveis quando as asserções forem executadas.
+- A pausa usa um cookie restrito ao hostname, e não à porta. Evite usá-la em apps diferentes que estejam no mesmo hostname, dentro de um mesmo contexto do navegador.
 
-### Search-parameter updates
+### Atualizações de parâmetros de busca
 
-Changing only search parameters updates the existing page. If the update suspends on data that was not prefetched, React can keep the previous content visible instead of showing a fallback.
+Alterar apenas os parâmetros de busca atualiza a página existente. Se a atualização suspender em dados que não tiveram prefetch, o React pode manter o conteúdo anterior visível em vez de mostrar um fallback.
 
-`instant()` holds that data until the callback finishes. Waiting for the updated URL or content inside the callback can therefore time out even when ordinary navigation works. If retaining content is the intended experience, test [pending feedback](/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback) and the completed update without the pause. A search-parameter update can still be instant when the content it needs is already available.
+O `instant()` segura esses dados até o callback terminar. Por isso, esperar pela URL ou pelo conteúdo atualizado dentro do callback pode expirar, mesmo quando a navegação comum funciona. Se manter o conteúdo anterior for a experiência pretendida, teste o [feedback de pendência](/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback) e a atualização concluída sem a pausa. Uma atualização de parâmetros de busca ainda pode ser instantânea quando o conteúdo de que ela precisa já está disponível.
 
 </AppOnly>
+
+{/* ia-translate: true */}

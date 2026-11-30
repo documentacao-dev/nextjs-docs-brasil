@@ -1,26 +1,28 @@
 ---
-title: Testing
-description: Learn how to set up Next.js with four commonly used testing tools — Cypress, Playwright, Vitest, and Jest.
+title: Testes
+description: Aprenda a configurar o Next.js com quatro ferramentas de teste comuns: Cypress, Playwright, Vitest e Jest.
 ---
 
-In React and Next.js, there are a few different types of tests you can write, each with its own purpose and use cases. This page provides an overview of types and commonly used tools you can use to test your application.
+No React e no Next.js, há alguns tipos diferentes de testes que você pode escrever, cada um com seu próprio propósito e casos de uso. Esta página oferece uma visão geral dos tipos de teste e das ferramentas comumente usadas para testar seu app.
 
-## Types of tests
+## Tipos de teste
 
-- **Unit Testing** involves testing individual units (or blocks of code) in isolation. In React, a unit can be a single function, hook, or component.
-- **Component Testing** is a more focused version of unit testing where the primary subject of the tests is React components. This may involve testing how components are rendered, their interaction with props, and their behavior in response to user events.
-- **Integration Testing** involves testing how multiple units work together. This can be a combination of components, hooks, and functions.
-- **End-to-End (E2E) Testing** involves testing user flows in an environment that simulates real user scenarios, like the browser. This means testing specific tasks (e.g. signup flow) in a production-like environment.
-- **Snapshot Testing** involves capturing the rendered output of a component and saving it to a snapshot file. When tests run, the current rendered output of the component is compared against the saved snapshot. Changes in the snapshot are used to indicate unexpected changes in behavior.
+- **Teste unitário** envolve testar unidades individuais (ou blocos de código) isoladamente. No React, uma unidade pode ser uma única função, hook ou componente.
+- **Teste de componente** é uma versão mais focada do teste unitário, em que o principal assunto dos testes são os componentes React. Pode envolver testar como os componentes são renderizados, sua interação com props e seu comportamento em resposta a eventos do usuário.
+- **Teste de integração** envolve testar como várias unidades funcionam juntas. Pode ser uma combinação de componentes, hooks e funções.
+- **Teste end-to-end (E2E)** envolve testar fluxos do usuário em um ambiente que simula cenários reais de uso, como o navegador. Isso significa testar tarefas específicas (por exemplo, o fluxo de cadastro) em um ambiente semelhante ao de produção.
+- **Teste de snapshot** envolve capturar a saída renderizada de um componente e salvá-la em um arquivo de snapshot. Quando os testes são executados, a saída renderizada atual do componente é comparada com o snapshot salvo. Mudanças no snapshot indicam alterações inesperadas no comportamento.
 
 <AppOnly>
 
-## Async Server Components
+## Server Components assíncronos
 
-Since `async` Server Components are new to the React ecosystem, some tools do not fully support them. In the meantime, we recommend using **End-to-End Testing** over **Unit Testing** for `async` components.
+Como os Server Components `async` são novidade no ecossistema React, algumas ferramentas ainda não oferecem suporte completo a eles. Enquanto isso, recomendamos usar **Teste end-to-end** em vez de **Teste unitário** para componentes `async`.
 
 </AppOnly>
 
-## Guides
+## Guias
 
-See the guides below to learn how to set up Next.js with these commonly used testing tools:
+Consulte os guias abaixo para aprender a configurar o Next.js com estas ferramentas de teste comuns:
+
+{/* ia-translate: true */}

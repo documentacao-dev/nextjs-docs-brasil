@@ -1,10 +1,10 @@
 ---
-title: How to load and optimize scripts
+title: Como carregar e otimizar scripts
 nav_title: Scripts
-description: Optimize 3rd party scripts with the built-in Script component.
+description: Otimize scripts de terceiros com o componente Script embutido.
 related:
-  title: API Reference
-  description: Learn more about the next/script API.
+  title: Referência da API
+  description: Saiba mais sobre a API do next/script.
   links:
     - app/api-reference/components/script
 ---
@@ -13,9 +13,9 @@ related:
 
 <AppOnly>
 
-### Layout Scripts
+### Scripts de layout \{#layout-scripts}
 
-To load a third-party script for multiple routes, import `next/script` and include the script directly in your layout component:
+Para carregar um script de terceiros em várias rotas, importe o `next/script` e inclua o script diretamente no seu componente de layout:
 
 ```tsx filename="app/dashboard/layout.tsx" switcher
 import Script from 'next/script'
@@ -47,15 +47,15 @@ export default function DashboardLayout({ children }) {
 }
 ```
 
-The third-party script is fetched when the folder route (e.g. `dashboard/page.js`) or any nested route (e.g. `dashboard/settings/page.js`) is accessed by the user. Next.js will ensure the script will **only load once**, even if a user navigates between multiple routes in the same layout.
+O script de terceiros é buscado quando a rota de pasta (por exemplo, `dashboard/page.js`) ou qualquer rota aninhada (por exemplo, `dashboard/settings/page.js`) é acessada pelo usuário. O Next.js garante que o script será **carregado apenas uma vez**, mesmo que o usuário navegue entre várias rotas no mesmo layout.
 
 </AppOnly>
 
-### Application Scripts
+### Scripts do app \{#application-scripts}
 
 <AppOnly>
 
-To load a third-party script for all routes, import `next/script` and include the script directly in your root layout:
+Para carregar um script de terceiros em todas as rotas, importe o `next/script` e inclua o script diretamente no seu layout raiz:
 
 ```tsx filename="app/layout.tsx" switcher
 import Script from 'next/script'
@@ -91,7 +91,7 @@ export default function RootLayout({ children }) {
 
 <PagesOnly>
 
-To load a third-party script for all routes, import `next/script` and include the script directly in your custom `_app`:
+Para carregar um script de terceiros em todas as rotas, importe o `next/script` e inclua o script diretamente no seu `_app` personalizado:
 
 ```jsx filename="pages/_app.js"
 import Script from 'next/script'
@@ -108,28 +108,28 @@ export default function MyApp({ Component, pageProps }) {
 
 </PagesOnly>
 
-This script will load and execute when _any_ route in your application is accessed. Next.js will ensure the script will **only load once**, even if a user navigates between multiple pages.
+Esse script será carregado e executado quando _qualquer_ rota do seu app for acessada. O Next.js garante que o script será **carregado apenas uma vez**, mesmo que o usuário navegue entre várias páginas.
 
-> **Recommendation**: We recommend only including third-party scripts in specific pages or layouts in order to minimize any unnecessary impact to performance.
+> **Recomendação**: Recomendamos incluir scripts de terceiros apenas em páginas ou layouts específicos, para minimizar qualquer impacto desnecessário na performance.
 
-### Strategy
+### Estratégia \{#strategy}
 
-Although the default behavior of `next/script` allows you to load third-party scripts in any page or layout, you can fine-tune its loading behavior by using the `strategy` property:
+Embora o comportamento padrão do `next/script` permita carregar scripts de terceiros em qualquer página ou layout, você pode ajustar o comportamento de carregamento usando a propriedade `strategy`:
 
-- `beforeInteractive`: Load the script before any Next.js code and before any page hydration occurs.
-- `afterInteractive`: (**default**) Load the script early but after some hydration on the page occurs.
-- `lazyOnload`: Load the script later during browser idle time.
-- `worker`: (experimental) Load the script in a web worker.
+- `beforeInteractive`: Carrega o script antes de qualquer código do Next.js e antes de qualquer hidratação da página.
+- `afterInteractive`: (**padrão**) Carrega o script cedo, mas depois de parte da hidratação da página.
+- `lazyOnload`: Carrega o script mais tarde, durante o tempo ocioso do navegador.
+- `worker`: (experimental) Carrega o script em um web worker.
 
-Refer to the [`next/script`](/docs/app/api-reference/components/script#strategy) API reference documentation to learn more about each strategy and their use cases.
+Consulte a documentação de referência da API do [`next/script`](/docs/app/api-reference/components/script#strategy) para saber mais sobre cada estratégia e seus casos de uso.
 
-### Offloading Scripts To A Web Worker (experimental)
+### Transferindo scripts para um web worker (experimental) \{#offloading-scripts-to-a-web-worker-experimental}
 
-> **Warning:** The `worker` strategy is not yet stable and does not yet work with the App Router. Use with caution.
+> **Aviso:** A estratégia `worker` ainda não é estável e ainda não funciona com o App Router. Use com cuidado.
 
-Scripts that use the `worker` strategy are offloaded and executed in a web worker with [Partytown](https://partytown.qwik.dev/). This can improve the performance of your site by dedicating the main thread to the rest of your application code.
+Scripts que usam a estratégia `worker` são transferidos e executados em um web worker com o [Partytown](https://partytown.qwik.dev/). Isso pode melhorar a performance do seu site, já que a thread principal fica dedicada ao restante do código do seu app.
 
-This strategy is still experimental and can only be used if the `nextScriptWorkers` flag is enabled in `next.config.js`:
+Essa estratégia ainda é experimental e só pode ser usada se a flag `nextScriptWorkers` estiver habilitada no `next.config.js`:
 
 ```js filename="next.config.js"
 module.exports = {
@@ -139,7 +139,7 @@ module.exports = {
 }
 ```
 
-Then, run the development server and Next.js will guide you through the installation of the required packages to finish the setup:
+Em seguida, execute o dev server e o Next.js vai guiar você pela instalação dos pacotes necessários para concluir a configuração:
 
 ```bash package="pnpm"
 pnpm dev
@@ -157,9 +157,9 @@ yarn dev
 bun dev
 ```
 
-You'll see instructions like these: Please install Partytown by running `npm install @qwik.dev/partytown`
+Você verá instruções como: Please install Partytown by running `npm install @qwik.dev/partytown`
 
-Once setup is complete, defining `strategy="worker"` will automatically instantiate Partytown in your application and offload the script to a web worker.
+Depois de concluir a configuração, definir `strategy="worker"` vai instanciar automaticamente o Partytown no seu app e transferir o script para um web worker.
 
 ```tsx filename="pages/home.tsx" switcher
 import Script from 'next/script'
@@ -185,15 +185,15 @@ export default function Home() {
 }
 ```
 
-There are a number of trade-offs that need to be considered when loading a third-party script in a web worker. Please see Partytown's [tradeoffs](https://partytown.qwik.dev/trade-offs) documentation for more information.
+Há diversas compensações (trade-offs) a considerar ao carregar um script de terceiros em um web worker. Consulte a documentação do Partytown sobre [compensações](https://partytown.qwik.dev/trade-offs) para mais informações.
 
 <PagesOnly>
 
-#### Using custom Partytown configuration
+#### Usando configuração personalizada do Partytown \{#using-custom-partytown-configuration}
 
-Although the `worker` strategy does not require any additional configuration to work, Partytown supports the use of a config object to modify some of its settings, including enabling `debug` mode and forwarding events and triggers.
+Embora a estratégia `worker` não exija nenhuma configuração adicional para funcionar, o Partytown aceita um objeto de configuração para alterar algumas de suas opções, incluindo ativar o modo `debug` e encaminhar eventos e gatilhos.
 
-If you would like to add additional configuration options, you can include it within the `<Head />` component used in a [custom `_document.js`](/docs/pages/building-your-application/routing/custom-document):
+Se quiser adicionar opções de configuração extras, você pode incluí-las dentro do componente `<Head />` usado em um [`_document.js` personalizado](/docs/pages/building-your-application/routing/custom-document):
 
 ```jsx filename="pages/_document.js"
 import { Html, Head, Main, NextScript } from 'next/document'
@@ -223,20 +223,20 @@ export default function Document() {
 }
 ```
 
-In order to modify Partytown's configuration, the following conditions must be met:
+Para modificar a configuração do Partytown, as seguintes condições devem ser atendidas:
 
-1. The `data-partytown-config` attribute must be used in order to overwrite the default configuration used by Next.js
-2. Unless you decide to save Partytown's library files in a separate directory, the `lib: "/_next/static/~partytown/"` property and value must be included in the configuration object in order to let Partytown know where Next.js stores the necessary static files.
+1. O atributo `data-partytown-config` deve ser usado para sobrescrever a configuração padrão usada pelo Next.js
+2. A menos que você decida salvar os arquivos da biblioteca do Partytown em outro diretório, a propriedade e o valor `lib: "/_next/static/~partytown/"` devem ser incluídos no objeto de configuração para informar ao Partytown onde o Next.js armazena os arquivos estáticos necessários.
 
-> **Note**: If you are using an [asset prefix](/docs/pages/api-reference/config/next-config-js/assetPrefix) and would like to modify Partytown's default configuration, you must include it as part of the `lib` path.
+> **Observação**: Se você estiver usando um [prefixo de assets](/docs/pages/api-reference/config/next-config-js/assetPrefix) e quiser modificar a configuração padrão do Partytown, deve incluí-lo como parte do caminho `lib`.
 
-Take a look at Partytown's [configuration options](https://partytown.qwik.dev/configuration) to see the full list of other properties that can be added.
+Confira as [opções de configuração](https://partytown.qwik.dev/configuration) do Partytown para ver a lista completa de outras propriedades que podem ser adicionadas.
 
 </PagesOnly>
 
-### Inline Scripts
+### Scripts inline \{#inline-scripts}
 
-Inline scripts, or scripts not loaded from an external file, are also supported by the Script component. They can be written by placing the JavaScript within curly braces:
+Scripts inline, ou seja, scripts que não são carregados de um arquivo externo, também são aceitos pelo componente Script. Eles podem ser escritos colocando o JavaScript entre chaves:
 
 ```jsx
 <Script id="show-banner">
@@ -244,7 +244,7 @@ Inline scripts, or scripts not loaded from an external file, are also supported 
 </Script>
 ```
 
-Or by using the `dangerouslySetInnerHTML` property:
+Ou usando a propriedade `dangerouslySetInnerHTML`:
 
 ```jsx
 <Script
@@ -255,19 +255,19 @@ Or by using the `dangerouslySetInnerHTML` property:
 />
 ```
 
-> **Warning**: An `id` property must be assigned for inline scripts in order for Next.js to track and optimize the script.
+> **Aviso**: Uma propriedade `id` deve ser atribuída a scripts inline para que o Next.js possa rastrear e otimizar o script.
 
-### Executing Additional Code
+### Executando código adicional \{#executing-additional-code}
 
-Event handlers can be used with the Script component to execute additional code after a certain event occurs:
+Handlers de evento podem ser usados com o componente Script para executar código adicional depois que um determinado evento ocorre:
 
-- `onLoad`: Execute code after the script has finished loading.
-- `onReady`: Execute code after the script has finished loading and every time the component is mounted.
-- `onError`: Execute code if the script fails to load.
+- `onLoad`: Executa código depois que o script termina de carregar.
+- `onReady`: Executa código depois que o script termina de carregar e sempre que o componente é montado.
+- `onError`: Executa código caso o script falhe ao carregar.
 
 <AppOnly>
 
-These handlers will only work when `next/script` is imported and used inside of a [Client Component](/docs/app/getting-started/server-and-client-components). To create a client entry point, add `"use client"` at the top of the file, before any imports:
+Esses handlers só funcionam quando o `next/script` é importado e usado dentro de um [Client Component](/docs/app/getting-started/server-and-client-components). Para criar um ponto de entrada do cliente, adicione `"use client"` no topo do arquivo, antes de qualquer import:
 
 ```tsx filename="app/page.tsx" switcher
 'use client'
@@ -307,13 +307,13 @@ export default function Page() {
 }
 ```
 
-Refer to the [`next/script`](/docs/app/api-reference/components/script#onload) API reference to learn more about each event handler and view examples.
+Consulte a [referência da API do `next/script`](/docs/app/api-reference/components/script#onload) para saber mais sobre cada handler de evento e ver exemplos.
 
 </AppOnly>
 
 <PagesOnly>
 
-In the Pages Router, you can use these handlers in your components without adding the `"use client"` directive:
+No Pages Router, você pode usar esses handlers nos seus componentes sem adicionar a diretiva `"use client"`:
 
 ```tsx filename="pages/index.tsx" switcher
 import Script from 'next/script'
@@ -349,13 +349,13 @@ export default function Page() {
 }
 ```
 
-Refer to the [`next/script`](/docs/pages/api-reference/components/script#onload) API reference to learn more about each event handler and view examples.
+Consulte a [referência da API do `next/script`](/docs/pages/api-reference/components/script#onload) para saber mais sobre cada handler de evento e ver exemplos.
 
 </PagesOnly>
 
-### Additional Attributes
+### Atributos adicionais \{#additional-attributes}
 
-There are many DOM attributes that can be assigned to a `<script>` element that are not used by the Script component, like [`nonce`](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/nonce) or [custom data attributes](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/data-*). Including any additional attributes will automatically forward it to the final, optimized `<script>` element that is included in the HTML.
+Há muitos atributos DOM que podem ser atribuídos a um elemento `<script>` e que não são usados pelo componente Script, como [`nonce`](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/nonce) ou [atributos de dados personalizados](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/data-*). Qualquer atributo adicional será automaticamente encaminhado para o elemento `<script>` final e otimizado que é incluído no HTML.
 
 <AppOnly>
 
@@ -432,3 +432,5 @@ export default function Page() {
 ```
 
 </PagesOnly>
+
+{/* ia-translate: true */}

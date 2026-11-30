@@ -1,16 +1,16 @@
 ---
-title: How to use CSS-in-JS libraries
+title: Como usar bibliotecas CSS-in-JS
 nav_title: CSS-in-JS
-description: Use CSS-in-JS libraries with Next.js
+description: Use bibliotecas CSS-in-JS com Next.js
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
 <AppOnly>
 
-> **Warning:** Using CSS-in-JS with newer React features like Server Components and Streaming requires library authors to support the latest version of React, including [concurrent rendering](https://react.dev/blog/2022/03/29/react-v18#what-is-concurrent-react).
+> **Warning:** Usar CSS-in-JS com recursos mais recentes do React, como Server Components e Streaming, exige que os autores das bibliotecas deem suporte à versão mais recente do React, incluindo [renderização concorrente](https://react.dev/blog/2022/03/29/react-v18#what-is-concurrent-react).
 
-The following libraries are supported in Client Components in the `app` directory (alphabetical):
+As bibliotecas a seguir têm suporte em Client Components no diretório `app` (em ordem alfabética):
 
 - [`ant-design`](https://ant.design/docs/react/use-with-next#using-app-router)
 - [`chakra-ui`](https://chakra-ui.com/getting-started/nextjs-app-guide)
@@ -26,23 +26,23 @@ The following libraries are supported in Client Components in the `app` director
 - [`tss-react`](https://tss-react.dev/)
 - [`vanilla-extract`](https://vanilla-extract.style)
 
-The following are currently working on support:
+As bibliotecas a seguir estão trabalhando para ter suporte:
 
 - [`emotion`](https://github.com/emotion-js/emotion/issues/2928)
 
-> **Good to know**: We're testing out different CSS-in-JS libraries and we'll be adding more examples for libraries that support React 18 features and/or the `app` directory.
+> **Good to know**: Estamos testando diferentes bibliotecas CSS-in-JS e vamos adicionar mais exemplos para as bibliotecas que aceitam recursos do React 18 e/ou o diretório `app`.
 
-## Configuring CSS-in-JS in `app`
+## Configurando CSS-in-JS no `app`
 
-Configuring CSS-in-JS is a three-step opt-in process that involves:
+Configurar CSS-in-JS é um processo de três etapas que envolve:
 
-1. A **style registry** to collect all CSS rules in a render.
-2. The [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) hook to inject rules before any content that might use them.
-3. A Client Component that wraps your app with the style registry during initial server-side rendering.
+1. Um **registro de estilos** (style registry) para coletar todas as regras CSS de uma renderização.
+2. O hook [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) para injetar as regras antes de qualquer conteúdo que possa usá-las.
+3. Um Client Component que envolve seu app com o registro de estilos durante a renderização inicial no servidor.
 
 ### `styled-jsx`
 
-Using `styled-jsx` in Client Components requires using `v5.1.0`. First, create a new registry:
+Usar `styled-jsx` em Client Components exige a versão `v5.1.0`. Primeiro, crie um novo registro:
 
 ```tsx filename="app/registry.tsx" switcher
 'use client'
@@ -92,7 +92,7 @@ export default function StyledJsxRegistry({ children }) {
 }
 ```
 
-Then, wrap your [root layout](/docs/app/api-reference/file-conventions/layout#root-layout) with the registry:
+Depois, envolva o seu [root layout](/docs/app/api-reference/file-conventions/layout#root-layout) com o registro:
 
 ```tsx filename="app/layout.tsx" switcher
 import StyledJsxRegistry from './registry'
@@ -126,13 +126,13 @@ export default function RootLayout({ children }) {
 }
 ```
 
-[View an example here](https://github.com/vercel/next.js/tree/canary/examples/with-styled-jsx).
+[Veja um exemplo aqui](https://github.com/vercel/next.js/tree/canary/examples/with-styled-jsx).
 
 ### Styled Components
 
-Below is an example of how to configure `styled-components@6` or newer:
+A seguir, um exemplo de como configurar `styled-components@6` ou uma versão mais recente:
 
-First, enable styled-components in `next.config.js`.
+Primeiro, ative o styled-components no `next.config.js`.
 
 ```js filename="next.config.js"
 module.exports = {
@@ -142,7 +142,7 @@ module.exports = {
 }
 ```
 
-Then, use the `styled-components` API to create a global registry component to collect all CSS style rules generated during a render, and a function to return those rules. Then use the `useServerInsertedHTML` hook to inject the styles collected in the registry into the `<head>` HTML tag in the root layout.
+Depois, use a API do `styled-components` para criar um componente de registro global que colete todas as regras de estilo CSS geradas durante a renderização, além de uma função que retorne essas regras. Em seguida, use o hook `useServerInsertedHTML` para injetar os estilos do registro na tag HTML `<head>` do root layout.
 
 ```tsx filename="lib/registry.tsx" switcher
 'use client'
@@ -204,7 +204,7 @@ export default function StyledComponentsRegistry({ children }) {
 }
 ```
 
-Wrap the `children` of the root layout with the style registry component:
+Envolva os `children` do root layout com o componente de registro de estilos:
 
 ```tsx filename="app/layout.tsx" switcher
 import StyledComponentsRegistry from './lib/registry'
@@ -238,21 +238,21 @@ export default function RootLayout({ children }) {
 }
 ```
 
-[View an example here](https://github.com/vercel/next.js/tree/canary/examples/with-styled-components).
+[Veja um exemplo aqui](https://github.com/vercel/next.js/tree/canary/examples/with-styled-components).
 
 > **Good to know**:
 >
-> - During server rendering, styles will be extracted to a global registry and flushed to the `<head>` of your HTML. This ensures the style rules are placed before any content that might use them. In the future, we may use an upcoming React feature to determine where to inject the styles.
-> - During streaming, styles from each chunk will be collected and appended to existing styles. After client-side hydration is complete, `styled-components` will take over as usual and inject any further dynamic styles.
-> - We specifically use a Client Component at the top level of the tree for the style registry because it's more efficient to extract CSS rules this way. It avoids re-generating styles on subsequent server renders, and prevents them from being sent in the Server Component payload.
-> - For advanced use cases where you need to configure individual properties of styled-components compilation, you can read our [Next.js styled-components API reference](/docs/architecture/nextjs-compiler#styled-components) to learn more.
+> - Durante a renderização no servidor, os estilos são extraídos para um registro global e enviados ao `<head>` do seu HTML. Isso garante que as regras de estilo sejam colocadas antes de qualquer conteúdo que possa usá-las. No futuro, podemos usar um recurso do React, ainda em desenvolvimento, para decidir onde injetar os estilos.
+> - Durante o streaming, os estilos de cada trecho são coletados e adicionados aos estilos existentes. Quando a hidratação no cliente termina, o `styled-components` assume normalmente e injeta os estilos dinâmicos que faltarem.
+> - Usamos um Client Component no topo da árvore para o registro de estilos porque extrair as regras CSS dessa forma é mais eficiente. Isso evita gerar os estilos de novo em renderizações subsequentes no servidor e impede que eles sejam enviados no payload dos Server Components.
+> - Para casos avançados em que você precisa configurar propriedades individuais da compilação do styled-components, leia a nossa [referência da API do styled-components no Next.js](/docs/architecture/nextjs-compiler#styled-components) para saber mais.
 
 </AppOnly>
 
 <PagesOnly>
 
 <details>
-  <summary>Examples</summary>
+  <summary>Exemplos</summary>
 
 - [Styled JSX](https://github.com/vercel/next.js/tree/canary/examples/with-styled-jsx)
 - [Styled Components](https://github.com/vercel/next.js/tree/canary/examples/with-styled-components)
@@ -262,7 +262,7 @@ export default function RootLayout({ children }) {
 
 </details>
 
-It's possible to use any existing CSS-in-JS solution. The simplest one is inline styles:
+É possível usar qualquer solução CSS-in-JS existente. A mais simples são os estilos inline:
 
 ```jsx
 function HiThere() {
@@ -272,12 +272,12 @@ function HiThere() {
 export default HiThere
 ```
 
-We bundle [styled-jsx](https://github.com/vercel/styled-jsx) to provide support for isolated scoped CSS.
-The aim is to support "shadow CSS" similar to Web Components, which unfortunately [do not support server-rendering and are JS-only](https://github.com/w3c/webcomponents/issues/71).
+Incluímos o [styled-jsx](https://github.com/vercel/styled-jsx) no bundle para dar suporte a CSS isolado e com escopo.
+A ideia é oferecer suporte a um "shadow CSS" parecido com o dos Web Components, que, infelizmente, [não funcionam com renderização no servidor e dependem apenas de JS](https://github.com/w3c/webcomponents/issues/71).
 
-See the above examples for other popular CSS-in-JS solutions (like Styled Components).
+Veja os exemplos acima para outras soluções CSS-in-JS populares (como o Styled Components).
 
-A component using `styled-jsx` looks like this:
+Um componente que usa `styled-jsx` fica assim:
 
 ```jsx
 function HelloWorld() {
@@ -310,10 +310,12 @@ function HelloWorld() {
 export default HelloWorld
 ```
 
-Please see the [styled-jsx documentation](https://github.com/vercel/styled-jsx) for more examples.
+Veja a [documentação do styled-jsx](https://github.com/vercel/styled-jsx) para mais exemplos.
 
-### Disabling JavaScript
+### Desativando JavaScript
 
-Yes, if you disable JavaScript the CSS will still be loaded in the production build (`next start`). During development, we require JavaScript to be enabled to provide the best developer experience with [Fast Refresh](https://nextjs.org/blog/next-9-4#fast-refresh).
+Sim, se você desativar o JavaScript, o CSS continua sendo carregado no build de produção (`next start`). Durante o desenvolvimento, exigimos que o JavaScript esteja ativado para oferecer a melhor experiência de desenvolvimento com o [Fast Refresh](https://nextjs.org/blog/next-9-4#fast-refresh).
 
 </PagesOnly>
+
+{/* ia-translate: true */}

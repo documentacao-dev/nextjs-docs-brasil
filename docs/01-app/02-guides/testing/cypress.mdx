@@ -1,20 +1,20 @@
 ---
-title: How to set up Cypress with Next.js
+title: Como configurar o Cypress com Next.js
 nav_title: Cypress
-description: Learn how to set up Cypress with Next.js for End-to-End (E2E) and Component Testing.
+description: Aprenda a configurar o Cypress com Next.js para testes End-to-End (E2E) e de componentes.
 ---
 
-[Cypress](https://www.cypress.io/) is a test runner used for **End-to-End (E2E)** and **Component Testing**. This page will show you how to set up Cypress with Next.js and write your first tests.
+O [Cypress](https://www.cypress.io/) é um test runner usado para **testes End-to-End (E2E)** e **testes de componentes**. Esta página mostra como configurar o Cypress com Next.js e escrever seus primeiros testes.
 
 > **Warning:**
 >
-> - Cypress versions below 13.6.3 do not support [TypeScript version 5](https://github.com/cypress-io/cypress/issues/27731) with `moduleResolution:"bundler"`. However, this issue has been resolved in Cypress version 13.6.3 and later. [cypress v13.6.3](https://docs.cypress.io/guides/references/changelog#13-6-3)
+> - Versões do Cypress abaixo da 13.6.3 não funcionam com o [TypeScript versão 5](https://github.com/cypress-io/cypress/issues/27731) usando `moduleResolution:"bundler"`. No entanto, esse problema foi resolvido a partir da versão 13.6.3 do Cypress. [cypress v13.6.3](https://docs.cypress.io/guides/references/changelog#13-6-3)
 
 <AppOnly>
 
-## Quickstart
+## Início rápido
 
-You can use `create-next-app` with the [with-cypress example](https://github.com/vercel/next.js/tree/canary/examples/with-cypress) to quickly get started.
+Você pode usar o `create-next-app` com o [exemplo with-cypress](https://github.com/vercel/next.js/tree/canary/examples/with-cypress) para começar rapidamente.
 
 ```bash package="pnpm"
 pnpm create next-app --example with-cypress with-cypress-app
@@ -34,9 +34,9 @@ bun create next-app --example with-cypress with-cypress-app
 
 </AppOnly>
 
-## Manual setup
+## Configuração manual
 
-To manually set up Cypress, install `cypress` as a dev dependency:
+Para configurar o Cypress manualmente, instale o `cypress` como dependência de desenvolvimento:
 
 ```bash package="pnpm"
 pnpm add -D cypress
@@ -54,7 +54,7 @@ yarn add -D cypress
 bun add -D cypress
 ```
 
-Add the Cypress `open` command to the `package.json` scripts field:
+Adicione o comando `open` do Cypress ao campo `scripts` do `package.json`:
 
 ```json filename="package.json"
 {
@@ -68,7 +68,7 @@ Add the Cypress `open` command to the `package.json` scripts field:
 }
 ```
 
-Run Cypress for the first time to open the Cypress testing suite:
+Execute o Cypress pela primeira vez para abrir a suíte de testes do Cypress:
 
 ```bash package="pnpm"
 pnpm cypress:open
@@ -86,11 +86,11 @@ yarn cypress:open
 bun run cypress:open
 ```
 
-You can choose to configure **E2E Testing** and/or **Component Testing**. Selecting any of these options will automatically create a `cypress.config.js` file and a `cypress` folder in your project.
+Você pode escolher configurar o **E2E Testing** e/ou o **Component Testing**. Ao selecionar qualquer uma dessas opções, um arquivo `cypress.config.js` e uma pasta `cypress` serão criados automaticamente no seu projeto.
 
-## Creating your first Cypress E2E test
+## Criando seu primeiro teste E2E com Cypress
 
-Ensure your `cypress.config` file has the following configuration:
+Confira se o seu arquivo `cypress.config` tem a seguinte configuração:
 
 ```ts filename="cypress.config.ts" switcher
 import { defineConfig } from 'cypress'
@@ -112,7 +112,7 @@ module.exports = defineConfig({
 })
 ```
 
-Then, create two new Next.js files:
+Depois, crie dois novos arquivos do Next.js:
 
 <AppOnly>
 
@@ -174,7 +174,7 @@ export default function About() {
 
 </PagesOnly>
 
-Add a test to check your navigation is working correctly:
+Adicione um teste para verificar se a navegação está funcionando corretamente:
 
 ```js filename="cypress/e2e/app.cy.js"
 describe('Navigation', () => {
@@ -196,30 +196,30 @@ describe('Navigation', () => {
 
 <AppOnly>
 
-### Testing routes preserved by Cache Components
+### Testando rotas preservadas pelo Cache Components
 
-With Cache Components, previous pages remain hidden in the DOM after client-side navigation. Queries such as `cy.get()` can still match those elements. Use [`.filter(':visible')`](https://docs.cypress.io/api/commands/filter#Filter-to-visible-elements-with-the-visible-selector) to narrow the matches before interacting or asserting on their count. See [Testing preserved UI](/docs/app/guides/preserving-ui-state#testing) for more details.
+Com o Cache Components, as páginas anteriores continuam ocultas no DOM depois da navegação no cliente. Consultas como `cy.get()` ainda podem encontrar esses elementos. Use [`.filter(':visible')`](https://docs.cypress.io/api/commands/filter#Filter-to-visible-elements-with-the-visible-selector) para restringir as correspondências antes de interagir com elas ou de fazer asserções sobre a quantidade. Veja [Testando UI preservada](/docs/app/guides/preserving-ui-state#testing) para mais detalhes.
 
 </AppOnly>
 
-### Running E2E Tests
+### Executando os testes E2E
 
-Cypress will simulate a user navigating your application, this requires your Next.js server to be running. We recommend running your tests against your production code to more closely resemble how your application will behave.
+O Cypress simula um usuário navegando pelo seu app, e para isso o servidor do Next.js precisa estar em execução. Recomendamos executar os testes contra o código de produção, para se aproximar mais do comportamento real do app.
 
-Run `npm run build && npm run start` to build your Next.js application, then run `npm run cypress:open` in another terminal window to start Cypress and run your E2E Testing suite.
+Execute `npm run build && npm run start` para fazer o build do seu app Next.js e, em outro terminal, execute `npm run cypress:open` para iniciar o Cypress e rodar a suíte de testes E2E.
 
 > **Good to know:**
 >
-> - You can use `cy.visit("/")` instead of `cy.visit("http://localhost:3000/")` by adding `baseUrl: 'http://localhost:3000'` to the `cypress.config.js` configuration file.
-> - Alternatively, you can install the [`start-server-and-test`](https://www.npmjs.com/package/start-server-and-test) package to run the Next.js production server in conjunction with Cypress. After installation, add `"test": "start-server-and-test start http://localhost:3000 cypress"` to your `package.json` scripts field. Remember to rebuild your application after new changes.
+> - Você pode usar `cy.visit("/")` no lugar de `cy.visit("http://localhost:3000/")` adicionando `baseUrl: 'http://localhost:3000'` ao arquivo de configuração `cypress.config.js`.
+> - Como alternativa, você pode instalar o pacote [`start-server-and-test`](https://www.npmjs.com/package/start-server-and-test) para executar o servidor de produção do Next.js junto com o Cypress. Depois da instalação, adicione `"test": "start-server-and-test start http://localhost:3000 cypress"` ao campo `scripts` do `package.json`. Lembre-se de fazer o build do app novamente após as mudanças.
 
-## Creating your first Cypress component test
+## Criando seu primeiro teste de componente com Cypress
 
-Component tests build and mount a specific component without having to bundle your whole application or start a server.
+Os testes de componentes fazem o build e montam um componente específico, sem precisar gerar o bundle de toda a aplicação nem iniciar um servidor.
 
-Select **Component Testing** in the Cypress app, then select **Next.js** as your front-end framework. A `cypress/component` folder will be created in your project, and a `cypress.config.js` file will be updated to enable Component Testing.
+Selecione **Component Testing** no app do Cypress e depois **Next.js** como seu framework de front-end. Uma pasta `cypress/component` será criada no projeto, e o arquivo `cypress.config.js` será atualizado para habilitar o Component Testing.
 
-Ensure your `cypress.config` file has the following configuration:
+Confira se o seu arquivo `cypress.config` tem a seguinte configuração:
 
 ```ts filename="cypress.config.ts" switcher
 import { defineConfig } from 'cypress'
@@ -247,7 +247,7 @@ module.exports = defineConfig({
 })
 ```
 
-Assuming the same components from the previous section, add a test to validate a component is rendering the expected output:
+Usando os mesmos componentes da seção anterior, adicione um teste para validar se um componente renderiza a saída esperada:
 
 <AppOnly>
 
@@ -295,16 +295,16 @@ describe('<AboutPage />', () => {
 
 > **Good to know**:
 >
-> - Cypress currently doesn't support Component Testing for `async` Server Components. We recommend using E2E testing.
-> - Since component tests do not require a Next.js server, features like `<Image />` that rely on a server being available may not function out-of-the-box.
+> - Atualmente, o Cypress não oferece suporte a Component Testing para Server Components `async`. Recomendamos usar testes E2E.
+> - Como os testes de componentes não precisam de um servidor do Next.js, recursos como o `<Image />`, que dependem de um servidor disponível, podem não funcionar de imediato.
 
-### Running Component Tests
+### Executando os testes de componentes
 
-Run `npm run cypress:open` in your terminal to start Cypress and run your Component Testing suite.
+Execute `npm run cypress:open` no terminal para iniciar o Cypress e rodar a suíte de Component Testing.
 
-## Continuous Integration (CI)
+## Integração contínua (CI)
 
-In addition to interactive testing, you can also run Cypress headlessly using the `cypress run` command, which is better suited for CI environments:
+Além dos testes interativos, você também pode executar o Cypress sem interface gráfica (headless) com o comando `cypress run`, que é mais adequado para ambientes de CI:
 
 ```json filename="package.json"
 {
@@ -318,10 +318,12 @@ In addition to interactive testing, you can also run Cypress headlessly using th
 }
 ```
 
-You can learn more about Cypress and Continuous Integration from these resources:
+Você pode saber mais sobre o Cypress e a integração contínua nestes recursos:
 
-- [Next.js with Cypress example](https://github.com/vercel/next.js/tree/canary/examples/with-cypress)
-- [Cypress Continuous Integration Docs](https://docs.cypress.io/guides/continuous-integration/introduction)
-- [Cypress GitHub Actions Guide](https://on.cypress.io/github-actions)
-- [Official Cypress GitHub Action](https://github.com/cypress-io/github-action)
-- [Cypress Discord](https://discord.com/invite/cypress)
+- [Exemplo de Next.js com Cypress](https://github.com/vercel/next.js/tree/canary/examples/with-cypress)
+- [Documentação de integração contínua do Cypress](https://docs.cypress.io/guides/continuous-integration/introduction)
+- [Guia do Cypress com GitHub Actions](https://on.cypress.io/github-actions)
+- [Action oficial do Cypress no GitHub](https://github.com/cypress-io/github-action)
+- [Discord do Cypress](https://discord.com/invite/cypress)
+
+{/* ia-translate: true */}

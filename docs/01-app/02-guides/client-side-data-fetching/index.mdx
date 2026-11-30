@@ -1,8 +1,8 @@
 ---
-title: Client-side data fetching
-description: Fetch data in Client Components with a data-fetching library, optionally provide initial data from a Server Component, and coordinate server and client caches.
+title: Busca de dados no cliente
+description: Busque dados em Client Components com uma biblioteca de busca de dados, opcionalmente forneça dados iniciais a partir de um Server Component e coordene os caches do servidor e do cliente.
 related:
-  description: Related guides and references.
+  description: Guias e referências relacionadas.
   links:
     - app/getting-started/fetching-data
     - app/guides/single-page-applications
@@ -10,63 +10,65 @@ related:
     - app/getting-started/caching
 ---
 
-Many apps can provide responsive interactions without a client data-fetching library. If a Client Component only needs to read server data once, [pass it a Promise and unwrap it with React's `use()`](/docs/app/getting-started/fetching-data#streaming-data-with-the-use-api).
+Muitos apps conseguem oferecer interações responsivas sem uma biblioteca de busca de dados no cliente. Se um Client Component só precisa ler dados do servidor uma vez, [passe a ele uma Promise e resolva-a com `use()` do React](/docs/app/getting-started/fetching-data#streaming-data-with-the-use-api).
 
-This avoids adding a library for data that never revalidates on the client. See [Building interactive apps](/docs/app/guides/interactive-apps) for patterns using Server Functions, transitions, optimistic UI, and pending feedback.
+Isso evita adicionar uma biblioteca para dados que nunca são revalidados no cliente. Veja [Criando apps interativos](/docs/app/guides/interactive-apps) para padrões que usam Server Functions, transições, UI otimista e feedback de pendência.
 
-Use a client data-fetching library such as [SWR](https://swr.vercel.app), [TanStack Query](https://tanstack.com/query), or [Apollo Client](https://www.apollographql.com/docs/react) when Client Components need a shared browser cache. These libraries can add focus revalidation, interval polling, request deduplication, or optimistic updates across components.
+Use uma biblioteca de busca de dados no cliente, como [SWR](https://swr.vercel.app), [TanStack Query](https://tanstack.com/query) ou [Apollo Client](https://www.apollographql.com/docs/react), quando Client Components precisarem de um cache compartilhado no navegador. Essas bibliotecas podem adicionar revalidação ao focar a janela, polling por intervalo, deduplicação de requisições ou atualizações otimistas entre componentes.
 
-## Choose a client fetching pattern
+## Escolha um padrão de busca no cliente
 
-First decide whether the initial view needs data from the server or can wait for a browser request after hydration. Client data-fetching libraries support three common patterns:
+Primeiro, decida se a visualização inicial precisa de dados do servidor ou se pode esperar por uma requisição do navegador depois da hydration. Bibliotecas de busca de dados no cliente oferecem três padrões comuns:
 
-| Pattern                 | SWR                            | TanStack Query        | When data becomes available            |
-| ----------------------- | ------------------------------ | --------------------- | -------------------------------------- |
-| Inline loading states   | `useSWR`                       | `useQuery`            | Browser request after hydration        |
-| Suspense loading states | `useSWR` with `suspense: true` | `useSuspenseQuery`    | Browser request after hydration        |
-| Provided by the server  | `<SWRConfig fallback>`         | `<HydrationBoundary>` | Initial render or streamed from server |
+| Padrão                        | SWR                             | TanStack Query        | Quando os dados ficam disponíveis                   |
+| ----------------------------- | ------------------------------- | --------------------- | --------------------------------------------------- |
+| Estados de carregamento inline | `useSWR`                        | `useQuery`            | Requisição no navegador depois da hydration         |
+| Estados de carregamento com Suspense | `useSWR` com `suspense: true` | `useSuspenseQuery`    | Requisição no navegador depois da hydration         |
+| Fornecidos pelo servidor      | `<SWRConfig fallback>`          | `<HydrationBoundary>` | Na renderização inicial ou em streaming do servidor |
 
-Use inline loading states when each component should render its own loading UI. Use [Suspense](/docs/app/getting-started/fetching-data#streaming) to define loading UI at a boundary and coordinate which parts of the interface reveal together or progressively. For client-only fetching, choose the pattern that matches the loading experience you want. Suspense coordinates rendering, while the data library and component structure determine when requests start.
+Use estados de carregamento inline quando cada componente deve renderizar a própria UI de carregamento. Use [Suspense](/docs/app/getting-started/fetching-data#streaming) para definir a UI de carregamento em um limite e coordenar quais partes da interface aparecem juntas ou progressivamente. Para busca apenas no cliente, escolha o padrão que combina com a experiência de carregamento que você quer. O Suspense coordena a renderização, enquanto a biblioteca de dados e a estrutura dos componentes determinam quando as requisições começam.
 
-For browser-driven interactions such as autocomplete, you can use either client-only pattern. The initial result waits for hydration and a browser request, which is often the right tradeoff for data that is not needed until an interaction.
+Para interações guiadas pelo navegador, como autocomplete, você pode usar qualquer um dos dois padrões apenas no cliente. O resultado inicial espera pela hydration e por uma requisição do navegador, o que costuma ser a melhor escolha para dados que só são necessários durante uma interação.
 
-Provide initial data from a [Server Component](/docs/app/getting-started/server-and-client-components) when the server knows what the initial render needs. The value can be included in the initial render or streamed through Suspense. The library receives it in the React Server Component payload and can continue managing it in the browser.
+Forneça dados iniciais a partir de um [Server Component](/docs/app/getting-started/server-and-client-components) quando o servidor souber do que a renderização inicial precisa. O valor pode fazer parte da renderização inicial ou chegar em streaming pelo Suspense. A biblioteca recebe o valor no payload de React Server Components e pode continuar gerenciando-o no navegador.
 
-## Cache server data with Cache Components (optional)
+## Armazene em cache os dados do servidor com Cache Components (opcional)
 
-Providing initial data and caching it on the server are independent choices. Add Cache Components when the server read or rendered view should be reused. When both are enabled, three cache layers can hold related data:
+Fornecer dados iniciais e armazená-los em cache no servidor são escolhas independentes. Adicione Cache Components quando a leitura no servidor ou a visualização renderizada puderem ser reutilizadas. Quando os dois estão ativados, três camadas de cache podem armazenar dados relacionados:
 
-| Layer                        | What it stores                                                    | Freshness control                                                                    |
-| ---------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Next.js server cache         | Cached data and Server Component output                           | [`cacheLife`](/docs/app/api-reference/functions/cacheLife) `revalidate` and `expire` |
-| Next.js client cache         | React Server Component payloads for visited and prefetched routes | [`cacheLife`](/docs/app/api-reference/functions/cacheLife) `stale`                   |
-| Client data-fetching library | Browser data stored under an SWR key or TanStack query key        | The library's revalidation options and mutations                                     |
+| Camada                          | O que armazena                                                       | Controle de validade                                                                 |
+| ------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Cache do servidor do Next.js    | Dados em cache e saída de Server Components                          | [`cacheLife`](/docs/app/api-reference/functions/cacheLife) `revalidate` e `expire`   |
+| Cache do cliente do Next.js     | Payloads de React Server Components de rotas visitadas e com prefetch | [`cacheLife`](/docs/app/api-reference/functions/cacheLife) `stale`                   |
+| Biblioteca de busca no cliente  | Dados do navegador armazenados sob uma chave do SWR ou uma query key do TanStack | As opções de revalidação da biblioteca e as mutações                                 |
 
-Next.js [prefetching](/docs/app/guides/prefetching) can place a route's React Server Component payload in the client cache before navigation.
+O [prefetching](/docs/app/guides/prefetching) do Next.js pode colocar o payload de React Server Component de uma rota no cache do cliente antes da navegação.
 
-The cache layers keep independent freshness policies and do not need matching durations. Cache identities and mutation invalidation must stay coordinated across layers.
+As camadas de cache mantêm políticas de validade independentes e não precisam ter durações iguais. Os identificadores de cache e a invalidação após mutações precisam permanecer coordenados entre as camadas.
 
-## Coordinate mutations
+## Coordene as mutações
 
-Server Components, data-fetching libraries, and mutations manage different parts of the data flow:
+Server Components, bibliotecas de busca de dados e mutações gerenciam partes diferentes do fluxo de dados:
 
-- **Server Components** provide the initial data, scoped to the segment that owns it.
-- **The data-fetching library** stores the browser value under a shared cache identity.
-- **Mutations** can update the browser cache immediately and invalidate cached server data so the next render can read a fresh value.
+- **Server Components** fornecem os dados iniciais, restritos ao segmento que é dono deles.
+- **A biblioteca de busca de dados** armazena o valor no navegador sob um identificador de cache compartilhado.
+- **Mutações** podem atualizar imediatamente o cache do navegador e invalidar os dados do servidor em cache, para que a próxima renderização leia um valor atualizado.
 
-An optimistic update should restore the previous browser value if the write fails. If the server read is not cached, there is no server tag to invalidate.
+Uma atualização otimista deve restaurar o valor anterior do navegador se a escrita falhar. Se a leitura no servidor não estiver em cache, não há tag do servidor para invalidar.
 
-After a mutation, invalidate any cached server read that provided the initial data:
+Depois de uma mutação, invalide qualquer leitura em cache do servidor que tenha fornecido os dados iniciais:
 
-| Method                                                                                 | Use when                                                   | Next server read                     |
-| -------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------ |
-| [`updateTag(tag)`](/docs/app/api-reference/functions/updateTag)                        | A Server Action must make its update visible immediately   | Waits for fresh data                 |
-| [`revalidateTag(tag, 'max')`](/docs/app/api-reference/functions/revalidateTag)         | The update is passive or stale data is acceptable          | Serves stale data while revalidating |
-| [`revalidateTag(tag, { expire: 0 })`](/docs/app/api-reference/functions/revalidateTag) | A webhook or external system requires immediate expiration | Waits for fresh data                 |
+| Método                                                                                 | Use quando                                                          | Próxima leitura no servidor                  |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | -------------------------------------------- |
+| [`updateTag(tag)`](/docs/app/api-reference/functions/updateTag)                        | Uma Server Action precisa tornar a atualização visível imediatamente | Aguarda dados novos                          |
+| [`revalidateTag(tag, 'max')`](/docs/app/api-reference/functions/revalidateTag)         | A atualização é passiva ou dados desatualizados são aceitáveis     | Serve dados desatualizados enquanto revalida |
+| [`revalidateTag(tag, { expire: 0 })`](/docs/app/api-reference/functions/revalidateTag) | Um webhook ou sistema externo exige expiração imediata              | Aguarda dados novos                          |
 
-## Apply these patterns with SWR or TanStack Query
+## Aplique estes padrões com SWR ou TanStack Query
 
-- [Client-side data fetching with SWR](/docs/app/guides/client-side-data-fetching/swr)
-- [Client-side data fetching with TanStack Query](/docs/app/guides/client-side-data-fetching/tanstack-query)
+- [Busca de dados no cliente com SWR](/docs/app/guides/client-side-data-fetching/swr)
+- [Busca de dados no cliente com TanStack Query](/docs/app/guides/client-side-data-fetching/tanstack-query)
 
-See both patterns in the live [`next-spa-patterns` demo](https://next-spa-patterns.labs.vercel.dev) and its [source code](https://github.com/nextjs/next-spa-patterns).
+Veja os dois padrões na [demo ao vivo `next-spa-patterns`](https://next-spa-patterns.labs.vercel.dev) e no [código-fonte](https://github.com/nextjs/next-spa-patterns).
+
+{/* ia-translate: true */}

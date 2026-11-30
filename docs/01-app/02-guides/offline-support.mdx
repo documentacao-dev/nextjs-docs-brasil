@@ -1,39 +1,39 @@
 ---
-title: Handling connectivity drops
-description: How a Next.js app can recover when the network drops mid-fetch or mid-Server Action, and how to communicate that state to the user.
-nav_title: Offline support
+title: Lidando com quedas de conectividade
+description: Como um app Next.js pode se recuperar quando a rede cai no meio de uma busca ou de uma Server Action, e como comunicar esse estado ao usuário.
+nav_title: Suporte offline
 version: experimental
 related:
-  title: Learn more
-  description: The hook and config flag used in this guide.
+  title: Saiba mais
+  description: O hook e a flag de configuração usados neste guia.
   links:
     - app/api-reference/functions/use-offline
     - app/api-reference/config/next-config-js/useOffline
     - app/guides/progressive-web-apps
 ---
 
-Network failures during a soft navigation, a data fetch, or a mutation throw errors in the client. Without explicit handling, the UI either breaks or you have to build a fallback UI that asks the user to retry.
+Falhas de rede durante uma navegação suave, uma busca de dados ou uma mutação geram erros no cliente. Sem tratamento explícito, a UI quebra ou você precisa criar um fallback de UI que peça ao usuário para tentar de novo.
 
-With [`experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline) enabled, a failed navigation, RSC data fetch, prefetch, or Server Action no longer throws when the network is down. Next.js keeps it pending and retries it once the connection returns.
+Com [`experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline) ativado, uma navegação, uma busca de dados RSC, um prefetch ou uma Server Action que falhar não gera mais erro quando a rede está fora. O Next.js mantém a requisição pendente e a repete assim que a conexão volta.
 
-While the request is pending, the UI sits in its loading state (a Suspense fallback, or a pending transition for a Server Action), which looks the same as a slow server. Use the [`useOffline`](/docs/app/api-reference/functions/use-offline) hook to give users feedback when the app is offline.
+Enquanto a requisição está pendente, a UI fica no estado de carregamento (um fallback de Suspense ou uma transição pendente, no caso de uma Server Action), que é igual ao de um servidor lento. Use o hook [`useOffline`](/docs/app/api-reference/functions/use-offline) para dar feedback aos usuários quando o app estiver offline.
 
-Requests you issue directly with `fetch()` inside a Client Component, or through a client-side data library like React Query or SWR, stay under that library's own retry policy. See [How retry works](/docs/app/api-reference/config/next-config-js/useOffline#how-retry-works) for the framework's detection and polling behavior.
+Requisições que você faz diretamente com `fetch()` dentro de um Client Component, ou por meio de uma biblioteca de dados do lado do cliente como React Query ou SWR, seguem a política de nova tentativa dessa biblioteca. Veja [Como a nova tentativa funciona](/docs/app/api-reference/config/next-config-js/useOffline#how-retry-works) para o comportamento de detecção e polling do framework.
 
-## Example
+## Exemplo \{#example}
 
-We will build a live-metrics page that fetches fresh data on every request, plus a ping form that calls a Server Action.
+Vamos criar uma página de métricas ao vivo que busca dados novos a cada requisição, além de um formulário de ping que chama uma Server Action.
 
-- Source: [github.com/nextjs/use-offline](https://github.com/nextjs/use-offline)
-- Live demo: [use-offline.labs.vercel.dev](https://use-offline.labs.vercel.dev)
+- Código-fonte: [github.com/nextjs/use-offline](https://github.com/nextjs/use-offline)
+- Demo ao vivo: [use-offline.labs.vercel.dev](https://use-offline.labs.vercel.dev)
 
-The companion demo has two versions of this dashboard: `/without-feedback` uses a generic loading fallback, `/with-feedback` uses a connectivity-aware one. The next sections of this guide walk through building each.
+A demo complementar tem duas versões deste dashboard: `/without-feedback` usa um fallback de carregamento genérico, e `/with-feedback` usa um fallback que reconhece a conectividade. As próximas seções deste guia mostram como construir cada uma.
 
-## Enable offline detection and see the default behavior
+## Ative a detecção de offline e veja o comportamento padrão \{#enable-offline-detection-and-see-the-default-behavior}
 
-Turn on `experimental.useOffline`. This guide also enables [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) and [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching). Cache Components lets you place the Suspense boundary as close as possible to the uncached data, with the [App Shell](/docs/app/glossary#app-shell) rendered around it. Partial Prefetching makes that App Shell the unit a `<Link>` prefetches, so it is ready to render when a navigation happens offline.
+Ative `experimental.useOffline`. Este guia também ativa [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) e [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching). O Cache Components permite posicionar o limite de Suspense o mais perto possível dos dados não armazenados em cache, com o [App Shell](/docs/app/glossary#app-shell) renderizado ao redor. O Partial Prefetching faz com que esse App Shell seja a unidade que um `<Link>` faz prefetch, então ele fica pronto para renderizar quando uma navegação acontecer offline.
 
-Without Cache Components, a route-level [`loading.tsx`](/docs/app/api-reference/file-conventions/loading) gives you the same offline behavior at the segment level. See [Without Cache Components](#without-cache-components) below.
+Sem Cache Components, um [`loading.tsx`](/docs/app/api-reference/file-conventions/loading) no nível da rota oferece o mesmo comportamento offline no nível do segmento. Veja [Sem Cache Components](#without-cache-components) abaixo.
 
 ```ts filename="next.config.ts" switcher
 import type { NextConfig } from 'next'
@@ -59,7 +59,7 @@ module.exports = {
 }
 ```
 
-You also need a source page with a `<Link>` to the dashboard. Next.js prefetches the App Shell of any `<Link>` that enters the viewport, and that prefetch is what makes the shell available offline.
+Você também precisa de uma página de origem com um `<Link>` para o dashboard. O Next.js faz prefetch do App Shell de qualquer `<Link>` que entrar na viewport, e esse prefetch é o que torna o shell disponível offline.
 
 ```tsx filename="app/page.tsx" switcher
 import Link from 'next/link'
@@ -85,7 +85,7 @@ export default function Home() {
 }
 ```
 
-Then build the dashboard itself: a static shell and an uncached data section inside a `<Suspense>` boundary. `getLiveMetrics` is an uncached function that makes a fetch request to an endpoint; every call hits the network.
+Depois, construa o dashboard em si: um shell estático e uma seção de dados não armazenados em cache dentro de um limite `<Suspense>`. `getLiveMetrics` é uma função sem cache que faz uma requisição fetch para um endpoint; toda chamada vai até a rede.
 
 ```tsx filename="app/dashboard/page.tsx" switcher
 import { Suspense } from 'react'
@@ -129,22 +129,22 @@ async function MetricsTable() {
 }
 ```
 
-Load the home page. With the `<Link>` in the viewport, the dashboard's static shell is prefetched. Go offline (see [Testing](#testing) below) and click through to `/dashboard`.
+Carregue a página inicial. Com o `<Link>` na viewport, o shell estático do dashboard recebe prefetch. Fique offline (veja [Testes](#testing) abaixo) e clique para ir até `/dashboard`.
 
-The title and container render from the static shell. The `Loading...` fallback stays on screen indefinitely because the uncached `getLiveMetrics()` call cannot complete. The user sees the same spinner they would see for a slow server.
+O título e o container são renderizados a partir do shell estático. O fallback `Loading...` fica na tela indefinidamente porque a chamada `getLiveMetrics()` sem cache não consegue terminar. O usuário vê o mesmo spinner que veria em um servidor lento.
 
-Toggle back to **Online**. The metrics table streams in automatically. Next.js retried the request on its own, no client code involved.
+Volte para **Online**. A tabela de métricas aparece automaticamente, em streaming. O Next.js repetiu a requisição por conta própria, sem nenhum código no cliente.
 
 > [!NOTE]
-> This feature only applies to soft navigations into prefetched routes and Server Action calls from the current page. A full page reload while offline still fails because the browser needs the network to deliver the HTML; full offline loads would need a service worker (see the [Progressive Web Apps](/docs/app/guides/progressive-web-apps) guide).
+> Este recurso só se aplica a navegações suaves para rotas com prefetch e a chamadas de Server Action da página atual. Um recarregamento completo da página offline ainda falha, porque o navegador precisa da rede para receber o HTML; carregamentos offline completos exigiriam um service worker (veja o guia [Progressive Web Apps](/docs/app/guides/progressive-web-apps)).
 
-Next, replace the generic fallback UI with one that reads the connectivity state.
+Em seguida, substitua o fallback genérico por uma UI que lê o estado de conectividade.
 
-## Report connectivity inside the Suspense fallback
+## Informe a conectividade dentro do fallback do Suspense \{#report-connectivity-inside-the-suspense-fallback}
 
-`useOffline` returns `true` when the browser fires an `offline` event **or** when a navigation, prefetch, or Server Action fetch fails. It flips back to `false` when a background connectivity check succeeds. This is more reliable than `navigator.onLine`, which only reflects the OS network interface and still reports `true` for a device on WiFi with no upstream internet.
+`useOffline` retorna `true` quando o navegador dispara um evento `offline` **ou** quando uma navegação, um prefetch ou uma busca de Server Action falha. Ele volta para `false` quando uma verificação de conectividade em segundo plano tem sucesso. Isso é mais confiável que `navigator.onLine`, que reflete apenas a interface de rede do sistema operacional e continua retornando `true` para um dispositivo conectado ao WiFi sem acesso à internet.
 
-Create a client component that picks its message based on the hook.
+Crie um Client Component que escolha a mensagem com base no hook.
 
 ```tsx filename="app/dashboard/connectivity-fallback.tsx" switcher
 'use client'
@@ -183,9 +183,9 @@ export function ConnectivityFallback() {
 ```
 
 > [!NOTE]
-> `useOffline` returns `false` during server-side rendering and initial hydration. The first accurate value is whatever the browser reports after the app mounts.
+> `useOffline` retorna `false` durante a renderização no servidor e durante a hydration inicial. O primeiro valor preciso é o que o navegador informa depois que o app é montado.
 
-Pass it as the Suspense fallback.
+Passe-o como fallback do Suspense.
 
 ```tsx filename="app/dashboard/page.tsx" highlight={3,9} switcher
 import { Suspense } from 'react'
@@ -221,9 +221,9 @@ export default function Dashboard() {
 }
 ```
 
-Navigating to the dashboard while offline, the fallback now reads "Waiting for connection to load this section..." Restore connectivity and the metrics stream in as the fallback disappears.
+Ao navegar para o dashboard offline, o fallback agora exibe `Waiting for connection to load this section...`. Restaure a conexão e as métricas aparecem em streaming conforme o fallback desaparece.
 
-The fallback only shows on this page, and only while its Suspense boundary is waiting. In this app, we add a banner in the root layout so connectivity state is visible everywhere.
+O fallback só aparece nesta página, e somente enquanto o limite de Suspense correspondente estiver aguardando. Neste app, adicionamos um banner no layout raiz para que o estado da conectividade fique visível em todas as rotas.
 
 ```tsx filename="app/offline-banner.tsx" switcher
 'use client'
@@ -265,7 +265,7 @@ export function OfflineBanner() {
 }
 ```
 
-Add it to the root layout.
+Adicione-o ao layout raiz.
 
 ```tsx filename="app/layout.tsx" highlight={1,7} switcher
 import { OfflineBanner } from './offline-banner'
@@ -301,21 +301,21 @@ export default function RootLayout({ children }) {
 }
 ```
 
-The banner shows on every route while offline, and hides when connectivity returns.
+O banner aparece em todas as rotas enquanto o app estiver offline e some quando a conectividade volta.
 
-For most apps, the pending loading state is enough. Add a banner in the root layout to communicate the connectivity state across the app. To surface that state right where the content is loading, make the route's Suspense fallback itself offline-aware with `useOffline`.
+Para a maioria dos apps, o estado de carregamento pendente já basta. Adicione um banner no layout raiz para comunicar o estado da conectividade em todo o app. Para mostrar esse estado exatamente onde o conteúdo está carregando, torne o fallback de Suspense da própria rota sensível à conectividade com `useOffline`.
 
-The same pattern extends to parameterized routes. A route like `/chats/[id]` renders its shared [App Shell](/docs/app/glossary#app-shell) when you navigate to `/chats/42` offline, and the dynamic messages behind its `<Suspense>` boundary load when the connection returns.
+O mesmo padrão vale para rotas com parâmetros. Uma rota como `/chats/[id]` renderiza o [App Shell](/docs/app/glossary#app-shell) compartilhado quando você navega para `/chats/42` offline, e as mensagens dinâmicas atrás do limite `<Suspense>` carregam quando a conexão volta.
 
-If the route also prefetches its per-link URL data ahead of the click, `/chats/42` renders its messages from that prefetch immediately, even offline, instead of waiting for the connection to return. See [Optimizing prefetching](/docs/app/guides/optimizing-prefetching) to learn more.
+Se a rota também faz prefetch dos dados de URL de cada link antes do clique, `/chats/42` renderiza suas mensagens a partir desse prefetch imediatamente, mesmo offline, em vez de esperar a conexão voltar. Veja [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) para saber mais.
 
-## Retry Server Actions after the network returns
+## Repita as Server Actions quando a rede voltar \{#retry-server-actions-after-the-network-returns}
 
-Without the flag, a Server Action called with no network throws a fetch error and the awaited promise rejects. Your form has to catch the rejection and decide what to do: show an error, retry, or queue it somewhere.
+Sem a flag, uma Server Action chamada sem rede gera um erro de fetch e a promise aguardada é rejeitada. Seu formulário precisa capturar a rejeição e decidir o que fazer: mostrar um erro, tentar de novo ou enfileirar a chamada em algum lugar.
 
-With `experimental.useOffline` enabled, that failure never reaches your code. The call stays pending until the connection returns, the request runs again, and the awaited promise resolves with the server's response. No try/catch, no retry loop, no reconnection handler in the component.
+Com `experimental.useOffline` ativado, essa falha nunca chega ao seu código. A chamada fica pendente até a conexão voltar, a requisição é executada de novo e a promise aguardada é resolvida com a resposta do servidor. Sem try/catch, sem loop de nova tentativa, sem handler de reconexão no componente.
 
-The button is still going to sit there looking frozen, though. Combine `useTransition` with `useOffline` to give it an offline-aware label.
+O botão, mesmo assim, vai ficar parado com cara de travado. Combine `useTransition` com `useOffline` para dar a ele um rótulo que reconhece o estado offline.
 
 ```ts filename="app/ping/actions.ts" switcher
 'use server'
@@ -413,24 +413,26 @@ export function PingForm() {
 }
 ```
 
-Clicking **Ping** while offline disables the button and changes its label to "Pinging (offline, will retry)...". Restoring connectivity resolves the awaited `ping()` call, appends the timestamp to the list, and reverts the label to "Ping". No second click, no client-side retry code.
+Clicar em **Ping** offline desabilita o botão e muda o rótulo para `Pinging (offline, will retry)...`. Restaurar a conexão resolve a chamada `ping()` pendente, acrescenta o timestamp à lista e volta o rótulo para `Ping`. Sem segundo clique, sem código de nova tentativa no cliente.
 
 > [!NOTE]
-> While offline, clicking a link during a pending Server Action may appear to do nothing. The link's navigation also needs the network and queues behind the same connectivity signal as the action. Both resolve when the connection returns.
+> Offline, clicar em um link durante uma Server Action pendente pode parecer não fazer nada. A navegação do link também precisa da rede e entra na fila do mesmo sinal de conectividade que a ação. Ambas são resolvidas quando a conexão volta.
 
-## Testing
+## Testes \{#testing}
 
-Test this feature with `next build && next start`. Dev mode is not a reliable reference for offline behavior.
+Teste este recurso com `next build && next start`. O modo de desenvolvimento não é uma referência confiável para o comportamento offline.
 
-In Chrome, use [DevTools > Network > **Offline**](https://developer.chrome.com/docs/devtools/network/reference#offline); in Firefox, use the [Network Monitor's throttling menu](https://firefox-source-docs.mozilla.org/devtools-user/network_monitor/throttling/index.html). For a real-world test, toggle airplane mode on your laptop or phone, disconnect WiFi, or unplug the network cable.
+No Chrome, use [DevTools > Network > **Offline**](https://developer.chrome.com/docs/devtools/network/reference#offline); no Firefox, use o [menu de throttling do Network Monitor](https://firefox-source-docs.mozilla.org/devtools-user/network_monitor/throttling/index.html). Para um teste no mundo real, ative o modo avião no notebook ou no celular, desconecte o WiFi ou tire o cabo de rede.
 
-## Without Cache Components
+## Sem Cache Components \{#without-cache-components}
 
-A route-level [`loading.tsx`](/docs/app/api-reference/file-conventions/loading) does the same job. It gives Next.js a boundary to prefetch as the route's shell, so the shell renders offline and the page resumes once the network returns. For how `loading.tsx` prefetching works, see [Prefetching](/docs/app/guides/prefetching). The `useOffline` hook, banner, and Server Action retry all behave the same way.
+Um [`loading.tsx`](/docs/app/api-reference/file-conventions/loading) no nível da rota faz o mesmo trabalho. Ele dá ao Next.js um limite para fazer prefetch como shell da rota, então o shell é renderizado offline e a página é retomada quando a rede voltar. Para entender como o prefetch do `loading.tsx` funciona, veja [Prefetching](/docs/app/guides/prefetching). O hook `useOffline`, o banner e a nova tentativa de Server Actions se comportam da mesma forma.
 
-## Next steps
+## Próximos passos \{#next-steps}
 
-- [`useOffline` hook reference](/docs/app/api-reference/functions/use-offline)
-- [`experimental.useOffline` config reference](/docs/app/api-reference/config/next-config-js/useOffline)
-- [`loading.tsx` file convention](/docs/app/api-reference/file-conventions/loading)
-- [Progressive Web Apps guide](/docs/app/guides/progressive-web-apps) for service-worker-based offline caching
+- [Referência do hook `useOffline`](/docs/app/api-reference/functions/use-offline)
+- [Referência da configuração `experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline)
+- [Convenção de arquivo `loading.tsx`](/docs/app/api-reference/file-conventions/loading)
+- [Guia de Progressive Web Apps](/docs/app/guides/progressive-web-apps) para cache offline baseado em service worker
+
+{/* ia-translate: true */}

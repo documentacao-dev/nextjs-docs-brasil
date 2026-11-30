@@ -1,9 +1,9 @@
 ---
-title: How to fetch client-side data with SWR
+title: Como buscar dados no lado do cliente com SWR
 nav_title: SWR
-description: Fetch client-side data with SWR, optionally provide initial data from a Server Component, and coordinate server and client caches.
+description: Busque dados no lado do cliente com SWR, opcionalmente forneça dados iniciais de um Server Component e coordene os caches do servidor e do cliente.
 related:
-  description: Related guides and references.
+  description: Guias e referências relacionados.
   links:
     - app/getting-started/fetching-data
     - app/guides/single-page-applications
@@ -13,13 +13,13 @@ related:
     - app/api-reference/functions/updateTag
 ---
 
-Use [SWR](https://swr.vercel.app) to fetch data in Client Components, provide initial data from Server Components, and coordinate browser mutations with cached server data. See [Client-side data fetching](/docs/app/guides/client-side-data-fetching) to choose a pattern.
+Use o [SWR](https://swr.vercel.app) para buscar dados em Client Components, fornecer dados iniciais a partir de Server Components e coordenar mutações no navegador com dados em cache do servidor. Veja [Busca de dados no lado do cliente](/docs/app/guides/client-side-data-fetching) para escolher um padrão.
 
-## Fetch data on the client
+## Buscar dados no cliente \{#fetch-data-on-the-client}
 
-SWR can fetch entirely in the browser when the initial view can wait for a browser request after hydration. Choose an [inline or Suspense loading state](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) based on where the loading UI should appear. In these examples, `query` starts empty and updates from client state after hydration.
+O SWR pode buscar tudo no navegador quando a visualização inicial pode esperar por uma requisição do navegador após a hidratação. Escolha um [estado de carregamento inline ou com Suspense](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) de acordo com o lugar em que a interface de carregamento deve aparecer. Nestes exemplos, `query` começa vazio e é atualizado a partir do estado do cliente após a hidratação.
 
-Use `useSWR` when the component should render its own loading and error states. A conditional key delays the request until the interaction provides an input:
+Use `useSWR` quando o componente deve renderizar os próprios estados de carregamento e de erro. Uma chave condicional adia a requisição até que a interação forneça uma entrada:
 
 ```tsx filename="app/product-autocomplete.tsx"
 'use client'
@@ -58,9 +58,9 @@ export function ProductAutocomplete({ query }: { query: string }) {
 }
 ```
 
-## Use Suspense for client data
+## Usar Suspense para dados do cliente \{#use-suspense-for-client-data}
 
-Use `suspense: true` when the nearest Suspense boundary should define the loading UI. Keep the interactive shell outside the boundary so it remains available while the results load:
+Use `suspense: true` quando a fronteira do Suspense mais próxima deve definir a interface de carregamento. Mantenha a parte interativa fora da fronteira para que ela continue disponível enquanto os resultados carregam:
 
 ```tsx filename="app/product-autocomplete.tsx"
 'use client'
@@ -103,23 +103,23 @@ function ProductResults({ query }: { query: string }) {
 }
 ```
 
-With an unconditional key, SWR defines `data` after Suspense resolves. Handle request errors with the nearest [error boundary](/docs/app/getting-started/error-handling#nested-error-boundaries).
+Com uma chave incondicional, o SWR define `data` depois que o Suspense resolve. Trate erros de requisição com o [limite de erro](/docs/app/getting-started/error-handling#nested-error-boundaries) mais próximo.
 
-The `isLoading` value is `true` when a request is running and there is no loaded data to display. The `isValidating` value is `true` whenever a request is running, including background revalidation.
+O valor `isLoading` é `true` quando uma requisição está em andamento e não há dados carregados para exibir. O valor `isValidating` é `true` sempre que uma requisição está em andamento, incluindo a revalidação em segundo plano.
 
-Use stable request inputs in an SWR key. Values created during render, such as `Date.now()` or `new Date()`, produce a new cache entry after a remount. For a rolling time range, update the key on the intended refresh interval.
+Use entradas de requisição estáveis em uma chave do SWR. Valores criados durante a renderização, como `Date.now()` ou `new Date()`, geram uma nova entrada de cache após uma remontagem. Para um intervalo de tempo móvel, atualize a chave no intervalo de atualização pretendido.
 
-With `suspense: true`, Suspense handles the initial no-data state. Later revalidation for the same key keeps the current data rendered instead of showing the Suspense fallback again. Use `isValidating` to provide background refresh feedback. Learn more about [SWR loading states](https://swr.vercel.app/docs/advanced/understanding#combining-with-isloading-and-isvalidating-for-better-ux).
+Com `suspense: true`, o Suspense cuida do estado inicial sem dados. Revalidações posteriores para a mesma chave mantêm os dados atuais renderizados, em vez de mostrar o fallback do Suspense novamente. Use `isValidating` para dar feedback de atualização em segundo plano. Saiba mais sobre os [estados de carregamento do SWR](https://swr.vercel.app/docs/advanced/understanding#combining-with-isloading-and-isvalidating-for-better-ux).
 
-Learn more: [SWR data fetching](https://swr.vercel.app/docs/data-fetching).
+Saiba mais: [busca de dados com SWR](https://swr.vercel.app/docs/data-fetching).
 
-> **Good to know:** Independent Suspense reads can start in parallel when they render in sibling components. Multiple Suspense reads in one component run sequentially. Learn more about [network waterfalls](/docs/app/guides/migrating/from-create-react-app#network-waterfalls) and [SWR Suspense](https://swr.vercel.app/docs/suspense).
+> **Bom saber:** Leituras independentes com Suspense podem começar em paralelo quando são renderizadas em componentes irmãos. Várias leituras com Suspense em um mesmo componente rodam em sequência. Saiba mais sobre [cascatas de requisições](/docs/app/guides/migrating/from-create-react-app#network-waterfalls) e [Suspense no SWR](https://swr.vercel.app/docs/suspense).
 
-## Provide initial data from a Server Component
+## Fornecer dados iniciais a partir de um Server Component \{#provide-initial-data-from-a-server-component}
 
-Use the [server-provided data pattern](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) when the initial render needs the data and SWR should continue managing it in the browser. With SWR 2.3.0 and React 19, a Server Component can provide fallback data before the client takes over.
+Use o [padrão de dados fornecidos pelo servidor](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) quando a renderização inicial precisa dos dados e o SWR deve continuar gerenciando-os no navegador. Com o SWR 2.3.0 e o React 19, um Server Component pode fornecer dados de fallback antes que o cliente assuma.
 
-Scope `<SWRConfig>` to the route segment that owns the data. The provider keeps the `fallback` close to its consumer and avoids adding feature data to a shared layout:
+Limite o `<SWRConfig>` ao segmento de rota que é dono dos dados. O provider mantém o `fallback` próximo do seu consumidor e evita adicionar dados de funcionalidades a um layout compartilhado:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 import { Suspense } from 'react'
@@ -187,7 +187,7 @@ function ProductData({ id }) {
 }
 ```
 
-The fallback and Client Component must use the same SWR key. Define the key once so both call sites share the same identity:
+A chave do fallback e a do Client Component devem ser a mesma chave do SWR. Defina a chave uma vez para que os dois pontos de chamada compartilhem a mesma identidade:
 
 ```ts filename="app/products/[id]/product-cache.ts" switcher
 export const productCache = {
@@ -201,9 +201,9 @@ export const productCache = {
 }
 ```
 
-In the page example, the Promise returned by `params.then()` keeps the fallback visible until the route parameters resolve. `ProductData` then creates a separate, unawaited `getProduct(id)` Promise for the SWR `fallback`. React passes that Promise through the React Server Component payload, and the component reading the matching key suspends until the data resolves.
+No exemplo da página, a Promise retornada por `params.then()` mantém o fallback visível até que os parâmetros da rota sejam resolvidos. Em seguida, `ProductData` cria uma Promise separada e não aguardada, `getProduct(id)`, para o `fallback` do SWR. O React passa essa Promise pelo payload do React Server Component, e o componente que lê a chave correspondente é suspenso até que os dados sejam resolvidos.
 
-The Client Component reads the data with `useSWR` using the same key:
+O Client Component lê os dados com `useSWR` usando a mesma chave:
 
 ```tsx filename="app/products/[id]/product-view.tsx" switcher
 'use client'
@@ -245,21 +245,21 @@ export function ProductView({ id }) {
 }
 ```
 
-> **Good to know:** The `fallback` key and the `useSWR` key must match exactly. If they drift, SWR ignores the fallback value and fetches on the client.
+> **Bom saber:** A chave do `fallback` e a chave do `useSWR` devem coincidir exatamente. Se divergirem, o SWR ignora o valor do fallback e busca os dados no cliente.
 
-The `fallback` provides the hook's initial value. By default, SWR treats fallback data as stale and starts a browser revalidation after hydration.
+O `fallback` fornece o valor inicial do hook. Por padrão, o SWR trata os dados de fallback como desatualizados e inicia uma revalidação no navegador após a hidratação.
 
-SWR does not provide a time-based freshness window for fallback data. Setting `revalidateIfStale: false` skips revalidation when the hook mounts with cached data. This setting applies to every mount, unlike TanStack Query's `staleTime`.
+O SWR não oferece uma janela de frescor baseada em tempo para dados de fallback. Definir `revalidateIfStale: false` pula a revalidação quando o hook monta com dados em cache. Essa configuração se aplica a todas as montagens, diferente do `staleTime` do TanStack Query.
 
-Focus, reconnect, polling, and `mutate` can still revalidate the key. To refresh on a schedule, set [`refreshInterval`](https://swr.vercel.app/docs/revalidation#revalidate-on-interval).
+Foco, reconexão, polling e `mutate` ainda podem revalidar a chave. Para atualizar em um agendamento, defina o [`refreshInterval`](https://swr.vercel.app/docs/revalidation#revalidate-on-interval).
 
-The SWR key points to a [Route Handler](/docs/app/api-reference/file-conventions/route) with a `GET` method. The Route Handler can call the same `getProduct` function that provides the fallback, while the browser uses the URL for revalidation and polling.
+A chave do SWR aponta para um [Route Handler](/docs/app/api-reference/file-conventions/route) com o método `GET`. O Route Handler pode chamar a mesma função `getProduct` que fornece o fallback, enquanto o navegador usa a URL para revalidação e polling.
 
-Learn more: [SWR arguments and keys](https://swr.vercel.app/docs/arguments) and [SWR with Next.js App Router](https://swr.vercel.app/docs/with-nextjs).
+Saiba mais: [argumentos e chaves do SWR](https://swr.vercel.app/docs/arguments) e [SWR com o App Router do Next.js](https://swr.vercel.app/docs/with-nextjs).
 
-## Cache server-provided data with Cache Components
+## Armazenar em cache dados fornecidos pelo servidor com Cache Components \{#cache-server-provided-data-with-cache-components}
 
-Enable [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) in `next.config.ts` before using this pattern. You can then cache the server data used as the SWR fallback. Add [`use cache`](/docs/app/api-reference/directives/use-cache), choose a [`cacheLife`](/docs/app/api-reference/functions/cacheLife) profile, and apply [`cacheTag`](/docs/app/api-reference/functions/cacheTag) so mutations can invalidate it:
+Ative o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) em `next.config.ts` antes de usar este padrão. Depois, você pode armazenar em cache os dados do servidor usados como fallback do SWR. Adicione o [`use cache`](/docs/app/api-reference/directives/use-cache), escolha um perfil de [`cacheLife`](/docs/app/api-reference/functions/cacheLife) e aplique o [`cacheTag`](/docs/app/api-reference/functions/cacheTag) para que as mutações possam invalidá-lo:
 
 ```ts filename="app/products/[id]/data.ts" switcher
 import { cacheLife, cacheTag } from 'next/cache'
@@ -289,11 +289,11 @@ export async function getProduct(id) {
 }
 ```
 
-This example uses `cacheLife('max')` because writes invalidate the product tag. Within the cache profile, `stale` controls how long the Next.js client cache can reuse a prefetched payload, while `revalidate` and `expire` control the server cache. Choose a shorter profile when the server value should refresh with time.
+Este exemplo usa `cacheLife('max')` porque as escritas invalidam a tag do produto. Dentro do perfil de cache, `stale` controla por quanto tempo o cache do cliente do Next.js pode reutilizar um payload obtido via prefetch, enquanto `revalidate` e `expire` controlam o cache do servidor. Escolha um perfil mais curto quando o valor do servidor deve ser atualizado com o tempo.
 
-SWR owns a separate browser cache, so its revalidation options do not need to match `cacheLife`.
+O SWR mantém um cache separado no navegador, então suas opções de revalidação não precisam coincidir com as do `cacheLife`.
 
-When the same mutation updates the browser cache and invalidates cached server data, you may define both identities in one shared contract:
+Quando a mesma mutação atualiza o cache do navegador e invalida dados em cache do servidor, você pode definir as duas identidades em um mesmo contrato compartilhado:
 
 ```diff filename="app/products/[id]/product-cache.ts" switcher
  export const productCache = {
@@ -309,11 +309,11 @@ When the same mutation updates the browser cache and invalidates cached server d
  }
 ```
 
-The server function can then call `cacheTag(productCache.tag(id))`. Keep this contract free of server-only and client-only imports so both cache layers can reuse it.
+A server function pode então chamar `cacheTag(productCache.tag(id))`. Mantenha esse contrato livre de imports exclusivos do servidor ou do cliente, para que as duas camadas de cache possam reutilizá-lo.
 
-## Coordinate server and client caches after mutations
+## Coordenar os caches do servidor e do cliente após mutações \{#coordinate-server-and-client-caches-after-mutations}
 
-The fallback provides the initial value. After hydration, SWR manages the browser cache and revalidation. For reused data, keep the SWR key and server tag in the same cache contract:
+O fallback fornece o valor inicial. Após a hidratação, o SWR gerencia o cache do navegador e a revalidação. Para dados reutilizados, mantenha a chave do SWR e a tag do servidor no mesmo contrato de cache:
 
 ```ts filename="app/activity/activity-cache.ts" switcher
 export const activityCache = {
@@ -329,7 +329,7 @@ export const activityCache = {
 }
 ```
 
-Use the same key for the fallback, the Client Component read, and the mutation. With SWR, pass the write to [`mutate`](https://swr.vercel.app/docs/mutation) and provide `optimisticData`. SWR shows the optimistic value immediately and rolls it back if the write fails. This example keeps the optimistic value after the action succeeds because the final value is known:
+Use a mesma chave para o fallback, a leitura no Client Component e a mutação. Com o SWR, passe a escrita para o [`mutate`](https://swr.vercel.app/docs/mutation) e forneça `optimisticData`. O SWR mostra o valor otimista imediatamente e o reverte se a escrita falhar. Este exemplo mantém o valor otimista depois que a ação tem sucesso, porque o valor final é conhecido:
 
 ```tsx filename="app/activity/mark-read-button.tsx" switcher
 'use client'
@@ -391,7 +391,7 @@ export function MarkReadButton() {
 }
 ```
 
-The Server Action writes to the database and expires the tagged server data with [`updateTag`](/docs/app/api-reference/functions/updateTag). Tag the cached server query with [`cacheTag`](/docs/app/api-reference/functions/cacheTag) so the tag matches:
+A Server Action grava no banco de dados e expira os dados do servidor marcados com a tag usando o [`updateTag`](/docs/app/api-reference/functions/updateTag). Marque a consulta em cache do servidor com o [`cacheTag`](/docs/app/api-reference/functions/cacheTag) para que a tag corresponda:
 
 ```ts filename="app/activity/actions.ts" switcher
 'use server'
@@ -427,8 +427,10 @@ export async function markActivityReadAction() {
 }
 ```
 
-The optimistic SWR value updates the current screen. `updateTag` ensures the next cached server read returns fresh activity.
+O valor otimista do SWR atualiza a tela atual. O `updateTag` garante que a próxima leitura em cache do servidor retorne as atividades atualizadas.
 
-> **Good to know:** Call `updateTag` when a Server Action changes a cached read that must reflect the write immediately. An uncached read does not have a server tag to update. See [Client-side data fetching](/docs/app/guides/client-side-data-fetching#coordinate-mutations) for other invalidation behaviors.
+> **Bom saber:** Chame `updateTag` quando uma Server Action alterar uma leitura em cache que deve refletir a escrita imediatamente. Uma leitura sem cache não tem uma tag de servidor para atualizar. Veja [Busca de dados no lado do cliente](/docs/app/guides/client-side-data-fetching#coordinate-mutations) para outros comportamentos de invalidação.
 
-See the [live `next-spa-patterns` demo](https://next-spa-patterns.labs.vercel.dev/swr) and its [source code](https://github.com/nextjs/next-spa-patterns/tree/main/app/swr). Learn more about [SWR mutation and optimistic updates](https://swr.vercel.app/docs/mutation) and the [SWR documentation](https://swr.vercel.app/docs/getting-started).
+Veja a [demo ao vivo do `next-spa-patterns`](https://next-spa-patterns.labs.vercel.dev/swr) e o seu [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/swr). Saiba mais sobre [mutação e atualizações otimistas no SWR](https://swr.vercel.app/docs/mutation) e na [documentação do SWR](https://swr.vercel.app/docs/getting-started).
+
+{/* ia-translate: true */}
