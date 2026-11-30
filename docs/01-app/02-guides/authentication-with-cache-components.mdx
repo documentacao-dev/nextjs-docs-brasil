@@ -249,7 +249,7 @@ async function getNotesByUserId(userId: string) {
 }
 ```
 
-Mantenha `getNotesByUserId` sem `export`, para que quem chama não consiga pedir as anotações de outro usuário passando um id diferente. Resolver o usuário dentro do getter exportado é o que torna isso seguro. Veja [Segurança de dados](/docs/app/guides/data-security#data-access-layer).
+Mantenha `getNotesByUserId` privada ao módulo, para que quem chama não consiga pedir as anotações de outro usuário passando um id diferente. Resolver o usuário dentro do getter exportado é o que torna isso seguro. Veja [Segurança de dados](/docs/app/guides/data-security#data-access-layer).
 
 Chame-a de um Server Component que renderiza as anotações. Não há id de usuário para passar, e a chamada a `getCurrentUser()` dentro do getter acessa o cache privado, então a sessão não é lida de novo:
 
