@@ -90,7 +90,7 @@ Você pode escolher configurar o **E2E Testing** e/ou o **Component Testing**. A
 
 ## Criando seu primeiro teste E2E com Cypress \{#creating-your-first-cypress-e2e-test}
 
-Confira se o seu arquivo `cypress.config` tem a seguinte configuração:
+Confira se o arquivo `cypress.config` tem a seguinte configuração:
 
 ```ts filename="cypress.config.ts" switcher
 import { defineConfig } from 'cypress'
@@ -204,7 +204,7 @@ Com o Cache Components, as páginas anteriores continuam ocultas no DOM depois d
 
 ### Executando os testes E2E \{#running-e2e-tests}
 
-O Cypress simula um usuário navegando pelo seu app, e para isso o servidor do Next.js precisa estar em execução. Recomendamos executar os testes contra o código de produção, para se aproximar mais do comportamento real do app.
+O Cypress simula um usuário navegando pelo app, e para isso o servidor do Next.js precisa estar em execução. Recomendamos executar os testes contra o código de produção, para se aproximar mais do comportamento real do app.
 
 Execute `npm run build && npm run start` para fazer o build do seu app Next.js e, em outro terminal, execute `npm run cypress:open` para iniciar o Cypress e rodar a suíte de testes E2E.
 
@@ -215,11 +215,11 @@ Execute `npm run build && npm run start` para fazer o build do seu app Next.js e
 
 ## Criando seu primeiro teste de componente com Cypress \{#creating-your-first-cypress-component-test}
 
-Os testes de componentes fazem o build e montam um componente específico, sem precisar gerar o bundle de toda a aplicação nem iniciar um servidor.
+Os testes de componentes fazem o build e montam um componente específico, sem precisar gerar o bundle de todo o app nem iniciar um servidor.
 
 Selecione **Component Testing** no app do Cypress e depois **Next.js** como seu framework de front-end. Uma pasta `cypress/component` será criada no projeto, e o arquivo `cypress.config.js` será atualizado para habilitar o Component Testing.
 
-Confira se o seu arquivo `cypress.config` tem a seguinte configuração:
+Confira se o arquivo `cypress.config` tem a seguinte configuração:
 
 ```ts filename="cypress.config.ts" switcher
 import { defineConfig } from 'cypress'

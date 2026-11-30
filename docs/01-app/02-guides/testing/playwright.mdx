@@ -316,7 +316,7 @@ Registrar qualquer um desses handlers desativa o cache HTTP do navegador, mesmo 
 - Se uma rota não tiver casca estática, o `instant()` não consegue exibi-la e o Next.js libera a pausa. Abra a rota fora do `instant()` no `next dev` para ver o que a bloqueou. Veja [Corrigindo uma navegação que bloqueia](/docs/app/guides/instant-navigation#fixing-a-navigation-that-blocks).
 - Estes testes assumem um cache aquecido e verificam quais partes da UI podem ser renderizadas antes de o conteúdo dinâmico do servidor chegar. Eles não medem o tempo de carregamento com cache frio nem a latência de prefetch.
 - A pausa se aplica ao contexto do navegador. Chamadas `instant()` aninhadas ou simultâneas no mesmo contexto geram um erro. Use contextos separados para testes simultâneos.
-- A pausa segura o conteúdo dinâmico do servidor, mas permite que a hidratação continue. Client Components que não precisam desse conteúdo podem já estar visíveis quando as asserções forem executadas.
+- A pausa segura o conteúdo dinâmico do servidor, mas permite que a hydration continue. Client Components que não precisam desse conteúdo podem já estar visíveis quando as asserções forem executadas.
 - A pausa usa um cookie restrito ao hostname, e não à porta. Evite usá-la em apps diferentes que estejam no mesmo hostname, dentro de um mesmo contexto do navegador.
 
 ### Atualizações de parâmetros de busca \{#search-parameter-updates}

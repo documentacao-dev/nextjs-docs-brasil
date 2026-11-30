@@ -116,8 +116,8 @@ Esse script será carregado e executado quando _qualquer_ rota do seu app for ac
 
 Embora o comportamento padrão do `next/script` permita carregar scripts de terceiros em qualquer página ou layout, você pode ajustar o comportamento de carregamento usando a propriedade `strategy`:
 
-- `beforeInteractive`: Carrega o script antes de qualquer código do Next.js e antes de qualquer hidratação da página.
-- `afterInteractive`: (**padrão**) Carrega o script cedo, mas depois de parte da hidratação da página.
+- `beforeInteractive`: Carrega o script antes de qualquer código do Next.js e antes de qualquer hydration da página.
+- `afterInteractive`: (**padrão**) Carrega o script cedo, mas depois de parte da hydration da página.
 - `lazyOnload`: Carrega o script mais tarde, durante o tempo ocioso do navegador.
 - `worker`: (experimental) Carrega o script em um web worker.
 

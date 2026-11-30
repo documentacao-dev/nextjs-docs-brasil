@@ -17,7 +17,7 @@ Use o [SWR](https://swr.vercel.app) para buscar dados em Client Components, forn
 
 ## Buscar dados no cliente \{#fetch-data-on-the-client}
 
-O SWR pode buscar tudo no navegador quando a visualização inicial pode esperar por uma requisição do navegador após a hidratação. Escolha um [estado de carregamento inline ou com Suspense](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) de acordo com o lugar em que a interface de carregamento deve aparecer. Nestes exemplos, `query` começa vazio e é atualizado a partir do estado do cliente após a hidratação.
+O SWR pode buscar tudo no navegador quando a visualização inicial pode esperar por uma requisição do navegador após a hydration. Escolha um [estado de carregamento inline ou com Suspense](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) de acordo com o lugar em que a interface de carregamento deve aparecer. Nestes exemplos, `query` começa vazio e é atualizado a partir do estado do cliente após a hydration.
 
 Use `useSWR` quando o componente deve renderizar os próprios estados de carregamento e de erro. Uma chave condicional adia a requisição até que a interação forneça uma entrada:
 
@@ -247,7 +247,7 @@ export function ProductView({ id }) {
 
 > **Bom saber:** A chave do `fallback` e a chave do `useSWR` devem coincidir exatamente. Se divergirem, o SWR ignora o valor do fallback e busca os dados no cliente.
 
-O `fallback` fornece o valor inicial do hook. Por padrão, o SWR trata os dados de fallback como desatualizados e inicia uma revalidação no navegador após a hidratação.
+O `fallback` fornece o valor inicial do hook. Por padrão, o SWR trata os dados de fallback como desatualizados e inicia uma revalidação no navegador após a hydration.
 
 O SWR não oferece uma janela de frescor baseada em tempo para dados de fallback. Definir `revalidateIfStale: false` pula a revalidação quando o hook monta com dados em cache. Essa configuração se aplica a todas as montagens, diferente do `staleTime` do TanStack Query.
 
@@ -313,7 +313,7 @@ A server function pode então chamar `cacheTag(productCache.tag(id))`. Mantenha 
 
 ## Coordenar os caches do servidor e do cliente após mutações \{#coordinate-server-and-client-caches-after-mutations}
 
-O fallback fornece o valor inicial. Após a hidratação, o SWR gerencia o cache do navegador e a revalidação. Para dados reutilizados, mantenha a chave do SWR e a tag do servidor no mesmo contrato de cache:
+O fallback fornece o valor inicial. Após a hydration, o SWR gerencia o cache do navegador e a revalidação. Para dados reutilizados, mantenha a chave do SWR e a tag do servidor no mesmo contrato de cache:
 
 ```ts filename="app/activity/activity-cache.ts" switcher
 export const activityCache = {

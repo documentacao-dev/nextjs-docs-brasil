@@ -12,7 +12,7 @@ related:
 
 Muitos apps conseguem oferecer interações responsivas sem uma biblioteca de busca de dados no cliente. Se um Client Component só precisa ler dados do servidor uma vez, [passe a ele uma Promise e resolva-a com `use()` do React](/docs/app/getting-started/fetching-data#streaming-data-with-the-use-api).
 
-Isso evita adicionar uma biblioteca para dados que nunca são revalidados no cliente. Veja [Criando apps interativos](/docs/app/guides/interactive-apps) para padrões que usam Server Functions, transições, UI otimista e feedback de pendência.
+Isso evita adicionar uma biblioteca para dados que nunca são revalidados no cliente. Veja [Criando apps interativos](/docs/app/guides/interactive-apps) para padrões que usam Server Functions, transições, UI otimista e feedback de estado pendente.
 
 Use uma biblioteca de busca de dados no cliente, como [SWR](https://swr.vercel.app), [TanStack Query](https://tanstack.com/query) ou [Apollo Client](https://www.apollographql.com/docs/react), quando Client Components precisarem de um cache compartilhado no navegador. Essas bibliotecas podem adicionar revalidação ao focar a janela, polling por intervalo, deduplicação de requisições ou atualizações otimistas entre componentes.
 
@@ -50,7 +50,7 @@ As camadas de cache mantêm políticas de validade independentes e não precisam
 
 Server Components, bibliotecas de busca de dados e mutações gerenciam partes diferentes do fluxo de dados:
 
-- **Server Components** fornecem os dados iniciais, restritos ao segmento que é dono deles.
+- **Server Components** fornecem os dados iniciais, com escopo no segmento que os possui.
 - **A biblioteca de busca de dados** armazena o valor no navegador sob um identificador de cache compartilhado.
 - **Mutações** podem atualizar imediatamente o cache do navegador e invalidar os dados do servidor em cache, para que a próxima renderização leia um valor atualizado.
 

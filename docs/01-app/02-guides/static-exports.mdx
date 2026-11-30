@@ -238,7 +238,7 @@ export default function Page() {
 
 ### Route handlers \{#route-handlers}
 
-Route handlers renderizam uma resposta estática ao executar `next build`. Apenas o verbo HTTP `GET` é aceito. Isso pode ser usado para gerar arquivos estáticos HTML, JSON, TXT ou outros a partir de dados em cache ou sem cache. Para garantir que os route handlers sejam prerenderizados, você deve marcar explicitamente o handler como estático, adicionando `export const dynamic = 'force-static'` quando uma exportação estática estiver habilitada. Por exemplo:
+Route handlers renderizam uma resposta estática ao executar `next build`. Apenas o verbo HTTP `GET` é aceito. Isso pode ser usado para gerar arquivos estáticos HTML, JSON, TXT ou outros a partir de dados em cache ou sem cache. Para garantir que os route handlers passem por prerendering, você deve marcar explicitamente o handler como estático, adicionando `export const dynamic = 'force-static'` quando uma exportação estática estiver habilitada. Por exemplo:
 
 ```ts filename="app/data.json/route.ts" switcher
 export const dynamic = 'force-static'
@@ -262,7 +262,7 @@ Se você precisar ler valores dinâmicos da requisição recebida, não poderá 
 
 ### APIs do navegador \{#browser-apis}
 
-Client Components são prerenderizados em HTML durante o `next build`. Como [APIs Web](https://developer.mozilla.org/docs/Web/API) como `window`, `localStorage` e `navigator` não estão disponíveis no servidor, você precisa acessar essas APIs com segurança apenas quando estiver executando no navegador. Por exemplo:
+Client Components passam por prerendering em HTML durante o `next build`. Como [APIs Web](https://developer.mozilla.org/docs/Web/API) como `window`, `localStorage` e `navigator` não estão disponíveis no servidor, você precisa acessar essas APIs com segurança apenas quando estiver executando no navegador. Por exemplo:
 
 ```jsx
 'use client';

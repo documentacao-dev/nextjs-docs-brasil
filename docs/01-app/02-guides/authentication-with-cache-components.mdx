@@ -15,7 +15,7 @@ related:
     - app/api-reference/config/next-config-js/cacheComponents
 ---
 
-Com o [Cache Components](/docs/app/getting-started/caching) ativado, a leitura da sessão acontece em tempo de requisição, então ela não pode ser pré-renderizada no shell estático. A UI autenticada é carregada em streaming atrás de um limite `<Suspense>`, e os dados derivados da sessão ainda podem ser armazenados em cache.
+Com o [Cache Components](/docs/app/getting-started/caching) ativado, a leitura da sessão acontece em tempo de requisição, então ela não pode entrar no shell estático por prerendering. A UI autenticada é carregada em streaming atrás de um limite `<Suspense>`, e os dados derivados da sessão ainda podem ser armazenados em cache.
 
 Os exemplos usam o [iron-session](https://github.com/vvo/iron-session) para sessões em cookies criptografados, mas os padrões se aplicam a qualquer biblioteca de sessão ou autenticação. Para uma versão completa e executável, veja o [exemplo with-iron-session-cache-components](https://github.com/vercel/next.js/tree/canary/examples/with-iron-session-cache-components).
 
@@ -42,7 +42,7 @@ Para os fundamentos em que isto se apoia, recomendamos dois guias:
 
 ## Migrando um app existente \{#migrating-an-existing-app}
 
-Com Cache Components ativado, a validação de Instant Navigation sinaliza toda rota que lê a sessão, porque uma leitura em tempo de requisição não pode ser pré-renderizada no shell estático. Você não precisa resolver todas antes de publicar. Defina [`export const instant = false`](/docs/app/guides/instant-navigation#opting-out) na página ou no layout para que ela continue bloqueando no servidor, e então adote os padrões abaixo uma rota por vez. Para o fluxo completo de migração, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components#following-validation).
+Com Cache Components ativado, a validação de Instant Navigation sinaliza toda rota que lê a sessão, porque uma leitura em tempo de requisição não pode passar por prerendering no shell estático. Você não precisa resolver todas antes de publicar. Defina [`export const instant = false`](/docs/app/guides/instant-navigation#opting-out) na página ou no layout para que ela continue bloqueando no servidor, e então adote os padrões abaixo uma rota por vez. Para o fluxo completo de migração, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components#following-validation).
 
 ## Passo 1: Leia o usuário atual \{#step-1-read-the-current-user}
 
@@ -114,7 +114,7 @@ As chamadas `redirect()` lançam uma exceção para interromper a renderização
 
 ## Passo 2: Mostre o usuário sem bloquear a página \{#step-2-show-the-user-without-blocking-the-page}
 
-Um componente que lê a sessão deve ficar atrás de um limite [`<Suspense>`](/docs/app/api-reference/file-conventions/loading). Com Cache Components, ler `cookies()` fora de um limite é um erro de build. O limite também é o que mantém o restante da página rápida. Tudo fora dele é pré-renderizado no [shell estático](/docs/app/getting-started/caching#prerendering) e carrega instantaneamente, desde que seja estático ou esteja envolvido em [`use cache`](/docs/app/api-reference/directives/use-cache) e não leia dados de runtime próprios. Só a seção dentro do limite espera pela requisição.
+Um componente que lê a sessão deve ficar atrás de um limite [`<Suspense>`](/docs/app/api-reference/file-conventions/loading). Com Cache Components, ler `cookies()` fora de um limite é um erro de build. O limite também é o que mantém o restante da página rápida. Tudo fora dele passa por prerendering no [shell estático](/docs/app/getting-started/caching#prerendering) e carrega instantaneamente, desde que seja estático ou esteja envolvido em [`use cache`](/docs/app/api-reference/directives/use-cache) e não leia dados de runtime próprios. Só a seção dentro do limite espera pela requisição.
 
 ```tsx filename="app/page.tsx"
 import { Suspense } from 'react'

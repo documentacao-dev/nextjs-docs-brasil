@@ -243,7 +243,7 @@ export default function RootLayout({ children }) {
 > **Bom saber**:
 >
 > - Durante a renderização no servidor, os estilos são extraídos para um registro global e enviados ao `<head>` do seu HTML. Isso garante que as regras de estilo sejam colocadas antes de qualquer conteúdo que possa usá-las. No futuro, podemos usar um recurso do React, ainda em desenvolvimento, para decidir onde injetar os estilos.
-> - Durante o streaming, os estilos de cada trecho são coletados e adicionados aos estilos existentes. Quando a hidratação no cliente termina, o `styled-components` assume normalmente e injeta os estilos dinâmicos que faltarem.
+> - Durante o streaming, os estilos de cada trecho são coletados e adicionados aos estilos existentes. Quando a hydration no cliente termina, o `styled-components` assume normalmente e injeta os estilos dinâmicos que faltarem.
 > - Usamos um Client Component no topo da árvore para o registro de estilos porque extrair as regras CSS dessa forma é mais eficiente. Isso evita gerar os estilos de novo em renderizações subsequentes no servidor e impede que eles sejam enviados no payload dos Server Components.
 > - Para casos avançados em que você precisa configurar propriedades individuais da compilação do styled-components, leia a nossa [referência da API do styled-components no Next.js](/docs/architecture/nextjs-compiler#styled-components) para saber mais.
 
