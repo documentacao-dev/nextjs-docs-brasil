@@ -12,12 +12,12 @@ related:
 
 Algum trabalho não deve fazer o usuário esperar: registrar analytics, enviar e-mails, processar uploads, chamar modelos de IA ou sincronizar dados com outro serviço. O Next.js oferece duas formas de executar esse trabalho fora da requisição:
 
-- [`after`](/docs/app/api-reference/functions/after) executa uma callback depois que a resposta é enviada, na mesma requisição.
+- [`after`](/docs/app/api-reference/functions/after) executa um callback depois que a resposta é enviada, na mesma requisição.
 - [Workflow SDK](https://workflow-sdk.dev) executa jobs em segundo plano em uma fila, tenta novamente as etapas que falham e salva o progresso para que um job termine mesmo após falhas e deploys.
 
 Este guia mostra quando usar cada uma e como configurar o Workflow SDK em um app Next.js.
 
-Para um app completo que envia o progresso de um workflow para a página em tempo real, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow).
+Para um app completo que envia o progresso de um workflow para a página, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow).
 
 ## Escolhendo uma abordagem \{#choosing-an-approach}
 
@@ -25,7 +25,7 @@ Para um app completo que envia o progresso de um workflow para a página em temp
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | **Onde executa**                | Na mesma requisição, depois que a resposta é enviada                                                         | Em uma fila, fora da requisição que o iniciou                                         |
 | **Por quanto tempo pode rodar** | Até o [`maxDuration`](/docs/app/api-reference/file-conventions/route-segment-config/maxDuration) da rota     | Minutos, dias ou meses, divididos em etapas                                           |
-| **Quando algo falha**           | A callback falha e o trabalho é perdido                                                                      | A etapa que falhou é tentada novamente, e as etapas concluídas não são repetidas      |
+| **Quando algo falha**           | O callback falha e o trabalho é perdido                                                                      | A etapa que falhou é tentada novamente, e as etapas concluídas não são repetidas      |
 | **Falhas e deploys**            | O trabalho que não terminou é perdido                                                                        | O job retoma a partir da última etapa concluída                                       |
 | **Visibilidade**                | Seu próprio logging                                                                                          | Cada execução, etapa e nova tentativa é registrada e pode ser inspecionada            |
 | **Use para**                    | Logging, analytics e outros efeitos colaterais de melhor esforço                                             | E-mails, pagamentos, processamento de dados, agentes de IA e processos com várias etapas |
@@ -68,9 +68,9 @@ export async function POST(request) {
 }
 ```
 
-`after` é de melhor esforço. A callback roda no mesmo processo da requisição e não é tentada novamente nem salva em lugar nenhum. O trabalho é perdido quando:
+`after` é de melhor esforço. O callback roda no mesmo processo da requisição e não é tentada novamente nem salva em lugar nenhum. O trabalho é perdido quando:
 
-- A callback lança um erro.
+- O callback lança um erro.
 - A requisição atinge o [`maxDuration`](/docs/app/api-reference/file-conventions/route-segment-config/maxDuration).
 - A instância do servidor ou serverless falha, é reduzida ou é substituída por um novo deploy.
 
@@ -141,7 +141,7 @@ export const config = {
 
 ### Passo 2: escreva um workflow \{#step-2-write-a-workflow}
 
-Crie um workflow que cadastra um usuário, envia um e-mail de boas-vindas e envia um acompanhamento três dias depois:
+Crie um workflow que cadastra um usuário, envia um e-mail de boas-vindas e envia um e-mail de acompanhamento três dias depois:
 
 ```ts filename="workflows/onboarding.ts" switcher
 import { sleep } from 'workflow'
@@ -227,7 +227,7 @@ async function sendFollowUpEmail(email) {
 
 > **Bom saber:**
 >
-> - A função do workflow roda em uma VM determinística do Node.js dentro do seu app, não em uma máquina separada, e é reexecutada para restaurar o seu estado. Mantenha efeitos colaterais, como chamadas ao banco de dados e requisições de rede, dentro de etapas. Veja [Workflows e etapas](https://workflow-sdk.dev/docs/how-it-works/understanding-directives#workflows-and-steps-primer).
+> - A função do workflow roda em uma VM determinística do Node.js dentro do seu app, não em uma máquina separada, e é reexecutada para restaurar seu estado. Mantenha efeitos colaterais, como chamadas ao banco de dados e requisições de rede, dentro de etapas. Veja [Workflows e etapas](https://workflow-sdk.dev/docs/how-it-works/understanding-directives#workflows-and-steps-primer).
 > - Cada etapa roda dentro de uma única invocação de função, então divida o trabalho que levar mais tempo que a duração máxima de função da sua plataforma em várias etapas.
 > - Os argumentos do workflow e os resultados das etapas são salvos, então precisam ser serializáveis.
 > - Uma etapa pode rodar mais de uma vez, por exemplo quando falha depois de gravar no banco de dados, mas antes de o resultado ser salvo. Escreva as etapas de modo que executá-las novamente seja seguro. Veja [Idempotência](https://workflow-sdk.dev/docs/foundations/idempotency).

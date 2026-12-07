@@ -12,7 +12,7 @@ related:
     - app/api-reference/functions/navigation
 ---
 
-O prefetching baixa o JavaScript, o CSS e o payload RSC de uma rota antes que o usuário navegue até ela, para que o router possa renderizar a próxima rota sem esperar uma ida e volta. O [guia de Prefetching](/docs/app/guides/prefetching) cobre o que o App Router pré-carrega por padrão.
+O prefetching baixa o JavaScript, o CSS e o payload RSC de uma rota antes que o usuário navegue até ela, para que o router possa renderizar a próxima rota sem esperar uma ida e volta. O [guia de Prefetching](/docs/app/guides/prefetching) cobre o que o App Router faz prefetch por padrão.
 
 Com [Cache Components](/docs/app/getting-started/caching) e [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), o Next.js carrega a saída renderizada no servidor em etapas, antes e durante uma navegação do lado do cliente. Estas são as [etapas de navegação](/docs/app/glossary#navigation-stages) da rota:
 
@@ -123,7 +123,7 @@ Com `prefetch={true}` no link, o router solicita um prefetch por link que resolv
 
 O Next.js inclui conteúdo estático e em cache no prefetch até chegar a uma leitura não armazenada em cache. Depois disso, inclui o fallback do `<Suspense>` que o envolve. Esse `<Suspense>` já está no lugar desde [a estruturação da rota para navegação instantânea](/docs/app/guides/instant-navigation).
 
-Gerar o prefetch por link custa **uma invocação de servidor por link pré-carregável**, por isso ele é opt-in por link. Em páginas em que todo o conteúdo pode ser renderizado estaticamente, o Next.js serve o prefetch a partir do cache estático. Uma página que acessa dados não estáticos é gerada a cada prefetch, a menos que esse acesso seja [adiado para a navegação](#keep-the-prefetch-static).
+Gerar o prefetch por link custa **uma invocação de servidor por link com prefetch**, por isso ele é opt-in por link. Em páginas em que todo o conteúdo pode ser renderizado estaticamente, o Next.js serve o prefetch a partir do cache estático. Uma página que acessa dados não estáticos é gerada a cada prefetch, a menos que esse acesso seja [adiado para a navegação](#keep-the-prefetch-static).
 
 > **Bom saber:** Um cache frio (primeira visita, ou após a expiração) significa que o servidor ainda precisa calcular o resultado em cache. Os usuários podem ver um spinner de carregamento nessa primeira navegação. As navegações seguintes são instantâneas enquanto o cache estiver aquecido.
 
@@ -184,7 +184,7 @@ async function getTopics(team: string | undefined) {
 }
 ```
 
-Em uma visita direta, `<UserNav>` mostra seu fallback até a busca ser resolvida. Na navegação, o App Shell já a resolveu, porque o cookie de time é um dado de sessão que o shell consegue ler. Como sessões do mesmo time compartilham a entrada de cache, o tráfego para os dados subjacentes escala com a quantidade de times, não com a quantidade de sessões.
+Em uma visita direta, `<UserNav>` mostra seu fallback até a busca ser resolvida. Na navegação, o App Shell já a resolveu, porque o cookie de equipe é um dado de sessão que o shell consegue ler. Como sessões do mesmo time compartilham a entrada de cache, o tráfego para os dados subjacentes escala com a quantidade de equipes, não com a quantidade de sessões.
 
 Qualquer coisa sem uma diretiva de cache ainda é enviada em streaming após a navegação. Um shell contém apenas o que pode ser preparado antes da navegação, não a página inteira. Ele avança somente até onde a estrutura de cache permite.
 
@@ -313,7 +313,7 @@ export async function getLatestMessage(threadId: string) {
 
 O prefetch por link inclui o assunto em cache e o fallback da mensagem. O corpo da mensagem em cache é carregado quando o usuário abre a thread e permanece disponível nas visitas seguintes.
 
-Para também carregar o corpo da mensagem de uma thread que o usuário está prestes a abrir, eleve o link ao passar o mouse com `prefetch={active ? 'navigation' : true}`, seguindo o padrão de [prefetch disparado por hover](/docs/app/guides/prefetching#hover-triggered-prefetch). Quando a thread depende de dados da requisição, como um ID de thread que não foi pré-renderizado, cada prefetch elevado é uma renderização no servidor para um usuário e um link. Veja [Fazendo prefetch de conteúdo adiado para uma navegação provável](/docs/app/api-reference/functions/navigation#prefetching-deferred-content-for-a-likely-navigation).
+Para também carregar o corpo da mensagem de uma thread que o usuário está prestes a abrir, eleve o link ao passar o mouse com `prefetch={active ? 'navigation' : true}`, seguindo o padrão de [prefetch disparado por hover](/docs/app/guides/prefetching#hover-triggered-prefetch). Quando a thread depende de dados da requisição, como um ID de thread que não passou por prerendering, cada prefetch elevado é uma renderização no servidor para um usuário e um link. Veja [Fazendo prefetch de conteúdo adiado para uma navegação provável](/docs/app/api-reference/functions/navigation#prefetching-deferred-content-for-a-likely-navigation).
 
 Deixar a subárvore sem cache também a manteria fora dos prefetches, mas ela perderia seu tempo de vida de cache na navegação. Para conteúdo de `use cache`, um tempo de [`stale`](/docs/app/api-reference/functions/cacheLife#stale) de cinco minutos ou mais permite que o router do lado do cliente reutilize o conteúdo após a primeira navegação. Abaixo disso, cada navegação busca o conteúdo novamente.
 
@@ -321,7 +321,7 @@ Deixar a subárvore sem cache também a manteria fora dos prefetches, mas ela pe
 
 Quando todas as leituras de `cookies()`, `headers()`, `params` e `searchParams` ficam abaixo de `navigation()`, um prefetch em runtime produziria a mesma saída do build. Por isso, o Next.js pode servir o prefetch a partir de uma saída estática. Um CDN pode armazenar essa saída em cache, então um link para a rota não exige nenhum processamento no servidor.
 
-O dashboard não pode ter essa forma, porque `<UserNav>` lê o cookie de time no shell. Um feed com um cabeçalho estático pode:
+O dashboard não pode ter essa forma, porque `<UserNav>` lê o cookie de equipe no shell. Um feed com um cabeçalho estático pode:
 
 ```tsx filename="app/feed/page.tsx" highlight={17}
 import { Suspense } from 'react'
@@ -350,9 +350,9 @@ Ler o cookie abaixo de `navigation()` não faz o prefetch por link renderizar po
 
 Cada chamada adia uma subárvore. Para exigir saída estática para a rota inteira, de modo que uma mudança futura não reintroduza renderização em tempo de requisição, defina [`ensureStatic`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic). O guia [Mantendo páginas estáticas](/docs/app/guides/keeping-pages-static) percorre cada nível.
 
-## Teste o conteúdo pré-carregado e adiado \{#test-prefetched-and-deferred-content}
+## Teste o conteúdo com prefetch e o adiado \{#test-prefetched-and-deferred-content}
 
-Use [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) para inspecionar a UI pré-carregada do destino. O guia de Playwright cobre a instalação, a configuração de testes e as ressalvas de navegação.
+Use [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) para inspecionar a UI com prefetch do destino. O guia de Playwright cobre a instalação, a configuração de testes e as ressalvas de navegação.
 
 Ao [adotar Partial Prefetching](/docs/app/guides/adopting-partial-prefetching#verify-prefetched-ui-with-tests), rode este teste antes de habilitar o recurso e execute as mesmas asserções depois. Isso preserva a UI selecionada no prefetch completo legado enquanto a implementação migra para o App Shell ou para um prefetch por link.
 
@@ -380,9 +380,9 @@ test('prefetches the product summary but not reviews', async ({ page }) => {
 })
 ```
 
-Enquanto o callback de `instant()` roda, o conteúdo dinâmico fica pausado. Neste exemplo, o resumo do produto faz parte da UI pré-carregada, enquanto as avaliações aguardam a navegação. A última asserção confirma que as avaliações são renderizadas depois que a pausa é liberada.
+Enquanto o callback de `instant()` roda, o conteúdo dinâmico fica pausado. Neste exemplo, o resumo do produto faz parte da UI com prefetch, enquanto as avaliações aguardam a navegação. A última asserção confirma que as avaliações são renderizadas depois que a pausa é liberada.
 
-Em desenvolvimento, uma chamada de `prefetch()` ou `navigation()` fora de `<Suspense>` exibe um [Instant Insight](/docs/messages/instant-navigation-stage). Uma rota totalmente pré-renderizada não é afetada, mas o insight identifica que a chamada adiaria conteúdo sem fallback caso a rota exija renderização em runtime depois. Chamadas em [`generateMetadata()`](/docs/messages/instant-navigation-stage-metadata) e [`generateViewport()`](/docs/messages/instant-navigation-stage-viewport) têm insights separados.
+Em desenvolvimento, uma chamada de `prefetch()` ou `navigation()` fora de `<Suspense>` exibe um [Instant Insight](/docs/messages/instant-navigation-stage). Uma rota com prerendering completo não é afetada, mas o insight identifica que a chamada adiaria conteúdo sem fallback caso a rota exija renderização em runtime depois. Chamadas em [`generateMetadata()`](/docs/messages/instant-navigation-stage-metadata) e [`generateViewport()`](/docs/messages/instant-navigation-stage-viewport) têm insights separados.
 
 ## Compensações \{#trade-offs}
 
@@ -394,10 +394,10 @@ Use `prefetch={true}` em rotas em que:
 
 Fazer prefetch de dados em cache não muda o comportamento de frescor deles. Se uma mutação puder atualizar os dados, [marque o resultado em cache com tag e invalide-o](/docs/app/getting-started/revalidating).
 
-Pule isso quando o prefetch não puder produzir uma UI melhor que o App Shell. Cada `<Link prefetch={true}>` visível pode acordar um servidor, e esse custo só compensa se mais da página estiver pronta antes do clique:
+Evite isso quando o prefetch não puder produzir uma UI melhor que o App Shell. Cada `<Link prefetch={true}>` visível pode acordar um servidor, e esse custo só compensa se mais da página estiver pronta antes do clique:
 
 - A rota tem pouca ou nenhuma dependência de dados de URL. O App Shell já torna a navegação instantânea.
-- O conteúdo dependente precisa estar atualizado em toda requisição. A pré-renderização para no mesmo fallback do `<Suspense>`, então o usuário vê a mesma UI de qualquer forma.
+- O conteúdo dependente precisa estar atualizado em toda requisição. O prerendering para no mesmo fallback do `<Suspense>`, então o usuário vê a mesma UI de qualquer forma.
 - A rota raramente é navegada. Você paga por link visível, independentemente de haver cliques.
 
 Um prefetch por link é de melhor esforço. Ele só ajuda nas navegações em que é concluído antes do clique. Em uma conexão lenta, em um feed com muitos links ou em uma visita direta, ele pode não estar pronto quando o usuário navegar, e a navegação recorre ao App Shell.

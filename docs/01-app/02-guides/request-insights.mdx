@@ -14,7 +14,7 @@ Este guia percorre um fluxo típico de auditoria de desempenho que você pode ap
 
 ## Exemplo \{#example}
 
-Suponha que uma requisição para `/reports` leve vários segundos. Vamos encontrá-la no overlay de desenvolvimento e inspecionar a sua linha do tempo.
+Suponha que uma requisição para `/reports` leve vários segundos. Vamos encontrá-la no overlay de desenvolvimento e inspecionar a linha do tempo.
 
 ### Passo 1: reproduza a requisição lenta \{#step-1-reproduce-the-slow-request}
 
@@ -55,7 +55,7 @@ Selecione a requisição `/reports` que levou vários segundos. Use a rota, a du
 
 ### Passo 3: inspecione a linha do tempo da requisição \{#step-3-inspect-the-request-timeline}
 
-Ao selecionar uma requisição, abrem-se a visão geral, o trace e as buscas registradas. O trace posiciona cada operação na linha do tempo da requisição e mostra a sua duração. Os spans podem se sobrepor ou conter outros spans, então use a posição e o aninhamento deles para diferenciar trabalho aninhado de atrasos separados. Cada busca também mostra sua URL, o status do cache e a duração.
+Ao selecionar uma requisição, abrem-se a visão geral, o trace e as buscas registradas. O trace posiciona cada operação na linha do tempo da requisição e mostra sua duração. Os spans podem se sobrepor ou conter outros spans, então use a posição e o aninhamento deles para diferenciar trabalho aninhado de atrasos separados. Cada busca também mostra sua URL, o status do cache e a duração.
 
 Neste exemplo, `ResolveMetadata.generateMetadata` contém uma busca de `/metadata` de 3,53 segundos e ocupa 3,54 segundos dos 3,65 segundos da requisição. Compilação e renderização são concluídas em milissegundos, então não explicam a lentidão. O próximo passo é inspecionar o `generateMetadata` e os dados que ele aguarda.
 
