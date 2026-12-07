@@ -98,7 +98,7 @@ O Next.js faz prefetch com padrões que você pode ajustar por link, quando eles
 
 Para fazer prefetch manualmente, importe o hook `useRouter` de `next/navigation` e chame `router.prefetch()` para aquecer rotas fora da viewport ou em resposta a analytics, hover ou scroll.
 
-Com o [Partial Prefetching](#partial-prefetching), `router.prefetch(href)` requisita o mesmo App Shell de um `<Link>` padrão. Passe `{ kind: 'full' }` para também requisitar a etapa por link, equivalente a `<Link prefetch={true}>`. A etapa por link pode incluir conteúdo cacheável abaixo de [`await prefetch()`](/docs/app/api-reference/functions/prefetch).
+Com o [Partial Prefetching](#partial-prefetching), `router.prefetch(href)` requisita o mesmo App Shell de um `<Link>` padrão. Passe `{ kind: 'full' }` para também requisitar a etapa por link, equivalente a `<Link prefetch={true}>`. A etapa por link pode incluir conteúdo cacheável abaixo de [`await prefetch()`](/docs/app/api-reference/functions/prefetch). Passe `{ kind: 'navigation' }` para também requisitar o conteúdo abaixo de [`await navigation()`](/docs/app/api-reference/functions/navigation), equivalente a [`<Link prefetch="navigation">`](/docs/app/api-reference/components/link#prefetch).
 
 ```tsx
 'use client'
@@ -156,6 +156,8 @@ export function HoverPrefetchLink({
 `prefetch={null}` restaura o prefetch padrão quando o usuário demonstra intenção.
 
 Com o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), use `prefetch={active ? true : 'auto'}`. O valor `'auto'` mantém o App Shell compartilhado com prefetch feito antes de o usuário demonstrar intenção, enquanto `true` resolve o conteúdo específico de URL em cache antes da navegação, depois que ele demonstra. Usar `false` antes da intenção desabilita o prefetch do App Shell.
+
+Se a rota adia conteúdo com [`navigation()`](/docs/app/api-reference/functions/navigation), use `'navigation'` no lugar de `true` para também carregar esse conteúdo depois que o usuário demonstra intenção. Quando esse conteúdo lê dados da requisição, como cookies, cada um desses prefetches é uma renderização no servidor para um usuário e um link.
 
 ### Estendendo ou ejetando o link \{#extending-or-ejecting-link}
 
@@ -315,6 +317,12 @@ export default function Layout({ children }) {
   )
 }
 ```
+
+### Evitando prefetches de Route Handlers \{#preventing-prefetches-of-route-handlers}
+
+O `<Link>` trata o `href` dele como uma página. Se ele apontar para um [Route Handler](/docs/app/api-reference/file-conventions/route), o prefetch requisita essa URL e executa o handler, mesmo que o usuário nunca clique no link. Para handlers com efeitos colaterais, como um handler `GET` que desloga o usuário, isso dispara o efeito colateral antes da hora.
+
+Use um elemento `<a>` simples para linkar Route Handlers, downloads de arquivos e outras URLs que não são páginas, e use requisições `POST` para ações como sair da conta. Veja [Linkando para Route Handlers e downloads](/docs/app/api-reference/components/link#linking-to-route-handlers-and-downloads).
 
 ### Evitando prefetches demais \{#preventing-too-many-prefetches}
 

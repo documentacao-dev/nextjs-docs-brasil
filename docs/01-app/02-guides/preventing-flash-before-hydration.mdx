@@ -1,36 +1,36 @@
 ---
-title: How to prevent flash before hydration
-nav_title: Preventing Flash
-description: Learn how to prevent a flash of unstyled content (FOUC) by correcting server-rendered HTML, such as a dark mode theme, before the browser paints.
+title: Como evitar flash antes da hydration
+nav_title: Evitando o flash
+description: Aprenda a evitar um flash de conteúdo sem estilo (FOUC) corrigindo o HTML renderizado no servidor, como um tema escuro, antes que o navegador pinte a tela.
 ---
 
-User preferences, browser settings, and client-side storage aren't available during server rendering. The server emits a reasonable default, but UI that depends on client-only state (locale, time zone, theme, persisted interactions) may need to be updated in the browser. Correcting it after the browser has painted can produce a flash of unstyled content (FOUC).
+Preferências do usuário, configurações do navegador e armazenamento do lado do cliente não estão disponíveis durante a renderização no servidor. O servidor emite um padrão razoável, mas a UI que depende de estado exclusivo do cliente (locale, fuso horário, tema, interações persistidas) pode precisar ser atualizada no navegador. Corrigi-la depois que o navegador já pintou a tela pode produzir um flash de conteúdo sem estilo (FOUC).
 
-Some common approaches to this problem:
+Algumas abordagens comuns para esse problema:
 
-- A Client Component that initially renders different server and client values causes a hydration error.
-- Updating state in `useEffect` after hydration avoids the error but can introduce a visible flash and adds a render.
-- Rendering only on the server means giving up on client-specific formatting entirely.
+- Um Client Component que renderiza valores diferentes no servidor e no cliente causa um erro de hydration.
+- Atualizar o estado em `useEffect` depois da hydration evita o erro, mas pode introduzir um flash visível e adiciona uma renderização.
+- Renderizar apenas no servidor significa desistir da formatação específica do cliente.
 
-Using an **inline script** that runs synchronously as the browser parses the HTML, you can update the DOM **before the first paint**. This guide covers dates, themes, and persisted UI state.
+Usando um **script inline** que roda de forma síncrona enquanto o navegador faz o parsing do HTML, é possível atualizar o DOM **antes da primeira pintura**. Este guia cobre datas, temas e estado de UI persistido.
 
-## Example
+## Exemplo \{#example}
 
-The companion [demo](https://preventing-flash-before-hydration.labs.vercel.dev/) ([source](https://github.com/nextjs/preventing-flash-before-hydration)) is built with `LANG=ja_JP.UTF-8` to simulate a server/client locale mismatch. It lets you compare:
+A [demo](https://preventing-flash-before-hydration.labs.vercel.dev/) que acompanha ([código-fonte](https://github.com/nextjs/preventing-flash-before-hydration)) é construída com `LANG=ja_JP.UTF-8` para simular uma divergência de locale entre servidor e cliente. Ela permite comparar:
 
-- Inline script date formatting with no flash and no hydration error
-- A Client Component that calls `toLocaleDateString()` directly, showing the hydration error
-- An accordion that persists its open section to `localStorage` using a lazy `useState` initializer
+- Formatação de data com script inline, sem flash e sem erro de hydration
+- Um Client Component que chama `toLocaleDateString()` diretamente, mostrando o erro de hydration
+- Um acordeão que persiste a seção aberta em `localStorage` usando um inicializador lazy de `useState`
 
-Use Chrome DevTools [Sensors](https://developer.chrome.com/docs/devtools/sensors) to override your locale (e.g. `ru-RU`) and see how each approach behaves.
+Use os [Sensors](https://developer.chrome.com/docs/devtools/sensors) do Chrome DevTools para alterar seu locale (por exemplo, `ru-RU`) e ver como cada abordagem se comporta.
 
-## Dates and formatting
+## Datas e formatação \{#dates-and-formatting}
 
-A UTC timestamp like `2026-06-15T18:00:00Z` represents a fixed point in time, but how it is formatted for display depends on the user's locale and time zone. `toLocaleDateString()` and `Intl.DateTimeFormat` on the server use the server's settings, which may not match the user's.
+Um timestamp UTC como `2026-06-15T18:00:00Z` representa um ponto fixo no tempo, mas a forma como ele é formatado para exibição depende do locale e do fuso horário do usuário. `toLocaleDateString()` e `Intl.DateTimeFormat` no servidor usam as configurações do servidor, que podem não coincidir com as do usuário.
 
-### The problem
+### O problema \{#the-problem}
 
-A natural approach is a Client Component that formats the date:
+Uma abordagem natural é um Client Component que formata a data:
 
 ```tsx filename="app/components/event-date.tsx" switcher
 'use client'
@@ -48,19 +48,19 @@ export function EventDate({ date }) {
 }
 ```
 
-During SSR, `toLocaleDateString()` runs in Node.js and formats using the server's locale (e.g. `6/15/2026`). On hydration, React re-executes the component in the browser and produces the user's locale (e.g. `2026/6/15`). React detects the mismatch, throws a hydration error, and the user sees a flash.
+Durante o SSR, `toLocaleDateString()` roda no Node.js e formata usando o locale do servidor (por exemplo, `6/15/2026`). Na hydration, o React executa o componente novamente no navegador e produz o locale do usuário (por exemplo, `2026/6/15`). O React detecta a divergência, lança um erro de hydration e o usuário vê um flash.
 
-You could work around this with `useEffect` to update the date after hydration, but the user still sees the server-formatted date first. A Server Component avoids the error entirely, but the date is permanently in the server's locale.
+Você poderia contornar isso com `useEffect` para atualizar a data depois da hydration, mas o usuário ainda vê primeiro a data formatada pelo servidor. Um Server Component evita o erro por completo, mas a data fica permanentemente no locale do servidor.
 
-> **Good to know:** This issue is easy to miss in local development if your machine's locale matches your browser's. Run your dev server with `TZ` and `LANG` set differently from your browser to catch mismatches early (e.g. `TZ=UTC LANG=ja_JP.UTF-8 next dev`). `TZ=UTC` is a good default since most servers run in UTC.
+> **Bom saber:** Esse problema é fácil de passar despercebido em desenvolvimento local se o locale da sua máquina for igual ao do navegador. Rode seu dev server com `TZ` e `LANG` diferentes do navegador para pegar divergências cedo (por exemplo, `TZ=UTC LANG=ja_JP.UTF-8 next dev`). `TZ=UTC` é um bom padrão, já que a maioria dos servidores roda em UTC.
 
-### Fixing it with an inline script
+### Corrigindo com um script inline \{#fixing-it-with-an-inline-script}
 
-Use this approach when the browser-formatted date must be visible before React loads. If a server-formatted value or placeholder is acceptable, see [Rendering client-specific content](#rendering-client-specific-content).
+Use essa abordagem quando a data formatada pelo navegador precisar estar visível antes de o React carregar. Se um valor formatado pelo servidor ou um placeholder for aceitável, veja [Renderizando conteúdo específico do cliente](#rendering-client-specific-content).
 
-1. The server renders the date with its locale into a `<p>`.
-2. Place a `<script>` (via [`dangerouslySetInnerHTML`](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html)) after the element. The browser runs it **synchronously** during HTML parsing, before the first paint.
-3. Add [`suppressHydrationWarning`](https://react.dev/reference/react-dom/client/hydrateRoot#suppressing-unavoidable-hydration-mismatch-errors) to the element, since the inline script changes the text before React hydrates. See [Understanding `suppressHydrationWarning`](#understanding-suppresshydrationwarning) below.
+1. O servidor renderiza a data com o locale dele em um `<p>`.
+2. Coloque um `<script>` (via [`dangerouslySetInnerHTML`](https://react.dev/reference/react-dom/components/common#dangerously-setting-the-inner-html)) depois do elemento. O navegador o executa **de forma síncrona** durante o parsing do HTML, antes da primeira pintura.
+3. Adicione [`suppressHydrationWarning`](https://react.dev/reference/react-dom/client/hydrateRoot#suppressing-unavoidable-hydration-mismatch-errors) ao elemento, já que o script inline altera o texto antes de o React fazer a hydration. Veja [Entendendo o `suppressHydrationWarning`](#understanding-suppresshydrationwarning) abaixo.
 
 ```tsx filename="app/events/page.tsx" switcher
 import { getEvent } from '@/app/lib/events'
@@ -106,22 +106,22 @@ export default async function Page() {
 }
 ```
 
-This works on full page loads (direct visits, refreshes). For client-side navigations via `<Link>`, see [Extracting a reusable component](#extracting-a-reusable-component).
+Isso funciona em carregamentos completos de página (visitas diretas, refreshes). Para navegações no cliente via `<Link>`, veja [Extraindo um componente reutilizável](#extracting-a-reusable-component).
 
-### Understanding `suppressHydrationWarning`
+### Entendendo o `suppressHydrationWarning` \{#understanding-suppresshydrationwarning}
 
-When React hydrates and finds a text mismatch:
+Quando o React faz a hydration e encontra uma divergência de texto:
 
-- **Without `suppressHydrationWarning`**: React treats it as a hydration error and recovers by client-rendering from the nearest error or Suspense boundary. This causes a flash, and inline script corrections on **other components within that boundary are lost** because the scripts don't re-execute when React rebuilds the DOM.
-- **With `suppressHydrationWarning`**: React keeps whatever is in the DOM and discards the client's output for that element. The DOM wins.
+- **Sem `suppressHydrationWarning`**: o React trata como erro de hydration e se recupera renderizando no cliente a partir do limite de erro ou Suspense mais próximo. Isso causa um flash, e as correções do script inline em **outros componentes dentro desse limite se perdem**, porque os scripts não são executados novamente quando o React reconstrói o DOM.
+- **Com `suppressHydrationWarning`**: o React mantém o que está no DOM e descarta a saída do cliente para esse elemento. O DOM prevalece.
 
-The inline script puts the correct value in the DOM before React hydrates. Even for Server Components, React compares the DOM against the RSC payload during hydration, and the inline script has changed the text. `suppressHydrationWarning` tells React to accept the DOM rather than the payload.
+O script inline coloca o valor correto no DOM antes de o React fazer a hydration. Mesmo para Server Components, o React compara o DOM com o payload RSC durante a hydration, e o script inline alterou o texto. O `suppressHydrationWarning` diz ao React para aceitar o DOM em vez do payload.
 
-### Extracting a reusable component
+### Extraindo um componente reutilizável \{#extracting-a-reusable-component}
 
-Scripts inserted via DOM updates don't execute in the browser. On client-side navigations, React renders the component from the RSC payload and the script won't run. Making the component a Client Component solves this: `toLocaleDateString()` runs directly in the browser on soft navigations, while the inline script handles hard navigations. [`useId`](https://react.dev/reference/react/useId) generates a stable unique ID for each instance.
+Scripts inseridos por atualizações do DOM não são executados no navegador. Em navegações no cliente, o React renderiza o componente a partir do payload RSC e o script não roda. Tornar o componente um Client Component resolve isso: `toLocaleDateString()` roda diretamente no navegador nas navegações suaves, enquanto o script inline cuida das navegações completas. [`useId`](https://react.dev/reference/react/useId) gera um ID único e estável para cada instância.
 
-React also warns in development when rendering produces `<script>` tags. To avoid this, wrap the script in a helper that sets `type="text/javascript"` on the server and `type="text/plain"` on the client. Mark the helper with `'use client'` so it also works when imported directly by a Server Component. `suppressHydrationWarning` handles the type mismatch.
+O React também avisa em desenvolvimento quando a renderização produz tags `<script>`. Para evitar isso, envolva o script em um helper que define `type="text/javascript"` no servidor e `type="text/plain"` no cliente. Marque o helper com `'use client'` para que ele também funcione quando importado diretamente por um Server Component. O `suppressHydrationWarning` cuida da divergência de tipo.
 
 ```tsx filename="app/components/inline-script.tsx" switcher
 'use client'
@@ -151,7 +151,7 @@ export function InlineScript({ html }) {
 }
 ```
 
-> **Good to know**: [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) also avoids the warning, but it can't replace `InlineScript` here. It inserts the script ahead of the component's markup, so the script runs before the `<time>` element exists. It suits scripts that act on the document instead, such as the theme script in [Themes](#themes).
+> **Bom saber**: [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) também evita o aviso, mas não pode substituir o `InlineScript` aqui. Ele insere o script antes da marcação do componente, então o script roda antes de o elemento `<time>` existir. Ele serve para scripts que atuam sobre o documento, como o script de tema em [Temas](#themes).
 
 ```tsx filename="app/components/local-date.tsx" switcher
 'use client'
@@ -203,8 +203,8 @@ export function LocalDate({ date, options }) {
 }
 ```
 
-- **Hard navigation** (initial load, refresh): The script executes during HTML parsing and corrects the date. `suppressHydrationWarning` tells React to accept the DOM.
-- **Client-side navigation** (via `<Link>`): `toLocaleDateString()` runs in the browser as part of the Client Component render. The script is `text/plain` and ignored.
+- **Carregamento completo** (carregamento inicial, refresh): o script é executado durante o parsing do HTML e corrige a data. O `suppressHydrationWarning` diz ao React para aceitar o DOM.
+- **Navegação no cliente** (via `<Link>`): `toLocaleDateString()` roda no navegador como parte da renderização do Client Component. O script é `text/plain` e é ignorado.
 
 ```tsx filename="app/events/page.tsx" switcher
 import { LocalDate } from '@/app/components/local-date'
@@ -244,14 +244,14 @@ export default async function Page() {
 }
 ```
 
-> **Good to know:**
+> **Bom saber:**
 >
-> - Use a [`<time>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/time) element with a `dateTime` attribute so search engines and screen readers can parse the ISO string regardless of the displayed text.
-> - Inline scripts with `dangerouslySetInnerHTML` are blocked by strict [Content Security Policies](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) that don't allow `'unsafe-inline'`. If your app uses a CSP, you'll need to add a [nonce](/docs/app/guides/content-security-policy).
+> - Use um elemento [`<time>`](https://developer.mozilla.org/en-US/docs/Web/HTML/Element/time) com um atributo `dateTime` para que mecanismos de busca e leitores de tela consigam interpretar a string ISO, independentemente do texto exibido.
+> - Scripts inline com `dangerouslySetInnerHTML` são bloqueados por [Content Security Policies](https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP) estritas que não permitem `'unsafe-inline'`. Se o seu app usa CSP, será preciso adicionar um [nonce](/docs/app/guides/content-security-policy).
 
-## Themes
+## Temas \{#themes}
 
-Your page may be server-rendered with a default theme (e.g. light), but the user has saved a dark mode preference in `localStorage`. The same inline script technique works: read the value and set a `data-theme` attribute on `<html>` before the browser paints.
+Sua página pode ser renderizada no servidor com um tema padrão (por exemplo, claro), mas o usuário salvou uma preferência de modo escuro em `localStorage`. A mesma técnica de script inline funciona: leia o valor e defina um atributo `data-theme` em `<html>` antes de o navegador pintar a tela.
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -299,13 +299,13 @@ export default function RootLayout({ children }) {
 }
 ```
 
-The script runs in `<head>`, so the correct theme is applied before any content is painted. The `try/catch` handles cases where `localStorage` is unavailable.
+O script roda no `<head>`, então o tema correto é aplicado antes de qualquer conteúdo ser pintado. O `try/catch` trata os casos em que `localStorage` não está disponível.
 
-> **Good to know**: You can also return the theme script from [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) in a Client Component, with a `useRef` flag so it's only inserted once. This avoids the script warning, but the script runs on the initial document only. That's fine for a theme, because the attribute it sets on `<html>` persists across navigations.
+> **Bom saber**: Você também pode retornar o script de tema a partir de [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) em um Client Component, com uma flag `useRef` para que ele seja inserido apenas uma vez. Isso evita o aviso do script, mas o script roda apenas no documento inicial. Tudo bem para um tema, porque o atributo que ele define em `<html>` persiste entre navegações.
 
-### Storing the theme in a cookie
+### Guardando o tema em um cookie \{#storing-the-theme-in-a-cookie}
 
-Unlike `localStorage`, a cookie is sent with every request, so the server _can_ read it with [`cookies()`](/docs/app/api-reference/functions/cookies). But reading it in the root layout opts the entire app out of static prerendering (and under [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), forces blocking every segment under the layout). To keep the page statically prerendered with a generic default and still avoid the flash, read the cookie in the inline script instead:
+Diferentemente do `localStorage`, um cookie é enviado em toda requisição, então o servidor _pode_ lê-lo com [`cookies()`](/docs/app/api-reference/functions/cookies). Mas ler o cookie no layout raiz tira todo o app da pré-renderização estática (e, com [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), força o bloqueio de todos os segmentos abaixo do layout). Para manter a página pré-renderizada estaticamente com um padrão genérico e ainda evitar o flash, leia o cookie no script inline:
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({ children }: LayoutProps<'/'>) {
@@ -341,7 +341,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-To switch themes, set the attribute on `<html>` and persist the choice to the cookie:
+Para trocar de tema, defina o atributo em `<html>` e persista a escolha no cookie:
 
 ```js
 const theme = 'dark'
@@ -349,9 +349,9 @@ document.documentElement.setAttribute('data-theme', theme)
 document.cookie = `theme=${encodeURIComponent(theme)}; path=/; max-age=31536000; SameSite=Lax`
 ```
 
-## Syncing with React state
+## Sincronizando com o estado do React \{#syncing-with-react-state}
 
-When a Client Component manages interactive state (like which accordion section is open), React's initial state must match the DOM that the inline script set. Use a **lazy state initializer** that reads from the same source as the script.
+Quando um Client Component gerencia estado interativo (como qual seção do acordeão está aberta), o estado inicial do React precisa coincidir com o DOM que o script inline definiu. Use um **inicializador lazy de estado** que lê da mesma fonte que o script.
 
 ```tsx filename="app/components/accordion.tsx" switcher
 'use client'
@@ -487,13 +487,13 @@ export function Accordion() {
 }
 ```
 
-The inline script and the lazy `useState` initializer both read from `localStorage`. They always agree, so React's initial state matches the DOM.
+O script inline e o inicializador lazy de `useState` leem ambos de `localStorage`. Eles sempre concordam, então o estado inicial do React coincide com o DOM.
 
-## Re-applying attributes in development
+## Reaplicando atributos em desenvolvimento \{#re-applying-attributes-in-development}
 
-The inline script sets the attribute during parsing, which is all a production build needs. In development, though, [React's Strict Mode](https://react.dev/reference/react/StrictMode) remounts components once to surface bugs, and on that remount it resets `<html>`, `<head>`, and `<body>` to only the attributes it manages from JSX, clearing the one the script set. The page then renders without the attribute, ignoring the value's source of truth.
+O script inline define o atributo durante o parsing, o que basta para um build de produção. Em desenvolvimento, porém, o [Strict Mode do React](https://react.dev/reference/react/StrictMode) remonta os componentes uma vez para revelar bugs, e nesse remonte ele reseta `<html>`, `<head>` e `<body>` para apenas os atributos que gerencia a partir do JSX, apagando o que o script definiu. A página então renderiza sem o atributo, ignorando a fonte de verdade do valor.
 
-One way to fix this is to do what you would do without the inline script at all. Read the stored value on the client and apply it, in the component that owns the theme, in a [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) that runs [before paint](#why-not-useeffect):
+Uma forma de corrigir isso é fazer o que você faria sem o script inline. Leia o valor armazenado no cliente e aplique-o, no componente que é dono do tema, em um [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) que roda [antes da pintura](#why-not-useeffect):
 
 ```tsx filename="app/components/theme-toggle.tsx"
 'use client'
@@ -518,22 +518,22 @@ export function ThemeToggle() {
 }
 ```
 
-## When to use other approaches
+## Quando usar outras abordagens \{#when-to-use-other-approaches}
 
-If the browser can reuse a server-generated value, [pass it as a prop](/docs/app/getting-started/server-and-client-components#passing-data-from-server-to-client-components). Use an inline script only when the browser-specific value needs to be visible before the first paint.
+Se o navegador pode reutilizar um valor gerado pelo servidor, [passe-o como prop](/docs/app/getting-started/server-and-client-components#passing-data-from-server-to-client-components). Use um script inline somente quando o valor específico do navegador precisar estar visível antes da primeira pintura.
 
-| Situation                                                         | Approach                                                                                                                                                                                               |
-| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Date depends on request data (cookies, headers)                   | Use [`headers()`](/docs/app/api-reference/functions/headers) or [`cookies()`](/docs/app/api-reference/functions/cookies) to read request data and format server-side                                   |
-| Date updates live (countdown timers, clocks)                      | Use the same initial value on the server and client, then [update it in an effect](/docs/messages/blocking-prerender-current-time-client#move-into-effect-or-event-handler)                            |
-| Page is already fully dynamic                                     | Format the date on the server using the `Accept-Language` header                                                                                                                                       |
-| Translating content between languages                             | Use [internationalization](/docs/app/guides/internationalization) with per-locale static builds or dynamic rendering                                                                                   |
-| Browser-specific content can wait until hydration                 | Show a [server-rendered fallback](#rendering-client-specific-content)                                                                                                                                  |
-| UI subscribes to a changing browser value, such as network status | Use [`useSyncExternalStore` with a server snapshot](https://react.dev/reference/react/useSyncExternalStore#adding-support-for-server-rendering) so hydration starts with the value the server rendered |
+| Situação                                                          | Abordagem                                                                                                                                                                                                                  |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data depende de dados da requisição (cookies, headers)            | Use [`headers()`](/docs/app/api-reference/functions/headers) ou [`cookies()`](/docs/app/api-reference/functions/cookies) para ler os dados da requisição e formatar no servidor                                             |
+| Data atualiza ao vivo (timers de contagem regressiva, relógios)   | Use o mesmo valor inicial no servidor e no cliente e depois [atualize em um effect](/docs/messages/blocking-prerender-current-time-client#move-into-effect-or-event-handler)                                                |
+| Página já é totalmente dinâmica                                   | Formate a data no servidor usando o header `Accept-Language`                                                                                                                                                               |
+| Traduzindo conteúdo entre idiomas                                 | Use [internacionalização](/docs/app/guides/internationalization) com builds estáticos por locale ou renderização dinâmica                                                                                                  |
+| Conteúdo específico do navegador pode esperar até a hydration     | Mostre um [fallback renderizado no servidor](#rendering-client-specific-content)                                                                                                                                           |
+| UI assina um valor do navegador que muda, como o status da rede  | Use [`useSyncExternalStore` com um server snapshot](https://react.dev/reference/react/useSyncExternalStore#adding-support-for-server-rendering) para que a hydration comece com o valor que o servidor renderizou          |
 
-### Rendering client-specific content
+### Renderizando conteúdo específico do cliente \{#rendering-client-specific-content}
 
-If a server-formatted date is useful on first paint, show it as the fallback for a [browser-only component](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser). Compute the label once on the server:
+Se uma data formatada pelo servidor for útil já na primeira pintura, mostre-a como fallback de um [componente que roda apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser). Calcule o rótulo uma vez no servidor:
 
 ```jsx filename="app/page.js"
 import { LocalDateWithFallback } from '@/app/components/browser-date'
@@ -546,7 +546,7 @@ export default function Page() {
 }
 ```
 
-Use that label unchanged in the fallback. The browser formats its own version after `use(browser())` resolves:
+Use esse rótulo sem alterações no fallback. O navegador formata a própria versão depois que `use(browser())` resolve:
 
 ```jsx filename="app/components/browser-date.js"
 'use client'
@@ -569,20 +569,22 @@ export function LocalDateWithFallback({ date, serverLabel }) {
 }
 ```
 
-The date can change when React replaces the fallback. If the browser-formatted date must be visible on first paint, use the [inline script](#fixing-it-with-an-inline-script). For a component [loaded and first rendered after a click](/docs/app/guides/lazy-loading#loading-on-interaction), there is no server-rendered content for that component to hydrate.
+A data pode mudar quando o React substitui o fallback. Se a data formatada pelo navegador precisar estar visível na primeira pintura, use o [script inline](#fixing-it-with-an-inline-script). Para um componente [carregado e renderizado pela primeira vez após um clique](/docs/app/guides/lazy-loading#loading-on-interaction), não há conteúdo renderizado no servidor para esse componente fazer a hydration.
 
-### Why not `useEffect`?
+### Por que não `useEffect`? \{#why-not-useeffect}
 
-React's [two-pass rendering example](https://react.dev/reference/react/useEffect#displaying-different-content-on-the-server-and-the-client) uses the same placeholder on the server and during hydration, then updates it in an effect. The user can see the placeholder before the effect runs. Setting state synchronously in the effect also adds a render and triggers [`react-hooks/set-state-in-effect`](https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect).
+O [exemplo de renderização em duas passagens](https://react.dev/reference/react/useEffect#displaying-different-content-on-the-server-and-the-client) do React usa o mesmo placeholder no servidor e durante a hydration, e depois o atualiza em um effect. O usuário pode ver o placeholder antes de o effect rodar. Definir estado de forma síncrona no effect também adiciona uma renderização e dispara a regra [`react-hooks/set-state-in-effect`](https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect).
 
-`useLayoutEffect` runs before paint but after hydration. It prevents the flash between hydration and paint, but not the flash between the HTML arriving and React hydrating. On slow connections, the browser paints the server HTML before React has loaded. The inline script runs during HTML **parsing**, before React is involved.
+`useLayoutEffect` roda antes da pintura, mas depois da hydration. Ele evita o flash entre a hydration e a pintura, mas não o flash entre a chegada do HTML e o React fazer a hydration. Em conexões lentas, o navegador pinta o HTML do servidor antes de o React carregar. O script inline roda durante o **parsing** do HTML, antes de o React entrar em cena.
 
-### Why not read from headers or cookies at request time?
+### Por que não ler headers ou cookies no momento da requisição? \{#why-not-read-from-headers-or-cookies-at-request-time}
 
-Reading `Accept-Language` with `await headers()` lets the server format per-request. With Cache Components, you can wrap just the date in a Suspense fallback so the rest of the page stays static. But you'd need to show a fallback instead of immediate content, and `Accept-Language` doesn't include time zone information.
+Ler `Accept-Language` com `await headers()` permite que o servidor formate por requisição. Com Cache Components, você pode envolver apenas a data em um fallback de Suspense para que o restante da página continue estático. Mas você precisaria mostrar um fallback no lugar do conteúdo imediato, e o `Accept-Language` não inclui informações de fuso horário.
 
-## Next steps
+## Próximos passos \{#next-steps}
 
-- [Read cookies](/docs/app/api-reference/functions/cookies) or [headers](/docs/app/api-reference/functions/headers) when you need to format based on request data.
-- [Configure internationalization](/docs/app/guides/internationalization) for multi-language support.
-- [React hydration error](/docs/messages/react-hydration-error) for solutions to other common causes of hydration mismatches.
+- [Leia cookies](/docs/app/api-reference/functions/cookies) ou [headers](/docs/app/api-reference/functions/headers) quando precisar formatar com base em dados da requisição.
+- [Configure a internacionalização](/docs/app/guides/internationalization) para apps em vários idiomas.
+- [Erro de hydration do React](/docs/messages/react-hydration-error) com soluções para outras causas comuns de divergências de hydration.
+
+{/* ia-translate: true */}

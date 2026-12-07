@@ -17,7 +17,7 @@ related:
 
 Este guia mostra como entender navegações instantâneas, escrever uma rota que navega de forma instantânea, visualizar o que está na UI inicial e travar esse comportamento com testes end-to-end.
 
-## O que significa "instantâneo"
+## O que significa "instantâneo" \{#what-instant-means}
 
 Uma navegação é **instantânea** quando o navegador consegue começar a renderizar a nova página no momento em que o usuário clica, com conteúdo estático, em cache e de fallback aparecendo logo, enquanto o servidor faz streaming do conteúdo restante para os fallbacks.
 
@@ -40,7 +40,7 @@ Em uma navegação no cliente entre `/store/shoes` e `/store/hats`, apenas os co
 
 Com `prefetch={true}`, o prefetch por link resolve os dados de URL do link (`searchParams` e `params`) antes da navegação. Primeiro torne a rota instantânea com o seu App Shell. O prefetch por link não consegue corrigir uma rota que bloqueia sem ele. Veja [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) para os padrões.
 
-## Início rápido
+## Início rápido \{#quick-start}
 
 Para aproveitar ao máximo a Navegação Instantânea, é preciso ativar [Cache Components](/docs/app/guides/migrating-to-cache-components) e [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) e depois seguir os [erros de validação](#validate-instant-navigation) que aparecerem:
 
@@ -74,9 +74,9 @@ Adopt Cache Components and Partial Prefetching in this app so its navigations be
 
 O restante deste guia cobre as ferramentas usadas nessas migrações, mostra uma navegação que bloqueia virando instantânea, inspeciona o que entra na UI inicial e trava o resultado com testes end-to-end.
 
-## As ferramentas
+## As ferramentas \{#the-tools}
 
-### Construa o shell estático
+### Construa o shell estático \{#build-the-static-shell}
 
 Com Cache Components, **diretivas de cache** (`"use cache"` e suas variantes) atribuem um tempo de vida ao resultado de uma função assíncrona, o que permite ao Next.js incluí-lo no shell estático.
 
@@ -88,7 +88,7 @@ Com Cache Components, **diretivas de cache** (`"use cache"` e suas variantes) at
 
 Next.js também pode gerar um [**App Shell**](/docs/app/glossary#app-shell) por rota, que é renderizado durante navegações no cliente enquanto o restante do conteúdo entra por streaming. O Partial Prefetching usa o App Shell como prefetch padrão do `<Link>`. Um link com `prefetch={true}` também pode resolver conteúdo em cache que depende dos dados de URL desse link.
 
-### Faça o prefetch dos dados de URL de um link
+### Faça o prefetch dos dados de URL de um link \{#prefetch-url-data-for-a-link}
 
 No [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), cada `<Link>` visível faz o prefetch do App Shell do destino por padrão. Links para a mesma rota compartilham um único App Shell, em vez de disparar uma requisição de App Shell separada para cada link.
 
@@ -102,7 +102,7 @@ Para fazer o prefetch do conteúdo da página junto com o shell de um link espec
 
 Com o Partial Prefetching ativado, `prefetch={true}` também coloca o link no [prefetch por link](/docs/app/guides/optimizing-prefetching), que resolve os dados de URL por link (`params`, `searchParams`, a URL completa) antes do clique.
 
-### Valide a navegação instantânea
+### Valide a navegação instantânea \{#validate-instant-navigation}
 
 Por **padrão** (`validationLevel: 'warning'`), apps com Cache Components validam todo segmento de Page e Default em desenvolvimento. A validação mostra o que impediria as navegações para um segmento de serem instantâneas: quais navegações bloqueariam, onde falta um limite `<Suspense>` e quais dados chegam ao usuário sem cache.
 
@@ -137,11 +137,11 @@ Cada caso é validado de forma independente. Um limite `<Suspense>` que cobre um
 
 </details>
 
-### Teste no CI
+### Teste no CI \{#test-it-in-ci}
 
 O pacote `@next/playwright` oferece um helper [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) que restringe suas asserções à UI que fica imediatamente disponível na navegação, para que regressões apareçam no CI. Veja [Previna regressões com testes e2e](#prevent-regressions-with-e2e-tests) para o padrão.
 
-### Inspecione os estados de carregamento
+### Inspecione os estados de carregamento \{#inspect-loading-states}
 
 O **Navigation Inspector** no Next.js DevTools congela a página no estado inicial de carregamento, mostrando o shell estático em visitas diretas e o destino pré-carregado em navegações no cliente. Use o inspector para ver quanto conteúdo relevante chega ao shell.
 
@@ -149,7 +149,7 @@ Combine com o painel de Suspense do React DevTools para ver exatamente qual limi
 
 Veja [Otimizando o shell estático](/docs/app/guides/optimizing-the-static-shell) para padrões que reduzem a cobertura de fallbacks e deixam mais UI completa disponível de imediato.
 
-## Uma página que navega instantaneamente
+## Uma página que navega instantaneamente \{#a-page-that-navigates-instantly}
 
 Para ver os primitivos em ação, considere um pequeno app de loja. Cada produto tem sua própria página em `/store/[slug]`, acessível pela página inicial e de outras páginas de produto. O objetivo é que navegar até produtos e entre eles seja instantâneo.
 
@@ -231,13 +231,13 @@ O Cache Components valida esta rota automaticamente em desenvolvimento. Se algo 
 
 A validação roda a cada carregamento de página usando a requisição real do seu navegador, então parâmetros dinâmicos como `[slug]` são verificados com valores reais conforme você navega.
 
-### Páginas de Client Component
+### Páginas de Client Component \{#client-component-pages}
 
 Uma navegação suave para uma página com `"use client"` no topo se comporta como uma transição de single-page app, sem renderização no servidor no momento da navegação, o que a torna instantânea. O overlay de desenvolvimento não inclui isso nos cartões de correção porque tem implicações maiores do que as abordagens recomendadas, que mantêm a página no modelo de Server Component. Recorra a `"use client"` quando a página for totalmente interativa e precisar ser um Client Component.
 
 > **Bom saber**: `"use client"` não pula a validação do shell estático. Hooks como `useSearchParams()` ainda precisam de um limite `<Suspense>`.
 
-## Visualize os estados de carregamento com o Next.js DevTools
+## Visualize os estados de carregamento com o Next.js DevTools \{#visualize-loading-states-with-the-nextjs-devtools}
 
 Use o **Navigation Inspector** no Next.js DevTools para ver o que aparece durante carregamentos de página e navegações no cliente, antes que os dados dinâmicos entrem por streaming. Pré-visualize os estados de carregamento para conferir quais conteúdos aparecem de imediato e onde posicionar os limites `<Suspense>`.
 
@@ -313,7 +313,7 @@ Se o clique no link fechar o painel, reabra o **Navigation Inspector**. Desative
 
 > **Bom saber:** Carregamentos de página e navegações no cliente podem produzir shells diferentes. Hooks do lado do cliente como `useSearchParams` suspendem em carregamentos de página (os search params não são conhecidos no momento do build), mas resolvem de forma síncrona em navegações no cliente (o router já tem os params).
 
-### Inspecione os estados de carregamento com automação de navegador
+### Inspecione os estados de carregamento com automação de navegador \{#inspect-loading-states-with-browser-automation}
 
 Com o Cache Components ativado, você pode usar [`instant()` do `@next/playwright`](/docs/app/guides/testing/playwright#testing-instant-navigations) no servidor `next dev` em execução. Ele pausa a mesma navegação que o Inspector e a retoma quando o callback termina.
 
@@ -321,7 +321,7 @@ Para inspecionar uma navegação no cliente, abra primeiro a página de origem e
 
 Isso mostra o que o link pode exibir com um prefetch concluído. Para medir se o prefetch realmente terminou antes de o usuário clicar, observe o link em um build de teste de produção sem pausar a navegação.
 
-## Previna regressões com testes e2e
+## Previna regressões com testes e2e \{#prevent-regressions-with-e2e-tests}
 
 A validação captura problemas estruturais durante o desenvolvimento, mas, conforme a base de código cresce, as verificações estruturais só dizem que um shell existe. Elas não dizem se o conteúdo certo está nele. Os testes e2e fecham essa lacuna: eles fazem asserções sobre o que o usuário realmente vê quando a navegação termina, capturando regressões antes de irem para produção.
 
@@ -385,7 +385,7 @@ O exemplo de rota não tem `generateStaticParams`, então o título do produto f
 
 Veja o guia do Playwright para [instalação](/docs/app/guides/testing/playwright#installing-the-helper), [configuração de produção](/docs/app/guides/testing/playwright#production-builds) e [atualizações de search params](/docs/app/guides/testing/playwright#search-parameter-updates).
 
-## Corrigindo uma navegação que bloqueia
+## Corrigindo uma navegação que bloqueia \{#fixing-a-navigation-that-blocks}
 
 Considere outra rota, `/products/[slug]`, que busca dados de produto em uma API pública e mostra uma lista de destaques ao lado:
 
@@ -416,7 +416,7 @@ async function getFeatured() {
 
 Duas chamadas `fetch()` bloqueiam no nível superior: uma busca da lista de destaques sem cache e uma busca de produto por slug (que também aguarda `params`). Ambas aparecem como erros de validação de Instant, uma de cada vez.
 
-### Passo 1: Mova o trabalho que depende do slug para dentro do Suspense
+### Passo 1: Mova o trabalho que depende do slug para dentro do Suspense \{#step-1-move-the-slug-dependent-work-into-suspense}
 
 A validação aponta primeiro a busca do produto por slug.
 
@@ -472,7 +472,7 @@ export default async function ProductPage(
 
 Agora `await props.params` e a busca do produto suspendem juntos. O erro da busca do produto some, e a validação passa para o próximo bloqueio.
 
-### Passo 2: Armazene em cache a busca de destaques
+### Passo 2: Armazene em cache a busca de destaques \{#step-2-cache-the-featured-fetch}
 
 A validação agora dispara em `getFeatured()`.
 
@@ -509,17 +509,17 @@ O resultado fica em cache no nível da busca. A lista de destaques vai junto com
 
 A validação passa. Abra o DevTools e tente uma navegação no cliente. A seção de destaques aparece imediatamente, e **"Loading product..."** mostra onde os detalhes do produto vão entrar por streaming.
 
-### Itere sobre os estados de carregamento
+### Itere sobre os estados de carregamento \{#iterate-on-loading-states}
 
 {/* TODO: diagram — before/after illustration showing a single high-up Suspense boundary being refined down to smaller boundaries closer to the data */}
 
-Validação passando significa que a navegação é instantânea. Não significa que os estados de carregamento estão bons. Um limite `<Suspense>` posicionado alto na árvore (por exemplo, envolvendo a página inteira) pode satisfazer a validação, mas substitui a maior parte da página por um único fallback em toda navegação.
+Uma validação aprovada significa que a navegação é instantânea. Não significa que os estados de carregamento estão bons. Um limite `<Suspense>` posicionado alto na árvore (por exemplo, envolvendo a página inteira) pode satisfazer a validação, mas substitui a maior parte da página por um único fallback em toda navegação.
 
 Os melhores estados de carregamento mantêm o máximo de conteúdo real e em cache visível e só mostram fallbacks onde os dados estão de fato em trânsito. Uma página de produto que mantém cabeçalho, imagem e descrição visíveis, com apenas o preço e a disponibilidade atrás de um fallback, parece mais rápida que um esqueleto de página inteira, mesmo com o mesmo tempo total de carregamento.
 
 Use o [DevTools](#visualize-loading-states-with-the-nextjs-devtools) para ver o que seus usuários veem, ou veja o [Fluxo de trabalho com IA](#ai-workflow) para automatizar o ciclo com um agente.
 
-## Fluxo de trabalho com IA
+## Fluxo de trabalho com IA \{#ai-workflow}
 
 Em alto nível, um agente otimiza uma única navegação assim:
 
@@ -544,7 +544,7 @@ Para que os agentes vejam o que as mudanças realmente renderizam, combine isso 
 
 A Skill [`next-cache-components-optimizer`](/docs/app/guides/ai-agents#next-cache-components-optimizer) empacota esse ciclo. Ela confirma que a UI de destino renderiza normalmente, escreve um teste `instant()` que falha antes da correção e o leva até ficar verde em um build semelhante ao de produção, entregando-o como guarda contra regressões. Use-a para o carregamento inicial (*hard navigation*), para a navegação no cliente (*soft navigation*) ou para as duas.
 
-## Desativando a validação
+## Desativando a validação \{#opting-out}
 
 Nem todo layout ou página pode ou deve ser instantâneo. Quando a correção estrutural não vale o trabalho, ou quando uma rota não é prioridade para navegação instantânea, ajuste a validação em um de dois escopos.
 
@@ -574,7 +574,7 @@ As páginas filhas continuam validadas por padrão. Para desativar uma página f
 
 Para segmentos desativados, a navegação bloqueia no servidor. Se o conteúdo depende de cookies ou headers, mas tem um tempo de vida de cache conhecido, colocá-lo em cache com [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) permite que o App Shell o leve antes do clique, em vez de desativar a validação, desde que o seu tempo [`stale`](/docs/app/api-reference/functions/cacheLife#stale) seja de pelo menos 5 minutos.
 
-## Próximos passos
+## Próximos passos \{#next-steps}
 
 - [Adotando o Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para os padrões recomendados do `<Link>` e um caminho de adoção passo a passo
 - [Referência da API `instant`](/docs/app/api-reference/file-conventions/route-segment-config/instant) para a configuração completa

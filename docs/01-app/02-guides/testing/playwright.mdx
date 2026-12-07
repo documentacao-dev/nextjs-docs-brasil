@@ -151,6 +151,25 @@ Execute `npm run build` e `npm run start` e, em outro terminal, execute `npx pla
 
 > **Bom saber**: Como alternativa, você pode usar o recurso [`webServer`](https://playwright.dev/docs/test-webserver/) para que o Playwright inicie o servidor de desenvolvimento e espere até que ele esteja totalmente disponível.
 
+#### Testando o output standalone \{#testing-standalone-output}
+
+Com `output: 'standalone'`, execute `npm run build` e [copie os assets estáticos para a pasta standalone](/docs/app/api-reference/config/next-config-js/output#running-standalone-output). Depois execute `npx playwright test` com esta configuração para testar o servidor gerado:
+
+```ts filename="playwright.config.ts"
+import { defineConfig } from '@playwright/test'
+
+const baseURL = 'http://localhost:3000'
+
+export default defineConfig({
+  webServer: {
+    command: 'node .next/standalone/server.js',
+    env: { HOSTNAME: 'localhost', PORT: '3000' },
+    url: baseURL,
+  },
+  use: { baseURL },
+})
+```
+
 ### Executando o Playwright na integração contínua (CI) \{#running-playwright-on-continuous-integration-ci}
 
 Por padrão, o Playwright executa seus testes no [modo headless](https://playwright.dev/docs/ci#running-headed). Para instalar todas as dependências do Playwright, execute `npx playwright install-deps`.

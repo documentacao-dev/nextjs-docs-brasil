@@ -153,7 +153,7 @@ Route Handlers especiais, como [`sitemap.ts`](/docs/app/api-reference/file-conve
 
 Considere `route` a primitiva de roteamento de nível mais baixo.
 
-- Ele **não** participa de layouts nem de navegações no cliente, como `page` faz.
+- Ele **não** participa de layouts nem de navegações no cliente, como `page` faz. Crie links para ele com um elemento `<a>` simples, em vez de [`<Link>`](/docs/app/api-reference/components/link#linking-to-route-handlers-and-downloads).
 - **Não pode** haver um arquivo `route.js` na mesma rota que `page.js`.
 
 | Página               | Rota               | Resultado                    |

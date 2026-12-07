@@ -88,7 +88,13 @@ O Next.js pode armazenar em cache respostas, páginas estáticas geradas, output
 
 O cache de páginas e de dados revalidados (com a [Incremental Static Regeneration](/docs/app/guides/incremental-static-regeneration)) usa o **mesmo cache do servidor do Next.js**. Por padrão, esse cache é armazenado no sistema de arquivos local (em disco) de cada instância do servidor Next.js.
 
-Isso funciona automaticamente para uma única instância hospedada por você com `next start` e disco local persistente. Se você executar várias instâncias, usar compute efêmero ou colocar um CDN/proxy reverso na frente do Next.js, revise também [Configurar o cache](#configuring-caching), [Coordenação de cache entre múltiplas instâncias](#multi-instance-cache-coordination) e [Uso com CDNs](#usage-with-cdns).
+Isso funciona automaticamente para uma única instância hospedada por você com `next start` e disco local persistente. Se você executar várias instâncias ou usar compute efêmero, veja [Configurar o cache](#configuring-caching). Se você usar um CDN ou proxy reverso, confira os [headers de cache que o Next.js define](#automatic-caching).
+
+<AppOnly>
+
+Veja também [Coordenação de cache entre múltiplas instâncias](#multi-instance-cache-coordination) e [Uso com CDNs](#usage-with-cdns).
+
+</AppOnly>
 
 Você pode configurar o local de cache do Next.js se quiser persistir páginas e dados em cache em um armazenamento durável, ou compartilhar o cache entre vários containers ou instâncias do seu app Next.js.
 
@@ -269,6 +275,8 @@ Para orientações detalhadas sobre o comportamento de cache em CDNs, degradaç�
 [`after`](/docs/app/api-reference/functions/after) funciona totalmente ao fazer self-hosting com `next start`.
 
 Ao parar o servidor, faça um encerramento gracioso enviando os sinais `SIGINT` ou `SIGTERM` e aguardando. O servidor do Next.js vai concluir as requisições em andamento e executar quaisquer callbacks `after()` pendentes antes de encerrar. As plataformas devem permitir um período de drenagem configurável (recomendamos entre 10 e 30 segundos) para garantir que todo o trabalho em segundo plano seja concluído.
+
+Callbacks que ainda estão em execução quando o período de drenagem termina são perdidos. Para trabalho que precisa ser concluído, veja [Background Jobs](/docs/app/guides/background-jobs).
 
 </AppOnly>
 

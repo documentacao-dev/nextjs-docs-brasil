@@ -25,17 +25,32 @@ O Next.js 16.2 e versões posteriores incluem documentação que corresponde à 
 
 ```txt
 node_modules/next/dist/docs/
-├── 01-app/
-│   ├── 01-getting-started/
-│   ├── 02-guides/
-│   └── 03-api-reference/
-├── 02-pages/
-├── 03-architecture/
+├── app/
+│   ├── getting-started/
+│   ├── guides/
+│   └── api-reference/
+├── pages/
+├── architecture/
 ├── messages/
-└── index.mdx
+├── index.md
+└── llms.txt
 ```
 
 A cópia incluída dá aos agentes de programação acesso às APIs e aos padrões aceitos pelo projeto, sem requisição de rede nem consulta externa. O [upgrade do Next.js](/docs/app/getting-started/upgrading) também atualiza a documentação embutida.
+
+Pacotes mais antigos usam caminhos numerados, como `01-app/02-guides/`. Se o seu `AGENTS.md` contém um índice de arquivos gerado pelo codemod `agents-md`, rode o codemod de novo depois do upgrade para atualizar os caminhos.
+
+Nas versões que incluem `llms.txt`, busque o índice por tema, título ou nome de arquivo. Por exemplo, buscar por “modal” encontra a página de Intercepting Routes pela descrição:
+
+```bash filename="macOS or Linux"
+grep -i 'modal' node_modules/next/dist/docs/llms.txt
+```
+
+```powershell filename="PowerShell"
+Select-String -Pattern 'modal' -Path 'node_modules/next/dist/docs/llms.txt'
+```
+
+Abra o caminho correspondente, relativo a `dist/docs/`. Se um termo não estiver no índice, busque nos próprios arquivos Markdown.
 
 ### Instruções de documentação gerenciadas \{#managed-documentation-instructions}
 
@@ -50,7 +65,7 @@ O [`create-next-app`](/docs/app/api-reference/cli/create-next-app) cria os arqui
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+`next dev` restores this block if you remove it. Commit it with your changes to keep the working tree clean.
 
 <!-- END:nextjs-agent-rules -->
 ```
@@ -85,7 +100,7 @@ npx @next/codemod@canary agents-md
 
 ### Documentação pela rede \{#docs-over-the-network}
 
-A documentação do Next.js também está disponível em Markdown pela rede, para agentes que buscam páginas em vez de ler `node_modules`. Toda página de [nextjs.org/docs](https://nextjs.org/docs) tem uma versão Markdown simples na sua URL `.md`, e clientes que enviam o header `Accept: text/markdown` recebem Markdown. Isso inclui as páginas de erro individuais em `/docs/messages`, que não são incluídas no pacote.
+A documentação do Next.js também está disponível em Markdown pela rede, para agentes que buscam páginas em vez de ler `node_modules`. Toda página de [nextjs.org/docs](https://nextjs.org/docs) tem uma versão Markdown simples na sua URL `.md`, e clientes que enviam o header `Accept: text/markdown` recebem Markdown. Isso inclui as páginas de erro individuais em `/docs/messages`.
 
 O índice em [`/docs/llms.txt`](https://nextjs.org/docs/llms.txt) e o arquivo único [`/docs/llms-full.txt`](https://nextjs.org/docs/llms-full.txt) seguem a [convenção `llms.txt`](https://llmstxt.org/), para que agentes que já leem `llms.txt` para outras ferramentas possam descobrir a documentação do Next.js da mesma forma.
 
@@ -210,6 +225,20 @@ Depois, dê ao agente este prompt:
 
 ```prompt
 After every edit, verify the page still works at runtime using the next-dev-loop Skill.
+```
+
+### `next-performance`
+
+A Skill [`next-performance`](https://www.skills.sh/vercel/next.js/next-performance) diagnostica se uma lentidão vem de uma requisição ao servidor do App Router ou de JavaScript no navegador. Ela usa o [Request Insights](/docs/app/guides/request-insights) para a latência do servidor e encaminha problemas de bundle no navegador para o [`next-bundle-optimizer`](#next-bundle-optimizer).
+
+```bash filename="Terminal"
+npx skills add vercel/next.js --skill next-performance
+```
+
+Peça ao agente que diagnostique antes de alterar o app:
+
+```prompt
+Diagnose why this Next.js app is slow using the next-performance Skill.
 ```
 
 ### `next-bundle-optimizer` \{#next-bundle-optimizer}

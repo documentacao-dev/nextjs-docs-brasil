@@ -23,6 +23,28 @@ Por padrão, os Server Components são divididos automaticamente em partes ([cod
 
 `next/dynamic` é uma composição de [`React.lazy()`](https://react.dev/reference/react/lazy) e [Suspense](https://react.dev/reference/react/Suspense). Ele se comporta da mesma forma nos diretórios `app` e `pages`, para permitir uma migração incremental.
 
+## Escolhendo o que carregar de forma lazy
+
+O Next.js já divide o código dos Client Components por rota, então uma rota carrega o código dos componentes que ela renderiza. O lazy loading divide o código dentro de uma mesma rota. Use-o para a UI que não está na tela quando a página carrega pela primeira vez, como um modal que abre com um clique, para que o código dele seja pedido separadamente do restante da rota.
+
+Cada componente carregado de forma lazy gera uma requisição de rede, e as requisições têm custo extra mesmo quando o arquivo é pequeno. Carregue de forma lazy o código que é grande ou que poucos visitantes precisam, e importe componentes pequenos normalmente. Para entender como o Next.js equilibra o número de requisições com o tamanho do download, veja [Como o Turbopack divide seu JavaScript em chunks](https://nextjs.org/blog/turbopack-chunking).
+
+| O componente é | Abordagem |
+| --- | --- |
+| Visível quando a página carrega | Importe-o normalmente, para que ele entre no prerendering da página |
+| Visível quando a página carrega, mas só pode renderizar no navegador | [`use(browser())`](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser) dentro de `<Suspense>` |
+| Provavelmente será aberto, como uma caixa de resposta ou a próxima aba | [Carregue antes da interação](#preloading-before-interaction) |
+| Aberto por poucos visitantes, como um modal ou uma caixa de chat | [Carregue na interação](#loading-on-interaction) |
+| Visível quando a página carrega, e construído sobre um módulo que lê `window` ou `document` ao ser importado | [`next/dynamic` com `ssr: false`](#skipping-ssr) |
+
+Se vale carregar antes depende de quantas vezes os visitantes abrem o componente. Use seus dados de analytics para decidir.
+
+> **Bom saber:**
+>
+> - Um componente que só é renderizado depois de uma interação, ou a partir de um estado que existe apenas no navegador, não faz parte do prerendering. Ele fica de fora da renderização no servidor, sem `use(browser())` ou `ssr: false`.
+> - Para garantir que um componente seja renderizado apenas no navegador, independentemente de como ele é controlado, veja [Renderizando componentes apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser).
+> - Com `loading` ou `ssr: false`, o `next/dynamic` renderiza o próprio limite `<Suspense>` em volta do componente e usa `loading` como fallback, então você não precisa adicionar um. O React revela o conteúdo atrás de um fallback junto com o próximo lote de conteúdo suspenso, então defina essas opções quando quiser um placeholder.
+
 ## Exemplos \{#examples}
 
 ### Importando Client Components \{#importing-client-components}
@@ -65,7 +87,7 @@ Ao usar `React.lazy()` e Suspense, os Client Components passam por [prerendering
 
 > **Nota:** a opção `ssr: false` só funciona com Client Components. Mova-a para dentro de Client Components para garantir que a divisão de código no cliente funcione corretamente.
 
-Se você quiser desativar o prerendering de um Client Component, use a opção `ssr` definida como `false`:
+Para carregar um Client Component de forma lazy e pular o prerendering dele, defina a opção `ssr` como `false`. O Next.js então deixa o módulo do componente de fora da renderização no servidor, o que atende bibliotecas que leem `window` ou `document` ao serem importadas:
 
 ```jsx
 const ComponentC = dynamic(() => import('../components/C'), { ssr: false })
@@ -176,7 +198,7 @@ const ClientComponent = dynamic(() =>
 
 ## Comentários mágicos \{#magic-comments}
 
-O Next.js aceita comentários mágicos (magic comments) para controlar como o bundler trata as importações dinâmicas. Esses comentários funcionam com expressões dinâmicas `import()`, `require()`, `require.resolve()` e `new Worker()`.
+O Next.js aceita comentários mágicos (magic comments) para controlar como o bundler trata as importações dinâmicas. Esses comentários funcionam com expressões dinâmicas `import()`, `require()`, `require.resolve()`, `new Worker()` e `new URL()`.
 
 > **Bom saber:** comentários mágicos não funcionam com instruções `import` estáticas (`import x from 'y'`). Eles funcionam apenas com expressões dinâmicas.
 
