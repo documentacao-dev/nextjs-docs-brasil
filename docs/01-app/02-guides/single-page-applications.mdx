@@ -1,9 +1,9 @@
 ---
-title: How to build single-page applications with Next.js
+title: Como criar single-page applications com o Next.js
 nav_title: SPAs
-description: Next.js fully supports building Single-Page Applications (SPAs).
+description: O Next.js oferece suporte total à criação de Single-Page Applications (SPAs).
 related:
-  description: Related guides and references.
+  description: Guias e referências relacionados.
   links:
     - app/guides/client-side-data-fetching
     - app/guides/interactive-apps
@@ -13,40 +13,40 @@ related:
     - app/guides/static-exports
 ---
 
-Build Single-Page Applications (SPAs) with client-side navigation and data fetching. Next.js supports client and server patterns in the same app, and existing SPAs can migrate without a full rewrite.
+Crie Single-Page Applications (SPAs) com navegação e busca de dados no lado do cliente. O Next.js oferece suporte a padrões de cliente e de servidor no mesmo app, e SPAs existentes podem migrar sem uma reescrita completa.
 
-## What is a Single-Page Application?
+## O que é uma Single-Page Application? \{#what-is-a-single-page-application}
 
-The definition of a SPA varies. We'll define a "strict SPA" as:
+A definição de SPA varia. Vamos definir uma "SPA estrita" como:
 
-- **Client-side rendering (CSR)**: The app is served by one HTML file (e.g. `index.html`). Every route, page transition, and data fetch is handled by JavaScript in the browser.
-- **No full-page reloads**: Rather than requesting a new document for each route, client-side JavaScript manipulates the current page's DOM and fetches data as needed.
+- **Renderização no lado do cliente (CSR)**: o app é servido por um único arquivo HTML (por exemplo, `index.html`). Toda rota, transição de página e busca de dados é tratada pelo JavaScript no navegador.
+- **Sem recarregamentos da página inteira**: em vez de pedir um novo documento para cada rota, o JavaScript do lado do cliente manipula o DOM da página atual e busca dados conforme necessário.
 
-Strict SPAs often require large amounts of JavaScript to load before the page can be interactive. Further, client data waterfalls can be challenging to manage. Building SPAs with Next.js can address these issues.
+SPAs estritas costumam exigir grandes quantidades de JavaScript para carregar antes que a página fique interativa. Além disso, cascatas de dados no cliente podem ser difíceis de gerenciar. Criar SPAs com o Next.js pode resolver esses problemas.
 
-## Why use Next.js for SPAs?
+## Por que usar o Next.js em SPAs? \{#why-use-nextjs-for-spas}
 
-Next.js can automatically code split your JavaScript bundles, and generate multiple HTML entry points into different routes. This avoids loading unnecessary JavaScript code on the client-side, reducing the bundle size and enabling faster page loads.
+O Next.js pode fazer code splitting automático dos seus bundles de JavaScript e gerar múltiplos pontos de entrada HTML, um para cada rota. Isso evita carregar código JavaScript desnecessário no lado do cliente, reduzindo o tamanho do bundle e acelerando o carregamento das páginas.
 
-The [`next/link`](/docs/app/api-reference/components/link) component automatically [prefetches](/docs/app/api-reference/components/link#prefetch) routes, giving you the fast page transitions of a strict SPA, but with the advantage of persisting application routing state to the URL for linking and sharing.
+O componente [`next/link`](/docs/app/api-reference/components/link) faz [prefetch](/docs/app/api-reference/components/link#prefetch) das rotas automaticamente, oferecendo as transições rápidas de uma SPA estrita, mas com a vantagem de manter o estado do roteamento da aplicação na URL, para links e compartilhamento.
 
-Next.js can start as a static site or even a strict SPA where everything is rendered client-side. If your project grows, you can progressively add more server features (e.g. [React Server Components](/docs/app/getting-started/server-and-client-components), [Server Actions](/docs/app/guides/server-actions), and more) as needed.
+O Next.js pode começar como um site estático ou até mesmo como uma SPA estrita, em que tudo é renderizado no cliente. Se o projeto crescer, você pode adicionar gradualmente recursos de servidor (por exemplo, [React Server Components](/docs/app/getting-started/server-and-client-components), [Server Actions](/docs/app/guides/server-actions) e outros) conforme precisar.
 
-## Build common SPA patterns
+## Crie padrões comuns de SPA \{#build-common-spa-patterns}
 
-The following examples cover common patterns for building an SPA with Next.js. The companion [demo](https://next-spa-patterns.labs.vercel.dev) ([source](https://github.com/nextjs/next-spa-patterns)) shows each pattern in action.
+Os exemplos a seguir cobrem padrões comuns para criar uma SPA com o Next.js. A [demo](https://next-spa-patterns.labs.vercel.dev) que acompanha o guia ([código-fonte](https://github.com/nextjs/next-spa-patterns)) mostra cada padrão em funcionamento.
 
-### Using React's `use` within a Context Provider
+### Usando o `use` do React dentro de um Context Provider \{#using-reacts-use-within-a-context-provider}
 
-You can use React's [`use` API](https://react.dev/reference/react/use) to stream data from the server to a Client Component. Fetch the data in a Server Component (a parent or layout) and pass the Promise down. The Client Component unwraps it with `use()`, since it cannot `await` during render.
+Você pode usar a [API `use`](https://react.dev/reference/react/use) do React para transmitir dados do servidor para um Client Component. Busque os dados em um Server Component (um pai ou um layout) e passe a Promise adiante. O Client Component desempacota a Promise com `use()`, já que ele não pode usar `await` durante a renderização.
 
-Starting the request on the server, before the rest of the app renders, lets the response stream immediately and avoids client-side request waterfalls.
+Iniciar a requisição no servidor, antes do restante do app renderizar, permite que a resposta seja transmitida imediatamente e evita cascatas de requisições no cliente.
 
-You can pass a single Promise as a prop and unwrap it with `use()`, or pair it with a React context provider so any Client Component can read the value through a custom hook.
+Você pode passar uma única Promise como prop e desempacotá-la com `use()`, ou combiná-la com um context provider do React para que qualquer Client Component leia o valor por meio de um hook personalizado.
 
-When a Client Component needs focus revalidation, polling, mutations, or request deduplication, use a library such as SWR or TanStack Query. See [Client-side data fetching](/docs/app/guides/client-side-data-fetching) for direct browser fetching, providing initial data from a Server Component, and coordinating the library cache with the Next.js server and client caches.
+Quando um Client Component precisar de revalidação ao receber foco, polling, mutações ou deduplicação de requisições, use uma biblioteca como SWR ou TanStack Query. Veja [Busca de dados no cliente](/docs/app/guides/client-side-data-fetching) para buscar diretamente no navegador, fornecer dados iniciais a partir de um Server Component e coordenar o cache da biblioteca com os caches do servidor e do cliente do Next.js.
 
-Start the request in a Server Component (here, the root layout) without awaiting it, and pass the Promise to the provider:
+Inicie a requisição em um Server Component (aqui, o layout raiz) sem usar `await` e passe a Promise para o provider:
 
 ```tsx filename="app/layout.tsx" switcher
 import { UserProvider } from './user-provider'
@@ -82,11 +82,11 @@ export default function RootLayout({ children }) {
 }
 ```
 
-> **Good to know:** Refetching a Promise set high in the tree re-runs the Server Component that set it, so for data only part of the app needs, place the provider on that subtree instead of the root layout. See React's [caveat on reading a Promise from context](https://react.dev/reference/react/use#reading-a-promise-from-context).
+> **Bom saber:** rebuscar uma Promise definida no alto da árvore executa de novo o Server Component que a definiu. Por isso, para dados que só parte do app precisa, coloque o provider nessa subárvore em vez do layout raiz. Veja o [alerta do React sobre ler uma Promise a partir do context](https://react.dev/reference/react/use#reading-a-promise-from-context).
 
-If several components read the same data in one request, wrap `getUser` in React's [`cache`](https://react.dev/reference/react/cache) so they share a single call. See [Reusing data with `React.cache`](/docs/app/getting-started/fetching-data#reusing-data-with-reactcache) for more on this pattern.
+Se vários componentes lerem os mesmos dados em uma única requisição, envolva o `getUser` com o [`cache`](https://react.dev/reference/react/cache) do React para que eles compartilhem uma única chamada. Veja [Reutilizando dados com `React.cache`](/docs/app/getting-started/fetching-data#reusing-data-with-reactcache) para mais detalhes sobre esse padrão.
 
-The provider forwards the Promise through context:
+O provider repassa a Promise pelo context:
 
 ```tsx filename="app/user-provider.tsx" switcher
 'use client'
@@ -140,7 +140,7 @@ export function UserProvider({ children, userPromise }) {
 }
 ```
 
-Finally, call the `useUser()` hook in any Client Component and unwrap the Promise with `use()`, which suspends the component until the data is ready:
+Por fim, chame o hook `useUser()` em qualquer Client Component e desempacote a Promise com `use()`, que suspende o componente até os dados estarem prontos:
 
 ```tsx filename="app/profile.tsx" switcher
 'use client'
@@ -170,7 +170,7 @@ export function Profile() {
 }
 ```
 
-Wrap the consumer in a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary to show a fallback while the Promise resolves:
+Envolva o consumidor em um limite [`<Suspense>`](https://react.dev/reference/react/Suspense) para mostrar um fallback enquanto a Promise é resolvida:
 
 ```tsx filename="app/page.tsx" switcher
 import { Suspense } from 'react'
@@ -198,31 +198,31 @@ export default function Page() {
 }
 ```
 
-The component that consumes the Promise (e.g. `Profile` above) suspends while the Promise resolves, so you see the streamed, prerendered HTML before JavaScript has finished loading.
+O componente que consome a Promise (por exemplo, `Profile` acima) fica suspenso enquanto a Promise é resolvida, então você vê o HTML pré-renderizado e transmitido antes que o JavaScript termine de carregar.
 
-See the [live demo](https://next-spa-patterns.labs.vercel.dev/use-context) and its [source code](https://github.com/nextjs/next-spa-patterns/tree/main/app/use-context).
+Veja a [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/use-context) e o [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/use-context).
 
-### Rendering components only in the browser
+### Renderizando componentes somente no navegador \{#rendering-components-only-in-the-browser}
 
-Client Components can render on the server during [prerendering](/docs/app/glossary#prerendering) and request-time rendering. If you want to disable prerendering for a Client Component and render it only in the browser, call `use(browser())` in the component and wrap the component in a `<Suspense>` boundary.
+Client Components podem renderizar no servidor durante o [prerendering](/docs/app/glossary#prerendering) e na renderização em tempo de requisição. Se você quiser desabilitar o prerendering de um Client Component e renderizá-lo somente no navegador, chame `use(browser())` dentro do componente e envolva o componente em um limite `<Suspense>`.
 
-Which API to use depends on what else the component needs:
+Qual API usar depende do que mais o componente precisa:
 
-| You want to skip prerendering, and                             | Use                                  |
-| -------------------------------------------------------------- | ------------------------------------ |
-| the component's code can load with the rest of the route       | `use(browser())` inside `<Suspense>` |
-| a module it imports reads `window` or `document` when imported | `next/dynamic` with `ssr: false`     |
-| its code should load separately, when the component renders    | `next/dynamic` with `ssr: false`     |
+| Você quer pular o prerendering e                                | Use                                  |
+| --------------------------------------------------------------- | ------------------------------------ |
+| o código do componente pode carregar junto com o restante da rota | `use(browser())` dentro de `<Suspense>` |
+| um módulo que ele importa lê `window` ou `document` na importação | `next/dynamic` com `ssr: false`     |
+| o código dele deve carregar separadamente, quando o componente renderiza | `next/dynamic` com `ssr: false` |
 
-A component that renders only after an interaction is already left out of prerendering. Use these APIs when the component would otherwise be prerendered, or when it must render only in the browser however it is gated.
+Um componente que só renderiza depois de uma interação já fica de fora do prerendering. Use essas APIs quando o componente seria pré-renderizado de outra forma, ou quando ele precisar ser renderizado somente no navegador, independentemente de como for controlado.
 
-To decide whether a component's code should load separately, see [Choosing what to lazy load](/docs/app/guides/lazy-loading#choosing-what-to-lazy-load).
+Para decidir se o código de um componente deve carregar separadamente, veja [Escolhendo o que carregar sob demanda](/docs/app/guides/lazy-loading#choosing-what-to-lazy-load).
 
-React 19.3 includes the [`browser`](https://react.dev/reference/react-dom/browser) API. Use `use(browser())` only when a Client Component's first browser render cannot match server-rendered HTML. A `<Suspense>` boundary alone does not disable server rendering; `use(browser())` makes the component suspend on the server.
+O React 19.3 inclui a API [`browser`](https://react.dev/reference/react-dom/browser). Use `use(browser())` apenas quando a primeira renderização de um Client Component no navegador não puder corresponder ao HTML renderizado no servidor. Um limite `<Suspense>` sozinho não desabilita a Server Rendering; `use(browser())` faz o componente suspender no servidor.
 
-During prerendering, `use(browser())` suspends to the closest `<Suspense>` boundary. The fallback becomes the component's initial HTML, so crawlers that don't execute JavaScript see the fallback instead of the component. Keep content that should be indexed outside the browser-only boundary. If the client-specific value needs to be visible before React loads, see [Preventing flash before hydration](/docs/app/guides/preventing-flash-before-hydration).
+Durante o prerendering, `use(browser())` suspende até o limite `<Suspense>` mais próximo. O fallback vira o HTML inicial do componente, então crawlers que não executam JavaScript veem o fallback no lugar do componente. Mantenha fora do limite somente do navegador o conteúdo que deve ser indexado. Se o valor específico do cliente precisar estar visível antes de o React carregar, veja [Evitando flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration).
 
-For example, this editor reads a saved draft from `localStorage`:
+Por exemplo, este editor lê um rascunho salvo do `localStorage`:
 
 ```jsx filename="app/browser-only-editor.jsx"
 'use client'
@@ -245,7 +245,7 @@ export default function BrowserOnlyEditor() {
 }
 ```
 
-Then wrap it in a Suspense boundary:
+Depois, envolva-o em um limite Suspense:
 
 ```jsx filename="app/page.jsx"
 import { Suspense } from 'react'
@@ -260,11 +260,11 @@ export default function Page() {
 }
 ```
 
-In the browser, `browser()` returns `undefined`, and the editor renders with the saved draft in place of the fallback.
+No navegador, `browser()` retorna `undefined`, e o editor renderiza com o rascunho salvo no lugar do fallback.
 
-Calling `use(browser())` guards the component's render. The component's module is still imported during prerendering, so code that reads `window` or `document` at the top level of a module, as some third-party libraries do, throws before the component renders.
+Chamar `use(browser())` protege a renderização do componente. O módulo do componente ainda é importado durante o prerendering, então código que lê `window` ou `document` no nível superior de um módulo, como algumas bibliotecas de terceiros fazem, lança erro antes de o componente renderizar.
 
-To keep a module out of prerendering, or to lazy load the component's JavaScript, use [`next/dynamic`](/docs/app/guides/lazy-loading#nextdynamic) with `ssr: false`. It uses `React.lazy` with the dynamic `import()` you pass, so the browser downloads the JavaScript only when the component renders. With `ssr: false`, the server skips both rendering the component and importing its module:
+Para manter um módulo fora do prerendering, ou para carregar sob demanda o JavaScript do componente, use o [`next/dynamic`](/docs/app/guides/lazy-loading#nextdynamic) com `ssr: false`. Ele usa `React.lazy` com o `import()` dinâmico que você passar, então o navegador baixa o JavaScript somente quando o componente renderiza. Com `ssr: false`, o servidor pula tanto a renderização do componente quanto a importação do seu módulo:
 
 ```jsx
 import dynamic from 'next/dynamic'
@@ -275,21 +275,21 @@ const ClientOnlyComponent = dynamic(() => import('./component'), {
 })
 ```
 
-The `loading` component is included in the initial HTML as a placeholder. Without it, `next/dynamic` renders nothing until the component loads.
+O componente `loading` é incluído no HTML inicial como placeholder. Sem ele, o `next/dynamic` não renderiza nada até o componente carregar.
 
-The component appears after the browser downloads its JavaScript. React reveals suspended content in batches, so components that become ready close together appear at once instead of one at a time. See the [Suspense caveats](https://react.dev/reference/react/Suspense#caveats).
+O componente aparece depois que o navegador baixa o seu JavaScript. O React revela o conteúdo suspenso em lotes, então componentes que ficam prontos próximos uns dos outros aparecem de uma vez, em vez de um por um. Veja os [alertas sobre o Suspense](https://react.dev/reference/react/Suspense#caveats).
 
-If the component is likely to be the page's [Largest Contentful Paint](https://web.dev/articles/lcp) element, prerender it when possible. Remove the `ssr: false` and `loading` options so the initial HTML includes the component. If you still want to render the component only in the browser, provide a `loading` component that resembles the final content.
+Se o componente for provavelmente o elemento de [Largest Contentful Paint](https://web.dev/articles/lcp) da página, pré-renderize-o quando possível. Remova as opções `ssr: false` e `loading` para que o HTML inicial inclua o componente. Se mesmo assim você quiser renderizar o componente somente no navegador, forneça um componente `loading` que se pareça com o conteúdo final.
 
-See both approaches in the [live demo](https://next-spa-patterns.labs.vercel.dev/browser-only). The [demo source](https://github.com/nextjs/next-spa-patterns/tree/main/app/browser-only) contains the complete examples.
+Veja as duas abordagens na [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/browser-only). O [código-fonte da demo](https://github.com/nextjs/next-spa-patterns/tree/main/app/browser-only) contém os exemplos completos.
 
-### Shallow routing on the client
+### Roteamento shallow no cliente \{#shallow-routing-on-the-client}
 
-If you are migrating from a strict SPA like [Create React App](/docs/app/guides/migrating/from-create-react-app) or [Vite](/docs/app/guides/migrating/from-vite), you might have existing code which shallow routes to update the URL state. This can be useful for manual transitions between views in your application _without_ using the default Next.js file-system routing.
+Se você está migrando de uma SPA estrita, como o [Create React App](/docs/app/guides/migrating/from-create-react-app) ou o [Vite](/docs/app/guides/migrating/from-vite), pode ter código existente que faz roteamento shallow para atualizar o estado da URL. Isso pode ser útil para transições manuais entre visões da sua aplicação _sem_ usar o roteamento padrão do Next.js baseado em sistema de arquivos.
 
-Next.js lets you use the native [`window.history.pushState`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState) and [`window.history.replaceState`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState) methods to update the browser's history stack without reloading the page.
+O Next.js permite usar os métodos nativos [`window.history.pushState`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState) e [`window.history.replaceState`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState) para atualizar a pilha de histórico do navegador sem recarregar a página.
 
-Next.js integrates `pushState` and `replaceState` calls into the router, so components that render with [`usePathname`](/docs/app/api-reference/functions/use-pathname) or [`useSearchParams`](/docs/app/api-reference/functions/use-search-params) update when the URL changes. When an event handler is the only place a component needs the URL, read `window.location` in the handler instead of calling `usePathname` or `useSearchParams`. Both hooks affect [prerendering](/docs/app/api-reference/functions/use-search-params#prerendering).
+O Next.js integra as chamadas de `pushState` e `replaceState` ao router, então componentes que renderizam com [`usePathname`](/docs/app/api-reference/functions/use-pathname) ou [`useSearchParams`](/docs/app/api-reference/functions/use-search-params) são atualizados quando a URL muda. Quando um event handler é o único lugar onde um componente precisa da URL, leia o `window.location` no handler em vez de chamar `usePathname` ou `useSearchParams`. Os dois hooks afetam o [prerendering](/docs/app/api-reference/functions/use-search-params#prerendering).
 
 ```tsx filename="app/ui/sort-products.tsx" switcher
 'use client'
@@ -329,17 +329,17 @@ export default function SortProducts() {
 }
 ```
 
-Learn more about how [routing and navigation](/docs/app/getting-started/linking-and-navigating#how-navigation-works) work in Next.js.
+Saiba mais sobre como o [roteamento e a navegação](/docs/app/getting-started/linking-and-navigating#how-navigation-works) funcionam no Next.js.
 
-See the [live demo](https://next-spa-patterns.labs.vercel.dev/shallow-routing) and its [source code](https://github.com/nextjs/next-spa-patterns/tree/main/app/shallow-routing).
+Veja a [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/shallow-routing) e o [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/shallow-routing).
 
-### Mutating data with Server Actions
+### Modificando dados com Server Actions \{#mutating-data-with-server-actions}
 
-Interactivity often requires writing data. A Client Component can call a [Server Action](/docs/app/guides/server-actions) to run the mutation on the server. A client data-fetching library can coordinate an optimistic browser update around the same Server Action, as shown in the [client-side data fetching guide](/docs/app/guides/client-side-data-fetching#coordinate-mutations). The rest of this section coordinates the Server Action with React's built-in state APIs.
+A interatividade muitas vezes exige gravar dados. Um Client Component pode chamar uma [Server Action](/docs/app/guides/server-actions) para executar a mutação no servidor. Uma biblioteca de busca de dados no cliente pode coordenar uma atualização otimista no navegador em torno da mesma Server Action, como mostrado no [guia de busca de dados no cliente](/docs/app/guides/client-side-data-fetching#coordinate-mutations). O restante desta seção coordena a Server Action com as APIs de estado nativas do React.
 
-A Server Action takes time and can fail. React has useful tools to keep the UI responsive while it runs, so a mutation can feel as instant as a client-rendered SPA: [transitions](https://react.dev/reference/react/useTransition), [`useOptimistic`](https://react.dev/reference/react/useOptimistic), [`useActionState`](https://react.dev/reference/react/useActionState), and [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus).
+Uma Server Action leva tempo e pode falhar. O React tem ferramentas úteis para manter a UI responsiva enquanto ela roda, para que uma mutação possa parecer tão instantânea quanto em uma SPA renderizada no cliente: [transitions](https://react.dev/reference/react/useTransition), [`useOptimistic`](https://react.dev/reference/react/useOptimistic), [`useActionState`](https://react.dev/reference/react/useActionState) e [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus).
 
-At its simplest, a Client Component calls a Server Action inside a transition and uses the pending state for feedback:
+Na forma mais simples, um Client Component chama uma Server Action dentro de uma transition e usa o estado de pendência para dar feedback:
 
 ```tsx filename="app/delete-post.tsx" switcher
 'use client'
@@ -381,7 +381,7 @@ export function DeletePost({ id }) {
 }
 ```
 
-For list-like state where each change should appear instantly, you can combine `useActionState` with `useOptimistic`. The example below is a to-do list: a pure reducer defines how each action changes the list, so the client and server share one copy of that logic:
+Para estados em forma de lista, em que cada mudança deve aparecer instantaneamente, você pode combinar `useActionState` com `useOptimistic`. O exemplo a seguir é uma lista de tarefas: um reducer puro define como cada ação altera a lista, então o cliente e o servidor compartilham uma única cópia dessa lógica:
 
 ```ts filename="app/todos-reducer.ts" switcher
 export type Todo = { id: string; text: string; done: boolean }
@@ -433,7 +433,7 @@ export function todosReducer(todos, action) {
 }
 ```
 
-The Server Action applies the reducer, persists the result, and returns the next list:
+A Server Action aplica o reducer, persiste o resultado e retorna a próxima lista:
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -464,7 +464,7 @@ export async function saveTodos(todos, action) {
 }
 ```
 
-The client passes the same reducer to `useOptimistic`, so the optimistic update and the server compute the next state identically. A `runAction` helper applies the optimistic change and dispatches the Server Action in the same transition, so every change shows immediately:
+O cliente passa o mesmo reducer para o `useOptimistic`, então a atualização otimista e o servidor calculam o próximo estado de forma idêntica. Um helper `runAction` aplica a mudança otimista e dispara a Server Action na mesma transition, então cada alteração aparece imediatamente:
 
 ```tsx filename="app/todo-list.tsx" switcher
 'use client'
@@ -580,20 +580,20 @@ export function TodoList({ initialTodos }) {
 }
 ```
 
-The optimistic update shows instantly, while `useActionState`'s pending flag lets you display a subtle indicator (such as `Syncing to server…`) until the Server Action resolves.
+A atualização otimista aparece instantaneamente, enquanto a flag de pendência do `useActionState` permite mostrar um indicador discreto (como `Syncing to server…`) até a Server Action terminar.
 
-See the [live demo](https://next-spa-patterns.labs.vercel.dev/mutations) and its [source code](https://github.com/nextjs/next-spa-patterns/tree/main/app/mutations).
+Veja a [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/mutations) e o [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/mutations).
 
-To learn more about adding interactivity on top of server-rendered apps so they feel like SPAs, see the [Building interactive apps](/docs/app/guides/interactive-apps) guide and its runnable demo.
+Para saber mais sobre como adicionar interatividade a apps renderizados no servidor para que pareçam SPAs, veja o guia [Criando apps interativos](/docs/app/guides/interactive-apps) e a demo executável que o acompanha.
 
-## Static export (optional)
+## Exportação estática (opcional) \{#static-export-optional}
 
-Next.js also supports generating a fully [static site](/docs/app/guides/static-exports). This has some advantages over strict SPAs:
+O Next.js também permite gerar um [site estático](/docs/app/guides/static-exports) completo. Isso tem algumas vantagens sobre SPAs estritas:
 
-- **Automatic code-splitting**: Instead of shipping a single `index.html`, Next.js will generate an HTML file per route, so your visitors get the content faster without waiting for the client JavaScript bundle.
-- **Improved user experience:** Instead of a minimal skeleton for all routes, you get fully rendered pages for each route. When users navigate client side, transitions are still instant and SPA-like.
+- **Code splitting automático**: em vez de enviar um único `index.html`, o Next.js gera um arquivo HTML por rota, então seus visitantes recebem o conteúdo mais rápido, sem esperar o bundle de JavaScript do cliente.
+- **Melhor experiência do usuário:** em vez de um esqueleto mínimo para todas as rotas, você tem páginas totalmente renderizadas para cada rota. Quando o usuário navega no cliente, as transições continuam instantâneas e no estilo SPA.
 
-To enable a static export, update your configuration:
+Para ativar a exportação estática, atualize sua configuração:
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -605,15 +605,17 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-After running `next build`, Next.js will create an `out` folder with the HTML/CSS/JS assets for your application.
+Depois de executar `next build`, o Next.js criará uma pasta `out` com os assets HTML/CSS/JS da sua aplicação.
 
-> **Note:** Next.js server features are not supported with static exports. [Learn more](/docs/app/guides/static-exports#unsupported-features).
+> **Nota:** recursos de servidor do Next.js não são aceitos em exportações estáticas. [Saiba mais](/docs/app/guides/static-exports#unsupported-features).
 
-## Migrating existing projects to Next.js
+## Migrando projetos existentes para o Next.js \{#migrating-existing-projects-to-nextjs}
 
-You can incrementally migrate to Next.js by following our guides:
+Você pode migrar para o Next.js gradualmente, seguindo nossos guias:
 
-- [Migrating from Create React App](/docs/app/guides/migrating/from-create-react-app)
-- [Migrating from Vite](/docs/app/guides/migrating/from-vite)
+- [Migrando do Create React App](/docs/app/guides/migrating/from-create-react-app)
+- [Migrando do Vite](/docs/app/guides/migrating/from-vite)
 
-If you are already using a SPA with the Pages Router, you can learn how to [incrementally adopt the App Router](/docs/app/guides/migrating/app-router-migration).
+Se você já usa uma SPA com o Pages Router, pode aprender como [adotar o App Router gradualmente](/docs/app/guides/migrating/app-router-migration).
+
+{/* ia-translate: true */}

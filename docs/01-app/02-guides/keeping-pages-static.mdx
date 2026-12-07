@@ -1,49 +1,49 @@
 ---
-title: Keeping pages static
-description: Keep selected route output static as your app changes.
-nav_title: Keeping pages static
+title: Mantendo páginas estáticas
+description: Mantenha a saída de rotas selecionadas estática conforme o seu app muda.
+nav_title: Mantendo páginas estáticas
 related:
-  title: API reference
-  description: Require static output across a route or defer work within one subtree.
+  title: Referência da API
+  description: Exija saída estática em uma rota ou adie trabalho dentro de uma subárvore.
   links:
     - app/api-reference/file-conventions/route-segment-config/ensureStatic
     - app/api-reference/functions/prefetch
     - app/api-reference/functions/navigation
 ---
 
-Before [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), route segment configs such as [`dynamic = 'force-static'`](/docs/app/guides/caching-without-cache-components#dynamic), `dynamic = 'force-dynamic'`, and `dynamic = 'error'` selected a rendering mode for an entire route. Cache Components lets one route combine prerendered UI, cached content, and request-specific content rendered at request time.
+Antes do [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), as configurações de segmento de rota como [`dynamic = 'force-static'`](/docs/app/guides/caching-without-cache-components#dynamic), `dynamic = 'force-dynamic'` e `dynamic = 'error'` escolhiam um modo de renderização para uma rota inteira. O Cache Components permite que uma única rota combine UI pré-renderizada, conteúdo em cache e conteúdo específico da requisição, renderizado no momento da requisição.
 
-This flexibility is useful for routes that need personalization. Use [`ensureStatic`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic) when some or all of a route must avoid request-time server rendering for predictable performance and compute costs.
+Essa flexibilidade é útil para rotas que precisam de personalização. Use o [`ensureStatic`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic) quando parte ou toda a rota precisar evitar renderização no servidor no momento da requisição, para ter desempenho e custos de computação previsíveis.
 
-## Decide what should stay static
+## Decida o que deve continuar estático \{#decide-what-should-stay-static}
 
-Static output does not depend on request-specific data. Next.js can generate it before a request and reuse it across requests.
+A saída estática não depende de dados específicos da requisição. O Next.js pode gerá-la antes de uma requisição e reutilizá-la entre requisições.
 
-With [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), route output becomes available in three [navigation stages](/docs/app/glossary#navigation-stages):
+Com o [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), a saída da rota fica disponível em três [estágios de navegação](/docs/app/glossary#navigation-stages):
 
-1. A default `<Link>` loads the [App Shell](/docs/app/glossary#app-shell).
-2. `<Link prefetch={true}>` can also load content for that link's URL.
-3. The navigation renders anything that remains after the click.
+1. Um `<Link>` padrão carrega o [App Shell](/docs/app/glossary#app-shell).
+2. `<Link prefetch={true}>` também pode carregar conteúdo para a URL desse link.
+3. A navegação renderiza o que restar depois do clique.
 
-Each `ensureStatic` level extends the static requirement through one of these stages. In the following diagram, gray marks static output and blue marks content that can render at request time:
+Cada nível de `ensureStatic` estende a exigência de estático por um desses estágios. No diagrama a seguir, o cinza marca a saída estática e o azul marca o conteúdo que pode ser renderizado no momento da requisição:
 
 <Image
-  alt="The Shell, Prefetch, and Navigation stages, with bars showing how each ensureStatic value extends the static requirement through those stages"
+  alt="Os estágios Shell, Prefetch e Navigation, com barras mostrando como cada valor de ensureStatic estende a exigência de estático por esses estágios"
   srcLight="/docs/light/ensure-static-visual.png"
   srcDark="/docs/dark/ensure-static-visual.png"
   width="1200"
   height="530"
 />
 
-Choose a level based on which request must use only static output:
+Escolha um nível com base em qual requisição deve usar apenas saída estática:
 
-- `'shell'`: the App Shell loaded by a default `<Link>`.
-- `'prefetch'`: the App Shell and the [per-link prefetch](/docs/app/guides/optimizing-prefetching) from `<Link prefetch={true}>`, which can include content for the link's [URL data](/docs/app/glossary#url-data), such as `params`.
-- `'navigation'`: the complete route, including the response returned after the user navigates.
+- `'shell'`: o App Shell carregado por um `<Link>` padrão.
+- `'prefetch'`: o App Shell e o [prefetch por link](/docs/app/guides/optimizing-prefetching) de `<Link prefetch={true}>`, que pode incluir conteúdo para os [dados da URL](/docs/app/glossary#url-data) do link, como `params`.
+- `'navigation'`: a rota completa, incluindo a resposta retornada depois que o usuário navega.
 
-## Example
+## Exemplo \{#example}
 
-The following example adds static requirements to three parts of an online store: its shared cart, product pages, and public buying guides.
+O exemplo a seguir adiciona requisitos de estático a três partes de uma loja online: o carrinho compartilhado, as páginas de produto e os guias de compra públicos.
 
 ```txt
 app/
@@ -63,7 +63,7 @@ lib/
 └── guides.ts
 ```
 
-Enable [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) and [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching):
+Ative o [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) e o [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching):
 
 ```ts filename="next.config.ts" highlight={4,5}
 import type { NextConfig } from 'next'
@@ -76,9 +76,9 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-### Step 1: Load a static App Shell
+### Passo 1: carregue um App Shell estático \{#step-1-load-a-static-app-shell}
 
-The shared store layout displays a visitor's cart count. `CartButton` reads the count from a cookie on the server:
+O layout compartilhado da loja mostra a quantidade de itens no carrinho do visitante. O `CartButton` lê a quantidade de um cookie no servidor:
 
 ```tsx filename="app/ui/cart.tsx"
 import { cookies } from 'next/headers'
@@ -89,7 +89,7 @@ export async function CartButton() {
 }
 ```
 
-The layout places `CartButton` inside `<Suspense>`, which provides a static fallback while the current count renders:
+O layout coloca o `CartButton` dentro de um `<Suspense>`, que fornece um fallback estático enquanto a quantidade atual é renderizada:
 
 ```tsx filename="app/store/layout.tsx"
 import Link from 'next/link'
@@ -112,7 +112,7 @@ export default function StoreLayout({ children }: LayoutProps<'/store'>) {
 }
 ```
 
-The navigation and cart fallback are shared across visitors. Loading a link to the store should not render the personalized cart count on the server before the user clicks. Add `ensureStatic = 'shell'` to make a default `<Link>` request only the static App Shell:
+A navegação e o fallback do carrinho são compartilhados entre os visitantes. Carregar um link para a loja não deve renderizar no servidor a quantidade personalizada do carrinho antes de o usuário clicar. Adicione `ensureStatic = 'shell'` para que um `<Link>` padrão solicite apenas o App Shell estático:
 
 ```tsx filename="app/store/layout.tsx" highlight={5}
 import Link from 'next/link'
@@ -126,13 +126,13 @@ export default function StoreLayout({ children }: LayoutProps<'/store'>) {
 }
 ```
 
-A default `<Link>` into the store now loads the navigation and `Cart (0)` fallback from static output. The server does not render the current cart count until a later per-link prefetch or navigation requests it. This avoids request-time server work for links that the user may never click.
+Um `<Link>` padrão para a loja agora carrega a navegação e o fallback `Cart (0)` a partir de saída estática. O servidor não renderiza a quantidade atual do carrinho até que um prefetch por link ou uma navegação posterior a solicite. Isso evita trabalho do servidor no momento da requisição para links que o usuário talvez nunca clique.
 
-> **Good to know**: If only `CartButton` needed to be deferred from the App Shell, you could call [`await prefetch()`](/docs/app/api-reference/functions/prefetch) inside that subtree. Here, the requirement applies to the entire store shell, including future changes, so the layout uses `ensureStatic = 'shell'`.
+> **Bom saber**: se apenas o `CartButton` precisasse ser adiado do App Shell, você poderia chamar [`await prefetch()`](/docs/app/api-reference/functions/prefetch) dentro dessa subárvore. Aqui, o requisito se aplica a toda a casca da loja, incluindo mudanças futuras, então o layout usa `ensureStatic = 'shell'`.
 
-### Step 2: Prefetch static product details
+### Passo 2: faça prefetch dos detalhes estáticos do produto \{#step-2-prefetch-static-product-details}
 
-Each product page combines details that can be reused across visitors with a cart action that depends on the current visitor. `ProductDetails` caches its query with [`use cache`](/docs/app/api-reference/directives/use-cache), while `ProductCartStatus` reads a cookie to check whether the product is already in the cart:
+Cada página de produto combina detalhes que podem ser reutilizados entre visitantes com uma ação de carrinho que depende do visitante atual. O `ProductDetails` coloca sua consulta em cache com [`use cache`](/docs/app/api-reference/directives/use-cache), enquanto o `ProductCartStatus` lê um cookie para verificar se o produto já está no carrinho:
 
 ```tsx filename="app/ui/product.tsx"
 import { cookies } from 'next/headers'
@@ -160,7 +160,7 @@ async function getProduct(slug: string) {
 }
 ```
 
-The product route prerenders the catalog's product URL with [`generateStaticParams()`](/docs/app/api-reference/functions/generate-static-params). Separate `<Suspense>` boundaries let the product details render with a static cart fallback:
+A rota do produto faz prerendering da URL de produto do catálogo com [`generateStaticParams()`](/docs/app/api-reference/functions/generate-static-params). Limites separados de `<Suspense>` permitem que os detalhes do produto sejam renderizados com um fallback estático do carrinho:
 
 ```tsx filename="app/store/products/[slug]/page.tsx"
 import { Suspense } from 'react'
@@ -186,7 +186,7 @@ export default function ProductPage({
 }
 ```
 
-A default product link loads the App Shell, which contains the product fallback. Because the product details are already prerendered, the catalog can include them before the click by setting `prefetch={true}`:
+Um link padrão de produto carrega o App Shell, que contém o fallback do produto. Como os detalhes do produto já são pré-renderizados, o catálogo pode incluí-los antes do clique ao definir `prefetch={true}`:
 
 ```tsx filename="app/store/page.tsx"
 <Link href="/store/products/coffee-grinder" prefetch={true}>
@@ -194,9 +194,9 @@ A default product link loads the App Shell, which contains the product fallback.
 </Link>
 ```
 
-Each visible `prefetch={true}` link can render `ProductCartStatus` to personalize the cart action for that product. A grid with 20 visible products can therefore trigger 20 request-time server renders before the user clicks a product.
+Cada `<Link prefetch={true}>` visível pode renderizar o `ProductCartStatus` para personalizar a ação de carrinho daquele produto. Uma grade com 20 produtos visíveis pode, portanto, disparar 20 renderizações no servidor no momento da requisição antes de o usuário clicar em um produto.
 
-Add `ensureStatic = 'prefetch'` to make every product prefetch use only static output:
+Adicione `ensureStatic = 'prefetch'` para que todo prefetch de produto use apenas saída estática:
 
 ```tsx filename="app/store/products/[slug]/page.tsx" highlight={4}
 import { Suspense } from 'react'
@@ -211,15 +211,15 @@ export default function ProductPage({
 }
 ```
 
-Each product prefetch now includes the cached product details and the static **Add to cart** fallback without invoking request-time server rendering. The current cart status renders after the user follows the link.
+Cada prefetch de produto agora inclui os detalhes do produto em cache e o fallback estático **Add to cart**, sem invocar renderização no servidor no momento da requisição. O status atual do carrinho é renderizado depois que o usuário segue o link.
 
-An `ensureStatic` value covers the whole route, including layouts above the segment that exports it. On product routes, `'prefetch'` also keeps the store layout static through the per-link prefetch.
+Um valor de `ensureStatic` cobre a rota inteira, incluindo os layouts acima do segmento que o exporta. Nas rotas de produto, `'prefetch'` também mantém o layout da loja estático durante o prefetch por link.
 
-> **Good to know**: If only `ProductCartStatus` needed to be deferred from per-link prefetches, you could call [`await navigation()`](/docs/app/api-reference/functions/navigation) before reading the cookie. Here, every product prefetch must avoid request-time server rendering, so the page uses `ensureStatic = 'prefetch'`.
+> **Bom saber**: se apenas o `ProductCartStatus` precisasse ser adiado dos prefetches por link, você poderia chamar [`await navigation()`](/docs/app/api-reference/functions/navigation) antes de ler o cookie. Aqui, todo prefetch de produto precisa evitar renderização no servidor no momento da requisição, então a página usa `ensureStatic = 'prefetch'`.
 
-### Step 3: Prerender the buying guides
+### Passo 3: faça prerendering dos guias de compra \{#step-3-prerender-the-buying-guides}
 
-The store also has public buying guides. Each guide reads its content from the database and applies a theme from a cookie:
+A loja também tem guias de compra públicos. Cada guia lê seu conteúdo do banco de dados e aplica um tema a partir de um cookie:
 
 ```tsx filename="app/guides/[id]/page.tsx"
 import { Suspense } from 'react'
@@ -242,7 +242,7 @@ async function Guide({ params }: { params: Promise<{ id: string }> }) {
 }
 ```
 
-The existing `getGuide()` helper performs the database query:
+O helper `getGuide()` já existente faz a consulta ao banco de dados:
 
 ```ts filename="lib/guides.ts"
 import { db } from '@/lib/db'
@@ -252,7 +252,7 @@ export async function getGuide(id: string) {
 }
 ```
 
-`next build` currently produces partial prerenders for the store routes and the buying guides:
+O `next build` atualmente gera prerenders parciais para as rotas da loja e para os guias de compra:
 
 ```text filename="Terminal"
 Route (app)
@@ -266,7 +266,7 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-Partial output is expected for the store and product routes because their request-specific cart UI renders later. The buying guides are public editorial pages, so they should return complete static output without request-time server rendering. Add `ensureStatic = 'navigation'`:
+Saída parcial é esperada para as rotas da loja e do produto, porque a UI do carrinho específica da requisição é renderizada depois. Os guias de compra são páginas editoriais públicas, então devem retornar saída estática completa, sem renderização no servidor no momento da requisição. Adicione `ensureStatic = 'navigation'`:
 
 ```diff filename="app/guides/[id]/page.tsx"
   import { Suspense } from 'react'
@@ -279,7 +279,7 @@ Partial output is expected for the store and product routes because their reques
   }
 ```
 
-When running `next build` again, Next.js first reports that the dynamic route does not provide any parameter values to prerender:
+Ao executar `next build` de novo, o Next.js primeiro informa que a rota dinâmica não fornece nenhum valor de parâmetro para fazer prerendering:
 
 ```bash filename="Terminal"
 Error: Page "/guides/[id]": `ensureStatic = "navigation"` requires an exported `generateStaticParams()` function.
@@ -289,9 +289,9 @@ Learn more: https://nextjs.org/docs/messages/generate-static-params#with-ensures
 Error: Failed to collect page data for /guides/[id]
 ```
 
-Export `generateStaticParams()` and return at least one buying guide ID. Next.js prerenders the returned IDs during the build. It can generate other allowed IDs on their first request and store the result for later requests. With `'navigation'`, that first request waits for the complete static page instead of streaming a fallback. See [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components#at-runtime).
+Exporte `generateStaticParams()` e retorne pelo menos um ID de guia de compra. O Next.js faz prerendering dos IDs retornados durante o build. Ele pode gerar outros IDs permitidos na primeira requisição e armazenar o resultado para requisições posteriores. Com `'navigation'`, essa primeira requisição espera pela página estática completa, em vez de transmitir um fallback. Veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components#at-runtime).
 
-Add a helper that returns the guide IDs to prerender:
+Adicione um helper que retorne os IDs de guia a serem pré-renderizados:
 
 ```ts filename="lib/guides.ts"
 export async function getGuideIds() {
@@ -328,7 +328,7 @@ async function Guide({ params }: { params: Promise<{ id: string }> }) {
 }
 ```
 
-`generateStaticParams()` provides the parameter values, but the guide still contains uncached and request-specific work. The next build reports that the route cannot be fully static:
+O `generateStaticParams()` fornece os valores dos parâmetros, mas o guia ainda contém trabalho sem cache e específico da requisição. O próximo build informa que a rota não pode ser totalmente estática:
 
 ```bash filename="Terminal"
 Error: Route "/guides/[id]": Next.js encountered uncached or runtime data on a route that must be fully static.
@@ -346,20 +346,20 @@ Learn more: https://nextjs.org/docs/messages/static-route-dynamic
     at html (<anonymous>)
 ```
 
-The build identifies the affected route, but its stack frames do not include source locations for the data access. To get source-mapped code frames while fixing it, start `next dev` and open `/guides/coffee`. If you can only run a build, use [`next build --debug-prerender`](/docs/app/guides/building#debug-prerender-errors).
+O build identifica a rota afetada, mas seus frames de pilha não incluem localizações de código para o acesso aos dados. Para obter trechos de código com source maps enquanto corrige, inicie o `next dev` e abra `/guides/coffee`. Se você só puder executar um build, use [`next build --debug-prerender`](/docs/app/guides/building#debug-prerender-errors).
 
-The development overlay first points to the uncached database query:
+O overlay de desenvolvimento aponta primeiro para a consulta ao banco de dados sem cache:
 
 ```ts filename="lib/guides.ts" highlight={1}
 return db.guide.findUniqueOrThrow({ where: { id } })
 ```
 
-It presents three ways to handle uncached data:
+Ele apresenta três formas de lidar com dados sem cache:
 
 <FixCardGrid>
   <FixCard
     group="cache"
-    title="Cache the data"
+    title="Coloque os dados em cache"
     href="/docs/messages/static-route-dynamic#cache-the-data"
     snippets={[
       { text: 'async function getData() {' },
@@ -369,7 +369,7 @@ It presents three ways to handle uncached data:
   />
   <FixCard
     group="remove"
-    title="Remove the data access"
+    title="Remova o acesso aos dados"
     href="/docs/messages/static-route-dynamic#remove-the-data-access"
     snippets={[
       { text: 'async function Page() {' },
@@ -379,7 +379,7 @@ It presents three ways to handle uncached data:
   />
   <FixCard
     group="client"
-    title="Read the data on the client"
+    title="Leia os dados no cliente"
     href="/docs/messages/static-route-dynamic#read-the-data-on-the-client"
     snippets={[
       { text: "'use client'" },
@@ -389,7 +389,7 @@ It presents three ways to handle uncached data:
   />
 </FixCardGrid>
 
-The buying-guide content can be shared across visitors, so the **Cache** fix preserves the page's static requirement. Add the [`'use cache'` directive](/docs/app/api-reference/directives/use-cache) to `getGuide()` so Next.js can reuse the query result:
+O conteúdo dos guias de compra pode ser compartilhado entre visitantes, então a correção **Cache** preserva o requisito de estático da página. Adicione a [diretiva `'use cache'`](/docs/app/api-reference/directives/use-cache) ao `getGuide()` para que o Next.js possa reutilizar o resultado da consulta:
 
 ```ts filename="lib/guides.ts" highlight={9}
 import { db } from '@/lib/db'
@@ -405,18 +405,18 @@ export async function getGuide(id: string) {
 }
 ```
 
-After the query is cached, the overlay points to the remaining request-specific value:
+Depois que a consulta está em cache, o overlay aponta para o valor específico da requisição que sobrou:
 
 ```tsx filename="app/guides/[id]/page.tsx" highlight={1}
 const theme = (await cookies()).get('theme')?.value
 ```
 
-The overlay now presents the fixes for runtime data:
+O overlay agora apresenta as correções para dados de runtime:
 
 <FixCardGrid>
   <FixCard
     group="remove"
-    title="Remove the data access"
+    title="Remova o acesso aos dados"
     href="/docs/messages/static-route-runtime#remove-the-data-access"
     snippets={[
       { text: 'async function Page() {' },
@@ -426,7 +426,7 @@ The overlay now presents the fixes for runtime data:
   />
   <FixCard
     group="client"
-    title="Read the data on the client"
+    title="Leia os dados no cliente"
     href="/docs/messages/static-route-runtime#read-the-data-on-the-client"
     snippets={[
       { text: "'use client'" },
@@ -436,7 +436,7 @@ The overlay now presents the fixes for runtime data:
   />
 </FixCardGrid>
 
-The buying guides do not need a visitor-specific theme, so remove the cookie access:
+Os guias de compra não precisam de um tema específico do visitante, então remova o acesso ao cookie:
 
 ```diff filename="app/guides/[id]/page.tsx"
   import { Suspense } from 'react'
@@ -454,7 +454,7 @@ The buying guides do not need a visitor-specific theme, so remove the cookie acc
   }
 ```
 
-With the database query cached and the request-specific theme removed, `next build` produces a complete static page for the listed guide:
+Com a consulta ao banco em cache e o tema específico da requisição removido, o `next build` gera uma página estática completa para o guia listado:
 
 ```text filename="Terminal"
 Route (app)
@@ -470,12 +470,14 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-The listed guide is now fully prerendered. For an unlisted guide ID, the first request waits while Next.js generates and stores the complete static page. The buying guides no longer perform request-time server rendering, and `ensureStatic` will report future changes that would break that requirement.
+O guia listado agora está totalmente pré-renderizado. Para um ID de guia não listado, a primeira requisição espera enquanto o Next.js gera e armazena a página estática completa. Os guias de compra não fazem mais renderização no servidor no momento da requisição, e o `ensureStatic` vai sinalizar mudanças futuras que quebrariam esse requisito.
 
-The store now loads shared navigation from its static App Shell, includes cached product details in per-link prefetches without invoking the server, and returns complete static output for buying guides. Personalized cart data still renders when it is needed.
+A loja agora carrega a navegação compartilhada a partir do seu App Shell estático, inclui os detalhes de produto em cache nos prefetches por link sem invocar o servidor e retorna saída estática completa para os guias de compra. Os dados personalizados do carrinho continuam sendo renderizados quando são necessários.
 
-## Next steps
+## Próximos passos \{#next-steps}
 
-- [Optimize prefetching](/docs/app/guides/optimizing-prefetching#defer-work-to-a-later-stage) to control when individual subtrees render.
-- [Ensure instant navigations](/docs/app/guides/instant-navigation) to validate that client navigations into the store show UI immediately.
-- [Migrate to Cache Components](/docs/app/guides/migrating-to-cache-components) to replace route-level configs such as `dynamic = 'force-static'` in an existing app.
+- [Otimize o prefetching](/docs/app/guides/optimizing-prefetching#defer-work-to-a-later-stage) para controlar quando subárvores individuais são renderizadas.
+- [Garanta navegações instantâneas](/docs/app/guides/instant-navigation) para validar que as navegações client-side para a loja mostram a UI imediatamente.
+- [Migre para o Cache Components](/docs/app/guides/migrating-to-cache-components) para substituir configurações no nível da rota, como `dynamic = 'force-static'`, em um app existente.
+
+{/* ia-translate: true */}
