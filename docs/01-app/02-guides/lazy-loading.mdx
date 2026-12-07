@@ -23,7 +23,7 @@ Por padrão, os Server Components são divididos automaticamente em partes ([cod
 
 `next/dynamic` é uma composição de [`React.lazy()`](https://react.dev/reference/react/lazy) e [Suspense](https://react.dev/reference/react/Suspense). Ele se comporta da mesma forma nos diretórios `app` e `pages`, para permitir uma migração incremental.
 
-## Escolhendo o que carregar de forma lazy
+## Escolhendo o que carregar de forma lazy \{#choosing-what-to-lazy-load}
 
 O Next.js já divide o código dos Client Components por rota, então uma rota carrega o código dos componentes que ela renderiza. O lazy loading divide o código dentro de uma mesma rota. Use-o para a UI que não está na tela quando a página carrega pela primeira vez, como um modal que abre com um clique, para que o código dele seja pedido separadamente do restante da rota.
 
@@ -176,6 +176,105 @@ export default function Page() {
 }
 ```
 
+### Carregando na interação \{#loading-on-interaction}
+
+Um componente que é renderizado de forma condicional carrega o código na primeira vez em que aparece, por exemplo quando o usuário abre uma caixa de chat. Carregue-o com `next/dynamic` e atualize o estado em uma [transição](https://react.dev/reference/react/useTransition). O React mantém a UI atual na tela até o componente ficar pronto, e `isPending` permite mostrar que o clique foi registrado:
+
+```jsx filename="app/page.js"
+'use client'
+
+import { useState, useTransition } from 'react'
+import dynamic from 'next/dynamic'
+
+const ChatBox = dynamic(() => import('../components/chat-box'))
+
+export default function Page() {
+  const [open, setOpen] = useState(false)
+  const [isPending, startTransition] = useTransition()
+
+  return (
+    <div>
+      <button
+        disabled={isPending}
+        onClick={() => startTransition(() => setOpen(true))}
+      >
+        {isPending ? 'Opening…' : 'Open chat'}
+      </button>
+      {open && <ChatBox />}
+    </div>
+  )
+}
+```
+
+Sem uma transição, o limite `<Suspense>` mais próximo acima do componente mostra o seu fallback enquanto o código carrega.
+
+> **Bom saber:** use uma transição mesmo quando não houver nenhum limite acima do componente hoje. Sem ela, um arquivo [`loading.js`](/docs/app/api-reference/file-conventions/loading) ou um limite `<Suspense>` adicionado mais acima na árvore depois vai trocar a UI que ele envolve pelo fallback quando o usuário abrir o componente.
+
+O exemplo não define `loading` nem `ssr: false`. Com qualquer uma dessas opções, o `next/dynamic` renderiza o próprio limite `<Suspense>` em volta do componente, com `loading` como fallback. O React mostra esse fallback imediatamente e revela o componente junto com o próximo lote de conteúdo suspenso. O React espaça essas revelações para que o conteúdo não apareça aos pedaços, o que significa que o componente pode aparecer depois do momento em que o código carrega. Veja os [avisos sobre o Suspense](https://react.dev/reference/react/Suspense#caveats) para o tempo.
+
+Um componente que é renderizado pela primeira vez depois de uma interação não faz parte da renderização no servidor, então não precisa de `ssr: false`, mesmo quando depende de um módulo que lê `window` ou `document` ao ser importado. Se o controle puder estar aberto durante o prerendering, o componente é renderizado no servidor como qualquer outro. Para mantê-lo fora da renderização no servidor independentemente do controle, veja [Renderizando componentes apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser).
+
+### Carregando antes da interação \{#preloading-before-interaction}
+
+Quando um componente provavelmente será aberto, carregue o código dele antes da interação para que ele apareça sem espera.
+
+Renderize o componente dentro de um [`<Activity>`](https://react.dev/reference/react/Activity) oculto. O React prepara o conteúdo oculto em segundo plano, o que carrega o código, e mostra o componente quando `mode` muda para `visible`:
+
+```jsx filename="app/page.js"
+'use client'
+
+import { Activity, useState } from 'react'
+import dynamic from 'next/dynamic'
+
+const ReplyBox = dynamic(() => import('../components/reply-box'))
+
+export default function Page() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div>
+      <button onClick={() => setOpen(true)}>Reply</button>
+      <Activity mode={open ? 'visible' : 'hidden'}>
+        <ReplyBox />
+      </Activity>
+    </div>
+  )
+}
+```
+
+O código é baixado a cada visita, logo depois que a página é hidratada, independentemente de o usuário abrir o componente ou não.
+
+Para baixar o código somente quando o usuário demonstrar intenção, inicie o download quando ele passar o mouse ou receber o foco no gatilho. Compartilhe uma mesma função de carregamento entre o pré-carregamento e o `next/dynamic`:
+
+```jsx filename="app/page.js"
+'use client'
+
+import { startTransition, useState } from 'react'
+import dynamic from 'next/dynamic'
+
+const loadReplyBox = () => import('../components/reply-box')
+const ReplyBox = dynamic(loadReplyBox)
+
+export default function Page() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div>
+      <button
+        onMouseEnter={loadReplyBox}
+        onFocus={loadReplyBox}
+        onClick={() => startTransition(() => setOpen(true))}
+      >
+        Reply
+      </button>
+      {open && <ReplyBox />}
+    </div>
+  )
+}
+```
+
+A mesma função pode ser chamada em outros momentos, por exemplo logo depois que a página carrega. Chame-a de um `setTimeout` ou de [`requestIdleCallback`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback) nos navegadores que o suportam.
+
 ### Importando exports nomeados \{#importing-named-exports}
 
 Para importar dinamicamente um export nomeado, você pode retorná-lo a partir da Promise retornada pela função [`import()`](https://developer.mozilla.org/docs/Web/JavaScript/Reference/Operators/import):
@@ -237,6 +336,30 @@ Isso é útil para:
 - Migrações graduais em que alguns arquivos ainda podem não existir
 
 > **Bom saber:** `webpackOptional` não é aceito. Use `turbopackOptional` ao usar o Turbopack.
+
+### `new URL()` e `new Worker()` \{#new-url-and-new-worker}
+
+O Turbopack trata `new URL('./file', import.meta.url)` como uma referência a um arquivo do seu projeto. Ele inclui esse arquivo na saída do build e reescreve a URL para apontar para ele. Para `new Worker(new URL(...))`, ele também faz o bundle do script do worker.
+
+Para desativar a análise de uma única expressão, coloque um comentário mágico antes do primeiro argumento. Com `turbopackIgnore`, o Turbopack deixa a expressão como está, então o arquivo não é incluído na saída nem verificado no build. Com `turbopackOptional`, um arquivo que não pode ser resolvido não causa erro de build. Isso é útil quando o caminho só é conhecido em runtime, ou quando o arquivo não faz parte do seu código-fonte:
+
+```js
+// Resolved at runtime, the file is not included in the build output
+const url = new URL(/* turbopackIgnore: true */ './data.txt', import.meta.url)
+
+// No build error if './maybe-missing.txt' doesn't exist
+const optional = new URL(
+  /* turbopackOptional: true */ './maybe-missing.txt',
+  import.meta.url
+)
+
+// The worker script is not bundled
+const worker = new Worker(
+  /* turbopackIgnore: true */ new URL('./worker.js', import.meta.url)
+)
+```
+
+Um comentário em `new Worker()` se aplica apenas ao worker. O `new URL()` aninhado ainda inclui `./worker.js` como asset, a menos que tenha o próprio comentário.
 
 </AppOnly>
 
