@@ -87,7 +87,7 @@ Ao usar `React.lazy()` e Suspense, os Client Components passam por [prerendering
 
 > **Nota:** a opção `ssr: false` só funciona com Client Components. Mova-a para dentro de Client Components para garantir que a divisão de código no cliente funcione corretamente.
 
-Para carregar um Client Component de forma lazy e pular o prerendering dele, defina a opção `ssr` como `false`. O Next.js então deixa o módulo do componente de fora da renderização no servidor, o que atende bibliotecas que leem `window` ou `document` ao serem importadas:
+Para carregar um Client Component de forma lazy e pular o prerendering dele, defina a opção `ssr` como `false`. O Next.js então deixa o módulo do componente de fora da renderização no servidor, o que é adequado para bibliotecas que leem `window` ou `document` ao serem importadas:
 
 ```jsx
 const ComponentC = dynamic(() => import('../components/C'), { ssr: false })
@@ -210,9 +210,9 @@ Sem uma transição, o limite `<Suspense>` mais próximo acima do componente mos
 
 > **Bom saber:** use uma transição mesmo quando não houver nenhum limite acima do componente hoje. Sem ela, um arquivo [`loading.js`](/docs/app/api-reference/file-conventions/loading) ou um limite `<Suspense>` adicionado mais acima na árvore depois vai trocar a UI que ele envolve pelo fallback quando o usuário abrir o componente.
 
-O exemplo não define `loading` nem `ssr: false`. Com qualquer uma dessas opções, o `next/dynamic` renderiza o próprio limite `<Suspense>` em volta do componente, com `loading` como fallback. O React mostra esse fallback imediatamente e revela o componente junto com o próximo lote de conteúdo suspenso. O React espaça essas revelações para que o conteúdo não apareça aos pedaços, o que significa que o componente pode aparecer depois do momento em que o código carrega. Veja os [avisos sobre o Suspense](https://react.dev/reference/react/Suspense#caveats) para o tempo.
+O exemplo não define `loading` nem `ssr: false`. Com qualquer uma dessas opções, o `next/dynamic` renderiza o próprio limite `<Suspense>` em volta do componente, com `loading` como fallback. O React mostra esse fallback imediatamente e revela o componente junto com o próximo lote de conteúdo suspenso. O React espaça essas revelações para que o conteúdo não apareça aos pedaços, o que significa que o componente pode aparecer depois do momento em que o código carrega. Veja as [ressalvas do Suspense](https://react.dev/reference/react/Suspense#caveats) para entender o tempo.
 
-Um componente que é renderizado pela primeira vez depois de uma interação não faz parte da renderização no servidor, então não precisa de `ssr: false`, mesmo quando depende de um módulo que lê `window` ou `document` ao ser importado. Se o controle puder estar aberto durante o prerendering, o componente é renderizado no servidor como qualquer outro. Para mantê-lo fora da renderização no servidor independentemente do controle, veja [Renderizando componentes apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser).
+Um componente que é renderizado pela primeira vez depois de uma interação não faz parte da renderização no servidor, então não precisa de `ssr: false`, mesmo quando depende de um módulo que lê `window` ou `document` ao ser importado. Se a condição puder ser verdadeira durante o prerendering, o componente é renderizado no servidor como qualquer outro. Para mantê-lo fora da renderização no servidor independentemente da condição, veja [Renderizando componentes apenas no navegador](/docs/app/guides/single-page-applications#rendering-components-only-in-the-browser).
 
 ### Carregando antes da interação \{#preloading-before-interaction}
 
@@ -242,9 +242,9 @@ export default function Page() {
 }
 ```
 
-O código é baixado a cada visita, logo depois que a página é hidratada, independentemente de o usuário abrir o componente ou não.
+O código é baixado a cada visita, logo depois da hydration da página, independentemente de o usuário abrir o componente ou não.
 
-Para baixar o código somente quando o usuário demonstrar intenção, inicie o download quando ele passar o mouse ou receber o foco no gatilho. Compartilhe uma mesma função de carregamento entre o pré-carregamento e o `next/dynamic`:
+Para baixar o código somente quando o usuário demonstrar intenção, inicie o download quando ele passar o mouse ou receber o foco no gatilho. Compartilhe uma mesma função de carregamento entre o carregamento antecipado e o `next/dynamic`:
 
 ```jsx filename="app/page.js"
 'use client'
@@ -273,7 +273,7 @@ export default function Page() {
 }
 ```
 
-A mesma função pode ser chamada em outros momentos, por exemplo logo depois que a página carrega. Chame-a de um `setTimeout` ou de [`requestIdleCallback`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback) nos navegadores que o suportam.
+A mesma função pode ser chamada em outros momentos, por exemplo logo depois que a página carrega. Chame-a de um `setTimeout` ou de [`requestIdleCallback`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback) nos navegadores que têm suporte a ele.
 
 ### Importando exports nomeados \{#importing-named-exports}
 
@@ -341,7 +341,7 @@ Isso é útil para:
 
 O Turbopack trata `new URL('./file', import.meta.url)` como uma referência a um arquivo do seu projeto. Ele inclui esse arquivo na saída do build e reescreve a URL para apontar para ele. Para `new Worker(new URL(...))`, ele também faz o bundle do script do worker.
 
-Para desativar a análise de uma única expressão, coloque um comentário mágico antes do primeiro argumento. Com `turbopackIgnore`, o Turbopack deixa a expressão como está, então o arquivo não é incluído na saída nem verificado no build. Com `turbopackOptional`, um arquivo que não pode ser resolvido não causa erro de build. Isso é útil quando o caminho só é conhecido em runtime, ou quando o arquivo não faz parte do seu código-fonte:
+Para excluir uma única expressão desse tratamento, coloque um comentário mágico antes do primeiro argumento. Com `turbopackIgnore`, o Turbopack deixa a expressão como está, então o arquivo não é incluído na saída nem verificado no build. Com `turbopackOptional`, um arquivo que não pode ser resolvido não causa erro de build. Isso é útil quando o caminho só é conhecido em runtime, ou quando o arquivo não faz parte do seu código-fonte:
 
 ```js
 // Resolved at runtime, the file is not included in the build output

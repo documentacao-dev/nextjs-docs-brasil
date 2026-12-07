@@ -322,7 +322,7 @@ export default function Layout({ children }) {
 
 O `<Link>` trata o `href` dele como uma página. Se ele apontar para um [Route Handler](/docs/app/api-reference/file-conventions/route), o prefetch requisita essa URL e executa o handler, mesmo que o usuário nunca clique no link. Para handlers com efeitos colaterais, como um handler `GET` que desloga o usuário, isso dispara o efeito colateral antes da hora.
 
-Use um elemento `<a>` simples para linkar Route Handlers, downloads de arquivos e outras URLs que não são páginas, e use requisições `POST` para ações como sair da conta. Veja [Linkando para Route Handlers e downloads](/docs/app/api-reference/components/link#linking-to-route-handlers-and-downloads).
+Use um elemento `<a>` simples para criar links para Route Handlers, downloads de arquivos e outras URLs que não são páginas, e use requisições `POST` para ações como sair da conta. Veja [Criando links para Route Handlers e downloads](/docs/app/api-reference/components/link#linking-to-route-handlers-and-downloads).
 
 ### Evitando prefetches demais \{#preventing-too-many-prefetches}
 
