@@ -1,10 +1,10 @@
 ---
-title: Adopting Partial Prefetching
-nav_title: Adopting Partial Prefetching
-description: Learn how to enable Partial Prefetching and what changes for `<Link>`.
+title: Adotando o Partial Prefetching
+nav_title: Adotando o Partial Prefetching
+description: Aprenda a habilitar o Partial Prefetching e o que muda no `<Link>`.
 related:
-  title: Next Steps
-  description: Learn more about prefetching and instant navigations.
+  title: Próximos passos
+  description: Saiba mais sobre prefetching e navegações instantâneas.
   links:
     - app/guides/instant-navigation
     - app/guides/optimizing-prefetching
@@ -12,46 +12,46 @@ related:
     - app/api-reference/file-conventions/route-segment-config/prefetch
 ---
 
-[Partial Prefetching](/docs/app/glossary#partial-prefetching) changes what a `<Link>` downloads for a Cache Components route. With Partial Prefetching enabled, a `<Link>` prefetches the route's [App Shell](/docs/app/glossary#app-shell): its static content and the cached content that doesn't depend on the URL. Next.js builds one App Shell per route and reuses it for every link to that route, rather than prefetching each link separately as it did before.
+[Partial Prefetching](/docs/app/glossary#partial-prefetching) muda o que um `<Link>` baixa para uma rota de Cache Components. Com o Partial Prefetching habilitado, um `<Link>` faz prefetch do [App Shell](/docs/app/glossary#app-shell) da rota: o conteúdo estático dela e o conteúdo em cache que não depende da URL. O Next.js monta um App Shell por rota e o reutiliza para todo link para essa rota, em vez de fazer prefetch de cada link separadamente, como acontecia antes.
 
-To prefetch more than the App Shell, a link can opt into [per-link prefetching](/docs/app/guides/optimizing-prefetching) with [`<Link prefetch={true}>`](/docs/app/api-reference/components/link#prefetch). The prefetch can then resolve cached URL-specific content that depends on `params`, `searchParams`, or the full URL.
+Para fazer prefetch de mais do que o App Shell, um link pode optar pelo [prefetch por link](/docs/app/guides/optimizing-prefetching) com [`<Link prefetch={true}>`](/docs/app/api-reference/components/link#prefetch). Assim, o prefetch pode resolver conteúdo em cache específico da URL que depende de `params`, `searchParams` ou da URL completa.
 
-Along the way, Next.js surfaces [instant navigation](/docs/app/guides/instant-navigation) insights in development, naming the link or route to change.
+Nesse processo, o Next.js exibe em desenvolvimento insights sobre [navegação instantânea](/docs/app/guides/instant-navigation), indicando o link ou a rota que precisa mudar.
 
-> **Good to know**: Partial Prefetching only works when [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) is enabled.
+> **Bom saber**: o Partial Prefetching só funciona quando o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) está habilitado.
 
-## Use the adoption skill (recommended)
+## Use a skill de adoção (recomendado) \{#use-the-adoption-skill-recommended}
 
-The [`next-partial-prefetching-adoption`](/docs/app/guides/ai-agents#next-partial-prefetching-adoption) skill drives this adoption with a coding agent. It reviews your `<Link prefetch={true}>` calls, captures the prefetched UI to preserve with [`instant()` tests](#verify-prefetched-ui-with-tests) when a production test rig is available, then enables the flag and checks each route for the insights this guide covers.
+A skill [`next-partial-prefetching-adoption`](/docs/app/guides/ai-agents#next-partial-prefetching-adoption) conduz essa adoção com um agente de código. Ela revisa suas chamadas de `<Link prefetch={true}>`, captura a UI com prefetch que deve ser preservada com [testes `instant()`](#verify-prefetched-ui-with-tests) quando há um ambiente de testes de produção disponível, e depois habilita a flag e verifica cada rota quanto aos insights tratados neste guia.
 
-Install the skill:
+Instale a skill:
 
 ```bash filename="Terminal"
 npx skills add vercel/next.js --skill next-partial-prefetching-adoption
 ```
 
-Then give the agent this prompt:
+Depois, dê ao agente este prompt:
 
 ```prompt
 Adopt Partial Prefetching in this project using the next-partial-prefetching-adoption skill.
 ```
 
-## Or adopt by hand
+## Ou adote manualmente \{#or-adopt-by-hand}
 
-To adopt an existing app by hand:
+Para adotar um app existente manualmente:
 
-1. [Review existing full prefetches](#migrate-existing-full-prefetches) and choose which part of each destination should continue to be prefetched. You can use [`instant()` tests](#verify-prefetched-ui-with-tests) to add regression coverage.
-2. [Enable `partialPrefetching`](#enable-partial-prefetching). For larger migrations, you can [adopt incrementally](#adopting-incrementally) with the global flag off. The [dynamic data during prefetching](/docs/messages/instant-link-prefetch-partial) insight identifies each destination that still uses the legacy full prefetch.
-3. [Move URL data behind Suspense](#move-url-data-behind-suspense), resolving the [URL data outside of Suspense](/docs/messages/instant-shell-url-data) insight.
-4. Optionally, [prefetch URL data](#prefetching-url-data) on the routes where streaming in after navigation isn't enough.
+1. [Revise os full prefetches existentes](#migrate-existing-full-prefetches) e escolha qual parte de cada destino deve continuar recebendo prefetch. Você pode usar [testes `instant()`](#verify-prefetched-ui-with-tests) para adicionar cobertura de regressão.
+2. [Habilite o `partialPrefetching`](#enable-partial-prefetching). Para migrações maiores, você pode [adotar incrementalmente](#adopting-incrementally) com a flag global desligada. O insight [dados dinâmicos durante o prefetching](/docs/messages/instant-link-prefetch-partial) identifica cada destino que ainda usa o full prefetch legado.
+3. [Mova URL data para dentro de Suspense](#move-url-data-behind-suspense), resolvendo o insight [URL data fora de Suspense](/docs/messages/instant-shell-url-data).
+4. Opcionalmente, [faça prefetch de URL data](#prefetching-url-data) nas rotas em que o streaming após a navegação não basta.
 
-Both insights are development-only and never block the build. They appear in the dev overlay with fix cards that link the docs page for each fix. If a route isn't ready to adopt, export [`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) from its page or layout to opt the route out of instant-navigation validation, and return to it later.
+Os dois insights são exclusivos do desenvolvimento e nunca bloqueiam o build. Eles aparecem no overlay de desenvolvimento com cartões de correção que levam à página da documentação de cada correção. Se uma rota ainda não estiver pronta para adoção, exporte [`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) da página ou do layout para tirar a rota da validação de navegação instantânea, e volte a ela depois.
 
-## Enable Partial Prefetching
+## Habilite o Partial Prefetching \{#enable-partial-prefetching}
 
-> **Good to know**: In an existing app, review the UI delivered by [`<Link prefetch={true}>`](#migrate-existing-full-prefetches) before enabling Partial Prefetching. These links use the legacy full prefetch, and enabling Partial Prefetching changes their behavior.
+> **Bom saber**: em um app existente, revise a UI entregue pelo [`<Link prefetch={true}>`](#migrate-existing-full-prefetches) antes de habilitar o Partial Prefetching. Esses links usam o full prefetch legado, e habilitar o Partial Prefetching muda o comportamento deles.
 
-Enable [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) in `next.config.ts`:
+Habilite o [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) em `next.config.ts`:
 
 ```ts filename="next.config.ts" highlight={5}
 import type { NextConfig } from 'next'
@@ -64,31 +64,31 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-After enabling the flag, links using the default behavior, `prefetch="auto"`, or `prefetch={true}` prefetch the destination's App Shell. A link with `prefetch={true}` can also resolve cached URL-specific content, but it no longer includes uncached dynamic content from the legacy full prefetch. New projects can enable the flag without this audit because they have no legacy full prefetches to migrate.
+Depois de habilitar a flag, links com o comportamento padrão, `prefetch="auto"` ou `prefetch={true}` fazem prefetch do App Shell do destino. Um link com `prefetch={true}` também pode resolver conteúdo em cache específico da URL, mas não inclui mais o conteúdo dinâmico sem cache do full prefetch legado. Projetos novos podem habilitar a flag sem essa auditoria, porque não têm full prefetches legados para migrar.
 
-> **Good to know**: When `cacheComponents` is enabled without a `partialPrefetching` value, Next.js logs a warning asking you to set it to `true` or `false`. Set `false` only to keep the previous prefetch behavior while you work through this guide. Both features will be enabled everywhere in the next major release, and the options will be removed.
+> **Bom saber**: quando o `cacheComponents` está habilitado sem um valor para `partialPrefetching`, o Next.js registra um aviso pedindo que você defina `true` ou `false`. Use `false` apenas para manter o comportamento anterior de prefetch enquanto você segue este guia. Os dois recursos serão habilitados em todos os lugares na próxima major, e as opções serão removidas.
 
-## What changes for `<Link>`
+## O que muda no `<Link>` \{#what-changes-for-link}
 
-| `<Link>` prop                       | Before (Cache Components default)                              | After Partial Prefetching                                                                                                                              |
-| ----------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `<Link href="/x">`                  | Prefetched the cached page render.                             | Prefetches the shared App Shell for `/x`.                                                                                                              |
-| `<Link href="/x" prefetch>`         | Prefetched the cached page render **and** any dynamic content. | Prefetches the App Shell, plus cached URL-specific content through [per-link prefetching](/docs/app/guides/optimizing-prefetching) when `/x` reads it. |
-| `<Link href="/x" prefetch={false}>` | Disabled prefetching for this link.                            | Unchanged. Still disabled.                                                                                                                             |
+| Prop do `<Link>`                    | Antes (padrão do Cache Components)                                | Depois do Partial Prefetching                                                                                                                                       |
+| ----------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `<Link href="/x">`                  | Fazia prefetch da renderização em cache da página.                | Faz prefetch do App Shell compartilhado de `/x`.                                                                                                                   |
+| `<Link href="/x" prefetch>`         | Fazia prefetch da renderização em cache da página **e** de qualquer conteúdo dinâmico. | Faz prefetch do App Shell, além do conteúdo em cache específico da URL por meio do [prefetch por link](/docs/app/guides/optimizing-prefetching), quando `/x` o lê. |
+| `<Link href="/x" prefetch={false}>` | Desabilitava o prefetch para este link.                           | Sem mudanças. Continua desabilitado.                                                                                                                               |
 
-The App Shell is shared across every link to a given route, regardless of dynamic params, so rendering many `<Link>`s to the same destination doesn't multiply the work.
+O App Shell é compartilhado entre todos os links para uma determinada rota, independentemente de params dinâmicos, então renderizar muitos `<Link>`s para o mesmo destino não multiplica o trabalho.
 
-## Migrate existing full prefetches
+## Migrar full prefetches existentes \{#migrate-existing-full-prefetches}
 
-Before Partial Prefetching, a `<Link>` whose effective `prefetch` value is `true` prefetches the complete destination, including uncached dynamic content. This includes `prefetch={true}`, the bare `prefetch` prop, and wrapper or conditional props that resolve to `true`. The default value, `prefetch="auto"`, and `prefetch={false}` don't use the legacy full prefetch.
+Antes do Partial Prefetching, um `<Link>` cujo valor efetivo de `prefetch` é `true` faz prefetch do destino completo, incluindo o conteúdo dinâmico sem cache. Isso inclui `prefetch={true}`, a prop `prefetch` sem valor e props de wrapper ou condicionais que resolvem para `true`. O valor padrão, `prefetch="auto"`, e `prefetch={false}` não usam o full prefetch legado.
 
-A legacy full prefetch can include more UI than the navigation needs. In most cases, the primary content at the top of the destination should be available before navigation, while secondary or frequently changing content can stream afterward.
+Um full prefetch legado pode incluir mais UI do que a navegação precisa. Na maioria dos casos, o conteúdo principal no topo do destino deve estar disponível antes da navegação, enquanto o conteúdo secundário ou que muda com frequência pode chegar via streaming depois.
 
-> **Good to know**: `cookies()` and `headers()` don't tie a prefetch to a URL. They vary per session, not per link, so the App Shell still carries session content. Only `params` and `searchParams` are [URL data](/docs/app/glossary#url-data), which varies per link and can't be included in the shared App Shell.
+> **Bom saber**: `cookies()` e `headers()` não vinculam um prefetch a uma URL. Eles variam por sessão, não por link, então o App Shell ainda carrega o conteúdo da sessão. Apenas `params` e `searchParams` são [URL data](/docs/app/glossary#url-data), que variam por link e não podem ser incluídos no App Shell compartilhado.
 
-### Verify prefetched UI with tests
+### Verifique a UI com prefetch por meio de testes \{#verify-prefetched-ui-with-tests}
 
-To verify the migration programmatically, an [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) test can capture the UI that should stay available from an existing full prefetch. Test the exact source link because different links to the same destination can use different prefetch settings:
+Para verificar a migração de forma programática, um teste [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) pode capturar a UI que deve continuar disponível a partir de um full prefetch existente. Teste o link de origem exato, porque links diferentes para o mesmo destino podem usar configurações de prefetch diferentes:
 
 ```ts filename="e2e/product-navigation.test.ts" highlight={7-16}
 import { expect, test } from '@playwright/test'
@@ -111,11 +111,11 @@ test('preserves the prefetched product summary', async ({ page }) => {
 })
 ```
 
-Run this baseline against a production build with `partialPrefetching` disabled because automatic prefetching doesn't run in `next dev`. Then rerun the same test after adopting the destination. If it fails, the selected UI is no longer prefetched. Cache the reusable data or subtree that should stay available, then keep the passing test as regression coverage.
+Execute essa baseline contra um build de produção com `partialPrefetching` desabilitado, porque o prefetch automático não roda no `next dev`. Depois, rode o mesmo teste após adotar o destino. Se ele falhar, a UI selecionada não está mais com prefetch. Coloque em cache os dados reutilizáveis ou a subárvore que deve continuar disponível e, depois, mantenha o teste que passa como cobertura de regressão.
 
-### Static or cached content
+### Conteúdo estático ou em cache \{#static-or-cached-content}
 
-The output is already in the App Shell. Remove the now-redundant `prefetch={true}`:
+A saída já está no App Shell. Remova o `prefetch={true}`, que agora é redundante:
 
 ```tsx filename="app/nav.tsx"
 // Before
@@ -124,9 +124,9 @@ The output is already in the App Shell. Remove the now-redundant `prefetch={true
 <Link href="/about">About</Link>
 ```
 
-### Uncached content
+### Conteúdo sem cache \{#uncached-content}
 
-Cache it with `use cache` so it gets included in the App Shell, then remove `prefetch={true}` from the links:
+Coloque-o em cache com `use cache` para que ele entre no App Shell e, depois, remova `prefetch={true}` dos links:
 
 ```tsx filename="app/products/page.tsx" switcher
 // Before
@@ -170,11 +170,11 @@ export default async function Page() {
 }
 ```
 
-> **Good to know**: The App Shell carries cached content whose [`stale`](/docs/app/api-reference/functions/cacheLife#stale) time is at least 5 minutes, which holds for the `default` profile used above and every preset except `seconds`. Shorter-lived content streams in after the navigation instead. See [Prerendering behavior](/docs/app/api-reference/functions/cacheLife#prerendering-behavior).
+> **Bom saber**: o App Shell carrega conteúdo em cache cujo tempo de [`stale`](/docs/app/api-reference/functions/cacheLife#stale) é de pelo menos 5 minutos, o que vale para o perfil `default` usado acima e para todos os presets exceto `seconds`. Conteúdo de vida mais curta chega via streaming após a navegação. Veja [Comportamento do prerendering](/docs/app/api-reference/functions/cacheLife#prerendering-behavior).
 
-### Session content
+### Conteúdo de sessão \{#session-content}
 
-Content behind [`cookies()`](/docs/app/api-reference/functions/cookies) or [`headers()`](/docs/app/api-reference/functions/headers) varies per session, not per link, and [session data resolves in the App Shell](/docs/app/guides/optimizing-prefetching#include-session-data-in-the-shell), so cached session content still gets included. Read the session value outside the cached function and pass it in, then remove `prefetch={true}` from the links:
+Conteúdo atrás de [`cookies()`](/docs/app/api-reference/functions/cookies) ou [`headers()`](/docs/app/api-reference/functions/headers) varia por sessão, não por link, e [os dados de sessão são resolvidos no App Shell](/docs/app/guides/optimizing-prefetching#include-session-data-in-the-shell), então o conteúdo de sessão em cache ainda é incluído. Leia o valor da sessão fora da função em cache e passe-o adiante, depois remova `prefetch={true}` dos links:
 
 ```tsx filename="app/dashboard/page.tsx" switcher
 // Before
@@ -264,32 +264,32 @@ export default function Page() {
 }
 ```
 
-### URL data
+### URL data \{#url-data}
 
-[URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) varies per link, so content that depends on it can't be included in the shared App Shell and streams in after navigation from behind its `<Suspense>` boundary. The links keep `prefetch={true}`, and [Prefetching URL data](#prefetching-url-data) covers prefetching the content ahead of the click.
+[URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) varia por link, então conteúdo que depende disso não pode ser incluído no App Shell compartilhado e chega via streaming após a navegação, por trás do limite `<Suspense>`. Os links mantêm `prefetch={true}`, e [Fazer prefetch de URL data](#prefetching-url-data) explica como buscar esse conteúdo antes do clique.
 
-### Real-time content
+### Conteúdo em tempo real \{#real-time-content}
 
-A prefetch of real-time content would be stale by the click, so there is nothing to preserve. Remove `prefetch={true}` and let the content stream in from behind its `<Suspense>` boundary.
+Um prefetch de conteúdo em tempo real estaria desatualizado no momento do clique, então não há o que preservar. Remova `prefetch={true}` e deixe o conteúdo chegar via streaming por trás do limite `<Suspense>`.
 
-| Destination                                                                       | Recommendation                                                            |
-| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| [Fully static, or content already cached](#static-or-cached-content)              | Remove the now-redundant `prefetch={true}`.                               |
-| [Delivered uncached content you want kept ahead of the click](#uncached-content)  | Cache it with `use cache`, then remove `prefetch={true}`.                 |
-| [Delivered content that depends on `cookies()` or `headers()`](#session-content)  | Cache the lookup behind the session value, then remove `prefetch={true}`. |
-| [Reads URL data, or has cached content that depends on it](#url-data)             | Keep `prefetch={true}` to resolve the content ahead of the click.         |
-| [Delivers real-time content that must stay fresh per request](#real-time-content) | Remove `prefetch={true}` and let the content stream in.                   |
+| Destino                                                                              | Recomendação                                                                  |
+| ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| [Totalmente estático, ou conteúdo já em cache](#static-or-cached-content)            | Remova o `prefetch={true}`, que agora é redundante.                           |
+| [Conteúdo sem cache entregue que você quer manter antes do clique](#uncached-content) | Coloque em cache com `use cache`, depois remova `prefetch={true}`.            |
+| [Conteúdo entregue que depende de `cookies()` ou `headers()`](#session-content)      | Coloque em cache a busca atrás do valor da sessão, depois remova `prefetch={true}`. |
+| [Lê URL data, ou tem conteúdo em cache que depende disso](#url-data)                 | Mantenha `prefetch={true}` para resolver o conteúdo antes do clique.         |
+| [Entrega conteúdo em tempo real que precisa ficar atualizado a cada requisição](#real-time-content) | Remova `prefetch={true}` e deixe o conteúdo chegar via streaming.   |
 
-## Adopting incrementally
+## Adoção incremental \{#adopting-incrementally}
 
-Adoption doesn't have to happen in one change. [`prefetch = 'partial'`](/docs/app/api-reference/file-conventions/route-segment-config/prefetch) changes how links to one route are prefetched, so with the global flag still off, you can adopt and deploy each destination on its own.
+A adoção não precisa acontecer em uma única mudança. [`prefetch = 'partial'`](/docs/app/api-reference/file-conventions/route-segment-config/prefetch) muda como os links para uma rota recebem prefetch, então, com a flag global ainda desligada, você pode adotar e publicar cada destino isoladamente.
 
-Before a destination opts into Partial Prefetching, `prefetch={true}` performs the legacy full prefetch. Navigating through one of these links in development surfaces the [dynamic data during prefetching](/docs/messages/instant-link-prefetch-partial) insight, naming the destination and pointing at its fixes:
+Antes de um destino optar pelo Partial Prefetching, `prefetch={true}` executa o full prefetch legado. Ao navegar por um desses links em desenvolvimento, aparece o insight [dados dinâmicos durante o prefetching](/docs/messages/instant-link-prefetch-partial), que indica o destino e aponta para as correções dele:
 
 <FixCardGrid>
   <FixCard
     group="upgrade"
-    title="Opt into Partial Prefetching"
+    title="Ativar o Partial Prefetching"
     href="/docs/messages/instant-link-prefetch-partial#opt-into-partial-prefetching"
     snippets={[
       { text: '// page.tsx or layout.tsx' },
@@ -298,7 +298,7 @@ Before a destination opts into Partial Prefetching, `prefetch={true}` performs t
   />
   <FixCard
     group="disable"
-    title="Use the default prefetch"
+    title="Usar o prefetch padrão"
     href="/docs/messages/instant-link-prefetch-partial#use-the-default-prefetch"
     snippets={[
       { text: '<Link href="/dashboard">', highlight: true },
@@ -308,9 +308,9 @@ Before a destination opts into Partial Prefetching, `prefetch={true}` performs t
   />
 </FixCardGrid>
 
-Each card is clickable and opens a page with patterns, code samples, and trade-offs.
+Cada card é clicável e abre uma página com padrões, exemplos de código e trade-offs.
 
-1. Start with one destination. Preserve the intended prefetched UI and update its `prefetch={true}` links using the [patterns above](#migrate-existing-full-prefetches). Then add `export const prefetch = 'partial'` to its page or layout, which clears the insight for every link pointing at the route:
+1. Comece com um destino. Preserve a UI com prefetch pretendida e atualize os links com `prefetch={true}` usando os [padrões acima](#migrate-existing-full-prefetches). Depois, adicione `export const prefetch = 'partial'` à página ou ao layout, o que limpa o insight para todos os links apontando para a rota:
 
    ```tsx filename="app/dashboard/page.tsx" switcher
    // Before
@@ -344,31 +344,31 @@ Each card is clickable and opens a page with patterns, code samples, and trade-o
    }
    ```
 
-   > **Good to know**: If the page or layout already calls [`prefetch()`](/docs/app/api-reference/functions/prefetch), import it under another name, for example `import { prefetch as prefetchStage } from 'next/cache'`, so it doesn't collide with the `prefetch` export.
+   > **Bom saber**: se a página ou o layout já chamar [`prefetch()`](/docs/app/api-reference/functions/prefetch), importe-o com outro nome, por exemplo `import { prefetch as prefetchStage } from 'next/cache'`, para não colidir com o export `prefetch`.
 
-2. Deploy the change. Links to the adopted destination load the App Shell, and the insight keeps surfacing for the destinations you haven't reached.
-3. Repeat until every destination in scope is adopted, then [enable the flag](#enable-partial-prefetching).
+2. Faça o deploy da mudança. Os links para o destino adotado carregam o App Shell, e o insight continua aparecendo para os destinos que você ainda não alcançou.
+3. Repita até que todos os destinos no escopo estejam adotados e, então, [habilite a flag](#enable-partial-prefetching).
 
-   > **Good to know**: Enabling the flag also starts [upgrading App Shells for unlisted params](/docs/app/guides/incremental-static-regeneration-cache-components), which the per-route exports don't do. On routes with `generateStaticParams`, the first visit to each URL it didn't return triggers a background render and an ISR cache write.
+   > **Bom saber**: habilitar a flag também começa a [atualizar App Shells para params não listados](/docs/app/guides/incremental-static-regeneration-cache-components), o que os exports por rota não fazem. Em rotas com `generateStaticParams`, a primeira visita a cada URL que ele não retornou dispara um render em segundo plano e uma escrita no cache do ISR.
 
-The per-route `prefetch = 'partial'` exports are now redundant. Remove them in one pass with the [`remove-partial-prefetch`](/docs/app/guides/upgrading/codemods#remove-partial-prefetch) codemod, which strips `export const prefetch = 'partial'` from every `page` and `layout`:
+Os exports `prefetch = 'partial'` por rota agora são redundantes. Remova-os de uma vez com o codemod [`remove-partial-prefetch`](/docs/app/guides/upgrading/codemods#remove-partial-prefetch), que tira `export const prefetch = 'partial'` de cada `page` e `layout`:
 
 ```bash filename="Terminal"
 npx @next/codemod@canary remove-partial-prefetch ./app
 ```
 
-> **Good to know**: Pass `./src/app` in a `src/` project. A wrong path reports `0 ok` instead of failing, so check the file count.
+> **Bom saber**: passe `./src/app` em um projeto com `src/`. Um caminho errado informa `0 ok` em vez de falhar, então confira a quantidade de arquivos.
 
-The codemod removes only the `'partial'` value and leaves other values such as `prefetch = 'force-disabled'` in place.
+O codemod remove apenas o valor `'partial'` e mantém outros valores, como `prefetch = 'force-disabled'`.
 
-## Move URL data behind Suspense
+## Mova URL data para dentro de Suspense \{#move-url-data-behind-suspense}
 
-With the flag enabled, Next.js validates each App Shell as you navigate in development. The App Shell is shared across every link to a route, so it can't contain data that belongs to a single URL. Reading [`params`](/docs/app/api-reference/file-conventions/page#params-optional) or [`searchParams`](/docs/app/api-reference/file-conventions/page#searchparams-optional) outside a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary ties the shell to the link's URL and surfaces the [URL data outside of Suspense](/docs/messages/instant-shell-url-data) insight, naming the route and pointing at its fixes:
+Com a flag habilitada, o Next.js valida cada App Shell conforme você navega em desenvolvimento. O App Shell é compartilhado entre todos os links de uma rota, então ele não pode conter dados que pertencem a uma única URL. Ler [`params`](/docs/app/api-reference/file-conventions/page#params-optional) ou [`searchParams`](/docs/app/api-reference/file-conventions/page#searchparams-optional) fora de um limite [`<Suspense>`](https://react.dev/reference/react/Suspense) prende o shell à URL do link e exibe o insight [URL data fora de Suspense](/docs/messages/instant-shell-url-data), indicando a rota e apontando para as correções dela:
 
 <FixCardGrid>
   <FixCard
     group="stream"
-    title="Wrap in or move into Suspense"
+    title="Envolver em Suspense ou mover para dentro dele"
     href="/docs/messages/instant-shell-url-data#wrap-in-or-move-into-suspense"
     snippets={[
       { text: '<Suspense fallback={…}>', highlight: true },
@@ -378,7 +378,7 @@ With the flag enabled, Next.js validates each App Shell as you navigate in devel
   />
   <FixCard
     group="block"
-    title="Allow blocking route"
+    title="Permitir rota bloqueante"
     href="/docs/messages/instant-shell-url-data#allow-blocking-route"
     snippets={[
       { text: '// page.tsx or layout.tsx' },
@@ -387,9 +387,9 @@ With the flag enabled, Next.js validates each App Shell as you navigate in devel
   />
 </FixCardGrid>
 
-The insight never blocks the build, so this pass can happen any time after the flag is on. Load every route in `next dev` to check for it.
+O insight nunca bloqueia o build, então essa etapa pode acontecer a qualquer momento depois que a flag estiver ativa. Carregue todas as rotas no `next dev` para verificar.
 
-The fix is to keep the URL-independent parts of the route outside the boundary and move the `params` or `searchParams` read into a child wrapped in `<Suspense>`:
+A correção é manter as partes da rota que não dependem da URL fora do limite e mover a leitura de `params` ou `searchParams` para um filho envolvido por `<Suspense>`:
 
 ```tsx filename="app/products/[slug]/page.tsx" switcher
 // Before - awaiting params at the top ties the App Shell to one URL
@@ -449,7 +449,7 @@ export default function Page({ params }) {
 }
 ```
 
-The child awaits the promise inside the boundary:
+O filho aguarda a promise dentro do limite:
 
 ```tsx filename="app/products/[slug]/product-details.tsx" switcher
 export async function ProductDetails({
@@ -469,13 +469,13 @@ export async function ProductDetails({ params }) {
 }
 ```
 
-Everything outside the boundary stays in the shared App Shell, and only the URL-specific region renders per navigation. Load or navigate to the route again to confirm the insight is gone and the page still paints meaningful UI.
+Tudo fora do limite continua no App Shell compartilhado, e só a região específica da URL é renderizada a cada navegação. Carregue ou navegue para a rota novamente para confirmar que o insight sumiu e que a página ainda exibe uma UI significativa.
 
-> **Good to know**: A `params` or `searchParams` read inside [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) surfaces as [URL data in `generateMetadata()`](/docs/messages/blocking-prerender-metadata-runtime) instead.
+> **Bom saber**: uma leitura de `params` ou `searchParams` dentro de [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) aparece, em vez disso, como [URL data em `generateMetadata()`](/docs/messages/blocking-prerender-metadata-runtime).
 
-## Prefetching URL data
+## Fazer prefetch de URL data \{#prefetching-url-data}
 
-Content that depends on [URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) can't be included in the shared App Shell, so it streams in after navigation. [Per-link prefetching](/docs/app/guides/optimizing-prefetching) resolves it ahead of the click for links with `prefetch={true}`, at the cost of a server invocation per prefetchable link. To make the content resolvable at prefetch time, cache it behind the read with [`use cache`](/docs/app/api-reference/directives/use-cache). For a search page that reads `searchParams`:
+Conteúdo que depende de [URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) não pode ser incluído no App Shell compartilhado, então chega via streaming após a navegação. O [prefetch por link](/docs/app/guides/optimizing-prefetching) resolve esse conteúdo antes do clique para links com `prefetch={true}`, ao custo de uma invocação do servidor por link com prefetch. Para que o conteúdo possa ser resolvido no momento do prefetch, coloque-o em cache atrás da leitura com [`use cache`](/docs/app/api-reference/directives/use-cache). Para uma página de busca que lê `searchParams`:
 
 ```tsx filename="app/search/page.tsx" switcher
 // Before - the results stream in after navigation
@@ -575,4 +575,6 @@ export default function Page({ searchParams }) {
 }
 ```
 
-The [Optimizing prefetching guide](/docs/app/guides/optimizing-prefetching) covers when the cost pays off and the caching patterns behind runtime reads.
+O [guia de otimização de prefetching](/docs/app/guides/optimizing-prefetching) explica quando o custo compensa e os padrões de cache por trás das leituras em runtime.
+
+{/* ia-translate: true */}

@@ -1,0 +1,439 @@
+---
+title: Como executar jobs em segundo plano e tarefas de longa duração
+nav_title: Jobs em segundo plano
+description: Saiba quando usar `after` para trabalho de melhor esforço e como usar o Workflow SDK para jobs duráveis em segundo plano e tarefas de longa duração no Next.js.
+related:
+  title: Referência da API
+  description: Saiba mais sobre as APIs usadas neste guia.
+  links:
+    - app/api-reference/functions/after
+    - app/api-reference/file-conventions/route-segment-config/maxDuration
+---
+
+Algum trabalho não deve fazer o usuário esperar: registrar analytics, enviar e-mails, processar uploads, chamar modelos de IA ou sincronizar dados com outro serviço. O Next.js oferece duas formas de executar esse trabalho fora da requisição:
+
+- [`after`](/docs/app/api-reference/functions/after) executa um callback depois que a resposta é enviada, na mesma requisição.
+- [Workflow SDK](https://workflow-sdk.dev) executa jobs em segundo plano em uma fila, tenta novamente as etapas que falham e salva o progresso para que um job termine mesmo após falhas e deploys.
+
+Este guia mostra quando usar cada uma e como configurar o Workflow SDK em um app Next.js.
+
+Para um app completo que envia o progresso de um workflow para a página, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow).
+
+## Escolhendo uma abordagem \{#choosing-an-approach}
+
+|                                 | `after`                                                                                                      | Workflow SDK                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| **Onde executa**                | Na mesma requisição, depois que a resposta é enviada                                                         | Em uma fila, fora da requisição que o iniciou                                         |
+| **Por quanto tempo pode rodar** | Até o [`maxDuration`](/docs/app/api-reference/file-conventions/route-segment-config/maxDuration) da rota     | Minutos, dias ou meses, divididos em etapas                                           |
+| **Quando algo falha**           | O callback falha e o trabalho é perdido                                                                      | A etapa que falhou é tentada novamente, e as etapas concluídas não são repetidas      |
+| **Falhas e deploys**            | O trabalho que não terminou é perdido                                                                        | O job retoma a partir da última etapa concluída                                       |
+| **Visibilidade**                | Seu próprio logging                                                                                          | Cada execução, etapa e nova tentativa é registrada e pode ser inspecionada            |
+| **Use para**                    | Logging, analytics e outros efeitos colaterais de melhor esforço                                             | E-mails, pagamentos, processamento de dados, agentes de IA e processos com várias etapas |
+
+Uma boa regra prática: se perder o trabalho seria um bug, use um workflow.
+
+## Trabalho de melhor esforço com `after` \{#best-effort-work-with-after}
+
+Use [`after`](/docs/app/api-reference/functions/after) para pequenos efeitos colaterais que não devem atrasar a resposta:
+
+```ts filename="app/api/posts/route.ts" switcher
+import { after } from 'next/server'
+import { db } from '@/lib/db'
+import { logEvent } from '@/lib/analytics'
+
+export async function POST(request: Request) {
+  const post = await db.post.create({ data: await request.json() })
+
+  after(async () => {
+    await logEvent('post_created', { postId: post.id })
+  })
+
+  return Response.json(post)
+}
+```
+
+```js filename="app/api/posts/route.js" switcher
+import { after } from 'next/server'
+import { db } from '@/lib/db'
+import { logEvent } from '@/lib/analytics'
+
+export async function POST(request) {
+  const post = await db.post.create({ data: await request.json() })
+
+  after(async () => {
+    await logEvent('post_created', { postId: post.id })
+  })
+
+  return Response.json(post)
+}
+```
+
+`after` é de melhor esforço. O callback roda no mesmo processo da requisição e não é tentada novamente nem salva em lugar nenhum. O trabalho é perdido quando:
+
+- O callback lança um erro.
+- A requisição atinge o [`maxDuration`](/docs/app/api-reference/file-conventions/route-segment-config/maxDuration).
+- A instância do servidor ou serverless falha, é reduzida ou é substituída por um novo deploy.
+
+## Trabalho durável com Workflow SDK \{#durable-work-with-workflow-sdk}
+
+[Workflow SDK](https://workflow-sdk.dev) é uma biblioteca open source para jobs duráveis em segundo plano. Você escreve um job como uma função assíncrona comum e a marca com duas diretivas:
+
+- `'use workflow'` marca a função que coordena o job.
+- `'use step'` marca cada unidade de trabalho. As etapas rodam com acesso total ao Node.js, e seus resultados são salvos conforme são concluídos.
+
+Quando uma etapa falha, o Workflow SDK a tenta novamente. Quando o processo para, o job retoma a partir da última etapa concluída em vez de começar do zero.
+
+### Passo 1: instale o Workflow SDK \{#step-1-install-workflow-sdk}
+
+Instale o pacote `workflow`:
+
+```bash package="pnpm"
+pnpm add workflow
+```
+
+```bash package="npm"
+npm install workflow
+```
+
+```bash package="yarn"
+yarn add workflow
+```
+
+```bash package="bun"
+bun add workflow
+```
+
+Depois, envolva a configuração do Next.js com `withWorkflow`:
+
+```ts filename="next.config.ts" switcher
+import type { NextConfig } from 'next'
+import { withWorkflow } from 'workflow/next'
+
+const nextConfig: NextConfig = {
+  // Your Next.js config
+}
+
+export default withWorkflow(nextConfig)
+```
+
+```js filename="next.config.js" switcher
+const { withWorkflow } = require('workflow/next')
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Your Next.js config
+}
+
+module.exports = withWorkflow(nextConfig)
+```
+
+`withWorkflow` compila seus workflows e adiciona as rotas que os executam em `/.well-known/workflow/`. Se seu app tiver um [Proxy](/docs/app/api-reference/file-conventions/proxy), exclua essas rotas do matcher:
+
+```ts filename="proxy.ts"
+export const config = {
+  matcher: [
+    '/((?!_next/static|_next/image|favicon.ico|.well-known/workflow/).*)',
+  ],
+}
+```
+
+> **Bom saber:** `withWorkflow` processa as diretivas `"use workflow"` e `"use step"` em tempo de build, e a saída roda como qualquer outro Route Handler. Assim, você pode fazer deploy do seu app em qualquer lugar onde o Next.js roda. Veja [Deploy](#deploying) para saber onde o Workflow SDK armazena as execuções em cada plataforma.
+
+### Passo 2: escreva um workflow \{#step-2-write-a-workflow}
+
+Crie um workflow que cadastra um usuário, envia um e-mail de boas-vindas e envia um e-mail de acompanhamento três dias depois:
+
+```ts filename="workflows/onboarding.ts" switcher
+import { sleep } from 'workflow'
+import { db } from '@/lib/db'
+import { sendEmail } from '@/lib/email'
+
+export async function onboardUser(email: string) {
+  'use workflow'
+
+  const user = await createUser(email)
+  await sendWelcomeEmail(user.email)
+
+  // Pauses the workflow without using any compute
+  await sleep('3d')
+
+  await sendFollowUpEmail(user.email)
+
+  return { userId: user.id }
+}
+
+async function createUser(email: string) {
+  'use step'
+  // Upsert, so a retry after a lost result reuses the same user
+  return db.user.upsert({
+    where: { email },
+    create: { email },
+    update: {},
+  })
+}
+
+async function sendWelcomeEmail(email: string) {
+  'use step'
+  // If the email provider fails, this step is retried
+  await sendEmail({ to: email, template: 'welcome' })
+}
+
+async function sendFollowUpEmail(email: string) {
+  'use step'
+  await sendEmail({ to: email, template: 'follow-up' })
+}
+```
+
+```js filename="workflows/onboarding.js" switcher
+import { sleep } from 'workflow'
+import { db } from '@/lib/db'
+import { sendEmail } from '@/lib/email'
+
+export async function onboardUser(email) {
+  'use workflow'
+
+  const user = await createUser(email)
+  await sendWelcomeEmail(user.email)
+
+  // Pauses the workflow without using any compute
+  await sleep('3d')
+
+  await sendFollowUpEmail(user.email)
+
+  return { userId: user.id }
+}
+
+async function createUser(email) {
+  'use step'
+  // Upsert, so a retry after a lost result reuses the same user
+  return db.user.upsert({
+    where: { email },
+    create: { email },
+    update: {},
+  })
+}
+
+async function sendWelcomeEmail(email) {
+  'use step'
+  // If the email provider fails, this step is retried
+  await sendEmail({ to: email, template: 'welcome' })
+}
+
+async function sendFollowUpEmail(email) {
+  'use step'
+  await sendEmail({ to: email, template: 'follow-up' })
+}
+```
+
+> **Bom saber:**
+>
+> - A função do workflow roda em uma VM determinística do Node.js dentro do seu app, não em uma máquina separada, e é reexecutada para restaurar seu estado. Mantenha efeitos colaterais, como chamadas ao banco de dados e requisições de rede, dentro de etapas. Veja [Workflows e etapas](https://workflow-sdk.dev/docs/how-it-works/understanding-directives#workflows-and-steps-primer).
+> - Cada etapa roda dentro de uma única invocação de função, então divida o trabalho que levar mais tempo que a duração máxima de função da sua plataforma em várias etapas.
+> - Os argumentos do workflow e os resultados das etapas são salvos, então precisam ser serializáveis.
+> - Uma etapa pode rodar mais de uma vez, por exemplo quando falha depois de gravar no banco de dados, mas antes de o resultado ser salvo. Escreva as etapas de modo que executá-las novamente seja seguro. Veja [Idempotência](https://workflow-sdk.dev/docs/foundations/idempotency).
+> - Para impedir que uma etapa seja tentada novamente, lance um [`FatalError`](https://workflow-sdk.dev/docs/foundations/errors-and-retries).
+
+### Passo 3: inicie o workflow \{#step-3-start-the-workflow}
+
+Chame `start` de um [Route Handler](/docs/app/api-reference/file-conventions/route) ou de uma [Server Function](/docs/app/getting-started/mutating-data). Ela adiciona o job à fila e retorna imediatamente, sem esperar o workflow terminar:
+
+```ts filename="app/api/signup/route.ts" switcher
+import { start } from 'workflow/api'
+import { onboardUser } from '@/workflows/onboarding'
+
+export async function POST(request: Request) {
+  const { email } = await request.json()
+  const run = await start(onboardUser, [email])
+
+  return Response.json({ runId: run.runId })
+}
+```
+
+```js filename="app/api/signup/route.js" switcher
+import { start } from 'workflow/api'
+import { onboardUser } from '@/workflows/onboarding'
+
+export async function POST(request) {
+  const { email } = await request.json()
+  const run = await start(onboardUser, [email])
+
+  return Response.json({ runId: run.runId })
+}
+```
+
+```ts filename="app/actions.ts" switcher
+'use server'
+
+import { start } from 'workflow/api'
+import { onboardUser } from '@/workflows/onboarding'
+
+export async function signUp(formData: FormData) {
+  const email = formData.get('email') as string
+  await start(onboardUser, [email])
+}
+```
+
+```js filename="app/actions.js" switcher
+'use server'
+
+import { start } from 'workflow/api'
+import { onboardUser } from '@/workflows/onboarding'
+
+export async function signUp(formData) {
+  const email = formData.get('email')
+  await start(onboardUser, [email])
+}
+```
+
+### Passo 4: verifique o status de uma execução \{#step-4-check-a-runs-status}
+
+Use o `runId` retornado por `start` para consultar uma execução com `getRun`. Por exemplo, um Route Handler que uma página pode consultar periodicamente:
+
+```ts filename="app/api/runs/[runId]/route.ts" switcher
+import { getRun } from 'workflow/api'
+
+export async function GET(
+  request: Request,
+  { params }: RouteContext<'/api/runs/[runId]'>
+) {
+  const { runId } = await params
+  const run = getRun(runId)
+
+  if (!(await run.exists)) {
+    return Response.json({ error: 'Run not found' }, { status: 404 })
+  }
+
+  return Response.json({ status: await run.status })
+}
+```
+
+```js filename="app/api/runs/[runId]/route.js" switcher
+import { getRun } from 'workflow/api'
+
+export async function GET(request, { params }) {
+  const { runId } = await params
+  const run = getRun(runId)
+
+  if (!(await run.exists)) {
+    return Response.json({ error: 'Run not found' }, { status: 404 })
+  }
+
+  return Response.json({ status: await run.status })
+}
+```
+
+Para enviar o progresso para a UI enquanto um workflow roda, escreva no stream da execução a partir de uma etapa e leia-o com `run.getReadable()`. Veja [Streaming](https://workflow-sdk.dev/docs/foundations/streaming).
+
+### Passo 5: aguarde um evento \{#step-5-wait-for-an-event}
+
+Um workflow pode pausar até que algo externo aconteça, como uma aprovação ou um webhook. Crie um hook com um token que você possa reconstruir depois e aguarde-o:
+
+```ts filename="workflows/refund.ts" switcher
+import { createHook } from 'workflow'
+import { refundOrder } from '@/lib/payments'
+
+export async function refundRequest(orderId: string) {
+  'use workflow'
+
+  const hook = createHook<{ approved: boolean }>({
+    token: `refund:${orderId}`,
+  })
+
+  // Pauses until the hook is resumed, without using any compute
+  const { approved } = await hook
+
+  if (approved) {
+    await issueRefund(orderId)
+  }
+}
+
+async function issueRefund(orderId: string) {
+  'use step'
+  await refundOrder(orderId)
+}
+```
+
+```js filename="workflows/refund.js" switcher
+import { createHook } from 'workflow'
+import { refundOrder } from '@/lib/payments'
+
+export async function refundRequest(orderId) {
+  'use workflow'
+
+  const hook = createHook({
+    token: `refund:${orderId}`,
+  })
+
+  // Pauses until the hook is resumed, without using any compute
+  const { approved } = await hook
+
+  if (approved) {
+    await issueRefund(orderId)
+  }
+}
+
+async function issueRefund(orderId) {
+  'use step'
+  await refundOrder(orderId)
+}
+```
+
+Retome o workflow a partir de uma Server Function com `resumeHook`. O token identifica a execução, mas não autoriza quem chama, então verifique o usuário antes:
+
+```ts filename="app/actions.ts" switcher
+'use server'
+
+import { resumeHook } from 'workflow/api'
+import { verifyAdmin } from '@/lib/auth'
+
+export async function reviewRefund(orderId: string, approved: boolean) {
+  await verifyAdmin()
+  await resumeHook(`refund:${orderId}`, { approved })
+}
+```
+
+```js filename="app/actions.js" switcher
+'use server'
+
+import { resumeHook } from 'workflow/api'
+import { verifyAdmin } from '@/lib/auth'
+
+export async function reviewRefund(orderId, approved) {
+  await verifyAdmin()
+  await resumeHook(`refund:${orderId}`, { approved })
+}
+```
+
+Para receber uma requisição HTTP de outro serviço, use um [webhook](https://workflow-sdk.dev/docs/foundations/hooks#understanding-webhooks).
+
+## Inspecionando execuções \{#inspecting-runs}
+
+O Workflow SDK registra cada execução, etapa, nova tentativa e pausa. Durante o desenvolvimento, rode `next dev` e abra o dashboard local:
+
+```bash filename="Terminal"
+npx workflow web
+```
+
+Quando você faz deploy na Vercel, as execuções aparecem no dashboard do seu projeto. Seu provedor de hospedagem pode ter um dashboard dedicado para workflows.
+
+## Deploy \{#deploying}
+
+O Workflow SDK armazena as execuções e enfileira os jobs em um backend plugável chamado World. Um World é separado do seu [adapter de deploy](/docs/app/getting-started/deploying#adapters): o adapter faz o deploy das rotas de workflow como qualquer outro Route Handler, e o World armazena as execuções e chama essas rotas quando um trabalho é enfileirado.
+
+- **Vercel**: nenhuma configuração necessária. Os workflows rodam no [Vercel Workflow](https://vercel.com/docs/workflows).
+- **Servidor Node.js ou container Docker**: ao [fazer self-hosting](/docs/app/guides/self-hosting), use o [Postgres World](https://workflow-sdk.dev/worlds/postgres). O worker dele precisa de um processo de longa duração, que você inicia a partir do [`instrumentation.ts`](/docs/app/guides/instrumentation). A rota de execução de workflow dele não tem autenticação por padrão, então [restrinja o acesso no seu ingress ou reverse proxy](https://workflow-sdk.dev/worlds/postgres#security) antes de expor o app publicamente.
+- **Plataformas serverless**: use um World cuja fila chame seu app por HTTP. Veja [Worlds](https://workflow-sdk.dev/worlds).
+
+Escolha um World com a variável de ambiente `WORKFLOW_TARGET_WORLD`. Fora da Vercel, o Workflow SDK usa o World local, a menos que você defina um. O World local mantém as execuções no sistema de arquivos do servidor e foi feito para desenvolvimento.
+
+## Próximos passos \{#next-steps}
+
+Este guia cobre o básico. Para um app completo, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow). Para saber mais, veja a [documentação do Workflow SDK](https://workflow-sdk.dev/docs):
+
+- [Workflows e etapas](https://workflow-sdk.dev/docs/foundations/workflows-and-steps)
+- [Erros e novas tentativas](https://workflow-sdk.dev/docs/foundations/errors-and-retries)
+- [Hooks e webhooks](https://workflow-sdk.dev/docs/foundations/hooks)
+- [Idempotência](https://workflow-sdk.dev/docs/foundations/idempotency)
+- [Opções de `withWorkflow`](https://workflow-sdk.dev/docs/api-reference/workflow-next/with-workflow), incluindo `basePath` e prefixos de rota
+
+{/* ia-translate: true */}

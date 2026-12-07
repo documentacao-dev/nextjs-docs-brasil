@@ -1,59 +1,59 @@
 ---
-title: How to migrate from Create React App to Next.js
+title: Como migrar do Create React App para o Next.js
 nav_title: Create React App
-description: Learn how to migrate your existing React application from Create React App to Next.js.
+description: Aprenda como migrar seu app React existente do Create React App para o Next.js.
 ---
 
-This guide will help you migrate an existing Create React App (CRA) site to Next.js.
+Este guia vai ajudar você a migrar um site existente feito com Create React App (CRA) para o Next.js.
 
-## Why Switch?
+## Por que trocar? \{#why-switch}
 
-There are several reasons why you might want to switch from Create React App to Next.js:
+Há vários motivos para trocar o Create React App pelo Next.js:
 
-### Slow initial page loading time
+### Carregamento inicial lento da página \{#slow-initial-page-loading-time}
 
-Create React App uses purely client-side rendering. Client-side only applications, also known as [single-page applications (SPAs)](/docs/app/guides/single-page-applications), often experience slow initial page loading time. This happens due to a couple of reasons:
+O Create React App usa apenas renderização no lado do cliente. Apps somente do lado do cliente, também conhecidos como [single-page applications (SPAs)](/docs/app/guides/single-page-applications), costumam ter um carregamento inicial lento. Isso acontece por alguns motivos:
 
-1. The browser needs to wait for the React code and your entire application bundle to download and run before your code is able to send requests to load data.
-2. Your application code grows with every new feature and dependency you add.
+1. O navegador precisa esperar o código do React e todo o bundle do seu app serem baixados e executados antes que o seu código consiga enviar requisições para carregar dados.
+2. O código do seu app cresce a cada nova funcionalidade e dependência que você adiciona.
 
-### No automatic code splitting
+### Sem code splitting automático \{#no-automatic-code-splitting}
 
-The previous issue of slow loading times can be somewhat mitigated with code splitting. However, if you try to do code splitting manually, you can inadvertently introduce network waterfalls. Next.js provides automatic code splitting and tree-shaking built into its router and build pipeline.
+O problema anterior de carregamento lento pode ser parcialmente amenizado com code splitting. No entanto, se você tentar fazer o code splitting manualmente, pode acabar introduzindo cascatas de requisições (network waterfalls). O Next.js oferece code splitting e tree-shaking automáticos, integrados ao seu router e ao pipeline de build.
 
-### Network waterfalls
+### Cascatas de requisições (network waterfalls) \{#network-waterfalls}
 
-A common cause of poor performance occurs when applications make sequential client-server requests to fetch data. One pattern for data fetching in a [SPA](/docs/app/guides/single-page-applications) is to render a placeholder, and then fetch data after the component has mounted. Unfortunately, a child component can only begin fetching data after its parent has finished loading its own data, resulting in a “waterfall” of requests.
+Uma causa comum de baixo desempenho acontece quando os apps fazem requisições cliente-servidor em sequência para buscar dados. Um padrão para buscar dados em uma [SPA](/docs/app/guides/single-page-applications) é renderizar um placeholder e, depois que o componente é montado, buscar os dados. Infelizmente, um componente filho só pode começar a buscar dados depois que o pai terminar de carregar os próprios dados, o que resulta em uma “cascata” de requisições.
 
-While client-side data fetching is supported in Next.js, Next.js also lets you move data fetching to the server. This often eliminates client-server waterfalls altogether.
+Embora a busca de dados no lado do cliente tenha suporte no Next.js, o Next.js também permite mover a busca de dados para o servidor. Isso costuma eliminar por completo as cascatas entre cliente e servidor.
 
-### Fast and intentional loading states
+### Estados de carregamento rápidos e intencionais \{#fast-and-intentional-loading-states}
 
-With built-in support for [streaming through React Suspense](/docs/app/getting-started/linking-and-navigating#streaming), you can define which parts of your UI load first and in what order, without creating network waterfalls.
+Com o [streaming por meio do Suspense do React](/docs/app/getting-started/linking-and-navigating#streaming) integrado, você pode definir quais partes da sua UI carregam primeiro e em qual ordem, sem criar cascatas de requisições.
 
-This enables you to build pages that are faster to load and eliminate [layout shifts](https://vercel.com/blog/how-core-web-vitals-affect-seo).
+Isso permite criar páginas que carregam mais rápido e eliminar [mudanças de layout](https://vercel.com/blog/how-core-web-vitals-affect-seo).
 
-### Choose the data fetching strategy
+### Escolha a estratégia de busca de dados \{#choose-the-data-fetching-strategy}
 
-Depending on your needs, Next.js allows you to choose your data fetching strategy on a page or component-level basis. For example, you could fetch data from your CMS and render blog posts at build time (SSG) for quick load speeds, or fetch data at request time (SSR) when necessary.
+Dependendo da sua necessidade, o Next.js permite escolher a estratégia de busca de dados por página ou por componente. Por exemplo, você pode buscar dados do seu CMS e renderizar posts do blog em tempo de build (SSG) para carregamento rápido, ou buscar dados em tempo de requisição (SSR) quando for necessário.
 
-### Proxy
+### Proxy \{#proxy}
 
-[Next.js Proxy](/docs/app/api-reference/file-conventions/proxy) allows you to run code on the server before a request is completed. For instance, you can avoid a flash of unauthenticated content by redirecting a user to a login page in the proxy for authenticated-only pages. You can also use it for features like A/B testing, experimentation, and [internationalization](/docs/app/guides/internationalization).
+O [Proxy do Next.js](/docs/app/api-reference/file-conventions/proxy) permite executar código no servidor antes de uma requisição ser concluída. Por exemplo, você pode evitar um flash de conteúdo não autenticado redirecionando o usuário para uma página de login no proxy, nas páginas que exigem autenticação. Ele também pode ser usado em recursos como testes A/B, experimentos e [internacionalização](/docs/app/guides/internationalization).
 
-### Built-in Optimizations
+### Otimizações integradas \{#built-in-optimizations}
 
-[Images](/docs/app/api-reference/components/image), [fonts](/docs/app/api-reference/components/font), and [third-party scripts](/docs/app/guides/scripts) often have a large impact on an application’s performance. Next.js includes specialized components and APIs that automatically optimize them for you.
+[Imagens](/docs/app/api-reference/components/image), [fontes](/docs/app/api-reference/components/font) e [scripts de terceiros](/docs/app/guides/scripts) costumam ter grande impacto no desempenho de um app. O Next.js inclui componentes e APIs especializadas que otimizam esses recursos automaticamente para você.
 
-## Migration Steps
+## Etapas da migração \{#migration-steps}
 
-Our goal is to get a working Next.js application as quickly as possible so that you can then adopt Next.js features incrementally. To begin with, we’ll treat your application as a purely client-side application ([SPA](/docs/app/guides/single-page-applications)) without immediately replacing your existing router. This reduces complexity and merge conflicts.
+Nosso objetivo é ter um app Next.js funcionando o quanto antes, para que você possa adotar os recursos do Next.js aos poucos. Para começar, vamos tratar seu app como um app puramente do lado do cliente ([SPA](/docs/app/guides/single-page-applications)), sem substituir imediatamente o router atual. Isso reduz a complexidade e os conflitos de merge.
 
-> **Note**: If you are using advanced CRA configurations such as a custom `homepage` field in your `package.json`, a custom service worker, or specific Babel/webpack tweaks, please see the **Additional Considerations** section at the end of this guide for tips on replicating or adapting these features in Next.js.
+> **Nota**: se você usa configurações avançadas do CRA, como um campo `homepage` personalizado no `package.json`, um service worker personalizado ou ajustes específicos de Babel/webpack, veja a seção **Considerações adicionais** no final deste guia, com dicas para replicar ou adaptar esses recursos no Next.js.
 
-### Step 1: Install the Next.js Dependency
+### Passo 1: instale a dependência do Next.js \{#step-1-install-the-nextjs-dependency}
 
-Install Next.js in your existing project:
+Instale o Next.js no seu projeto existente:
 
 ```bash package="pnpm"
 pnpm add next@latest
@@ -71,9 +71,9 @@ yarn add next@latest
 bun add next@latest
 ```
 
-### Step 2: Create the Next.js Configuration File
+### Passo 2: crie o arquivo de configuração do Next.js \{#step-2-create-the-nextjs-configuration-file}
 
-Create a `next.config.ts` at the root of your project (same level as your `package.json`). This file holds your [Next.js configuration options](/docs/app/api-reference/config/next-config-js).
+Crie um `next.config.ts` na raiz do seu projeto (no mesmo nível do `package.json`). Esse arquivo contém as [opções de configuração do Next.js](/docs/app/api-reference/config/next-config-js).
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -86,16 +86,16 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-> **Note**: Using `output: 'export'` means you’re doing a static export. You will **not** have access to server-side features like SSR or APIs. You can remove this line to leverage Next.js server features.
+> **Nota**: usar `output: 'export'` significa que você fará uma exportação estática. Você **não** terá acesso a recursos do lado do servidor, como SSR ou APIs. Você pode remover essa linha para aproveitar os recursos de servidor do Next.js.
 
-### Step 3: Create the Root Layout
+### Passo 3: crie o layout raiz \{#step-3-create-the-root-layout}
 
-A Next.js [App Router](/docs/app) application must include a [root layout](/docs/app/api-reference/file-conventions/layout#root-layout) file, which is a [React Server Component](/docs/app/getting-started/server-and-client-components) that will wrap all your pages.
+Um app [App Router](/docs/app) do Next.js precisa incluir um [arquivo de layout raiz](/docs/app/api-reference/file-conventions/layout#root-layout), que é um [React Server Component](/docs/app/getting-started/server-and-client-components) que envolve todas as suas páginas.
 
-The closest equivalent of the root layout file in a CRA application is `public/index.html`, which includes your `<html>`, `<head>`, and `<body>` tags.
+O equivalente mais próximo do arquivo de layout raiz em um app CRA é o `public/index.html`, que contém suas tags `<html>`, `<head>` e `<body>`.
 
-1. Create a new `app` directory inside your `src` folder (or at your project root if you prefer `app` at the root).
-2. Inside the `app` directory, create a `layout.tsx` (or `layout.js`) file:
+1. Crie uma nova pasta `app` dentro da pasta `src` (ou na raiz do projeto, se preferir a pasta `app` na raiz).
+2. Dentro da pasta `app`, crie um arquivo `layout.tsx` (ou `layout.js`):
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({
@@ -113,7 +113,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-Now copy the content of your old `index.html` into this `<RootLayout>` component. Replace `body div#root` (and `body noscript`) with `<div id="root">{children}</div>`.
+Agora copie o conteúdo do seu antigo `index.html` para dentro do componente `<RootLayout>`. Substitua `body div#root` (e `body noscript`) por `<div id="root">{children}</div>`.
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({
@@ -157,11 +157,11 @@ export default function RootLayout({ children }) {
 }
 ```
 
-> **Good to know**: Next.js ignores CRA’s `public/manifest.json`, additional iconography, and [testing configuration](/docs/app/guides/testing) by default. If you need these, Next.js has support with its [Metadata API](/docs/app/getting-started/metadata-and-og-images) and [Testing](/docs/app/guides/testing) setup.
+> **Bom saber**: por padrão, o Next.js ignora o `public/manifest.json` do CRA, os ícones adicionais e a [configuração de testes](/docs/app/guides/testing). Se você precisar deles, o Next.js tem suporte por meio da [Metadata API](/docs/app/getting-started/metadata-and-og-images) e da configuração de [testes](/docs/app/guides/testing).
 
-### Step 4: Metadata
+### Passo 4: metadados \{#step-4-metadata}
 
-Next.js automatically includes the `<meta charset="UTF-8" />` and `<meta name="viewport" content="width=device-width, initial-scale=1" />` tags, so you can remove them from `<head>`:
+O Next.js inclui automaticamente as tags `<meta charset="UTF-8" />` e `<meta name="viewport" content="width=device-width, initial-scale=1" />`, então você pode removê-las do `<head>`:
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({
@@ -201,7 +201,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-Any [metadata files](/docs/app/getting-started/metadata-and-og-images#file-based-metadata) such as `favicon.ico`, `icon.png`, `robots.txt` are automatically added to the application `<head>` tag as long as you have them placed into the top level of the `app` directory. After moving [all supported files](/docs/app/getting-started/metadata-and-og-images#file-based-metadata) into the `app` directory you can safely delete their `<link>` tags:
+Qualquer [arquivo de metadados](/docs/app/getting-started/metadata-and-og-images#file-based-metadata), como `favicon.ico`, `icon.png` ou `robots.txt`, é adicionado automaticamente à tag `<head>` do app desde que esteja no nível superior da pasta `app`. Depois de mover [todos os arquivos aceitos](/docs/app/getting-started/metadata-and-og-images#file-based-metadata) para a pasta `app`, você pode apagar com segurança as tags `<link>` correspondentes:
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({
@@ -239,7 +239,7 @@ export default function RootLayout({ children }) {
 }
 ```
 
-Finally, Next.js can manage your last `<head>` tags with the [Metadata API](/docs/app/getting-started/metadata-and-og-images). Move your final metadata info into an exported [`metadata` object](/docs/app/api-reference/functions/generate-metadata#metadata-object):
+Por fim, o Next.js pode gerenciar as últimas tags `<head>` com a [Metadata API](/docs/app/getting-started/metadata-and-og-images). Mova as informações finais de metadados para um [objeto `metadata`](/docs/app/api-reference/functions/generate-metadata#metadata-object) exportado:
 
 ```tsx filename="app/layout.tsx" switcher
 import type { Metadata } from 'next'
@@ -281,13 +281,13 @@ export default function RootLayout({ children }) {
 }
 ```
 
-With the above changes, you shifted from declaring everything in your `index.html` to using Next.js' convention-based approach built into the framework ([Metadata API](/docs/app/getting-started/metadata-and-og-images)). This approach enables you to more easily improve your SEO and web shareability of your pages.
+Com as mudanças acima, você deixou de declarar tudo no `index.html` e passou a usar a abordagem baseada em convenções do Next.js, integrada ao framework ([Metadata API](/docs/app/getting-started/metadata-and-og-images)). Essa abordagem facilita melhorar o SEO e a forma como as páginas são compartilhadas na web.
 
-### Step 5: Styles
+### Passo 5: estilos \{#step-5-styles}
 
-Like CRA, Next.js supports [CSS Modules](/docs/app/getting-started/css#css-modules) out of the box. It also supports [global CSS imports](/docs/app/getting-started/css#global-css).
+Assim como o CRA, o Next.js oferece suporte a [CSS Modules](/docs/app/getting-started/css#css-modules) de forma nativa. Ele também oferece suporte a [importações de CSS global](/docs/app/getting-started/css#global-css).
 
-If you have a global CSS file, import it into your `app/layout.tsx`:
+Se você tiver um arquivo CSS global, importe-o no seu `app/layout.tsx`:
 
 ```tsx filename="app/layout.tsx" switcher
 import '../index.css'
@@ -312,15 +312,15 @@ export default function RootLayout({
 }
 ```
 
-If you're using Tailwind CSS, see our [installation docs](/docs/app/getting-started/css#tailwind-css).
+Se você usa Tailwind CSS, veja a nossa [documentação de instalação](/docs/app/getting-started/css#tailwind-css).
 
-### Step 6: Create the Entrypoint Page
+### Passo 6: crie a página de entrada \{#step-6-create-the-entrypoint-page}
 
-Create React App uses `src/index.tsx` (or `index.js`) as the entry point. In Next.js (App Router), each folder inside the `app` directory corresponds to a route, and each folder should have a `page.tsx`.
+O Create React App usa `src/index.tsx` (ou `index.js`) como ponto de entrada. No Next.js (App Router), cada pasta dentro da pasta `app` corresponde a uma rota, e cada pasta deve ter um `page.tsx`.
 
-Since we want to keep the app as an SPA for now and intercept **all** routes, we’ll use an [optional catch-all route](/docs/app/api-reference/file-conventions/dynamic-routes#optional-catch-all-segments).
+Como queremos manter o app como SPA por enquanto e interceptar **todas** as rotas, vamos usar uma [rota catch-all opcional](/docs/app/api-reference/file-conventions/dynamic-routes#optional-catch-all-segments).
 
-1. **Create a `[[...slug]]` directory inside `app`.**
+1. **Crie uma pasta `[[...slug]]` dentro de `app`.**
 
 ```bash
 app
@@ -329,7 +329,7 @@ app
  ┣ layout.tsx
 ```
 
-2. **Add the following to `page.tsx`**:
+2. **Adicione o seguinte ao `page.tsx`**:
 
 ```tsx filename="app/[[...slug]]/page.tsx" switcher
 export function generateStaticParams() {
@@ -351,13 +351,13 @@ export default function Page() {
 }
 ```
 
-This tells Next.js to generate a single route for the empty slug (`/`), effectively mapping **all** routes to the same page. This page is a [Server Component](/docs/app/getting-started/server-and-client-components), prerendered into static HTML.
+Isso diz ao Next.js para gerar uma única rota para o slug vazio (`/`), mapeando efetivamente **todas** as rotas para a mesma página. Essa página é um [Server Component](/docs/app/getting-started/server-and-client-components), com prerendering para HTML estático.
 
-### Step 7: Add a Client-Only Entrypoint
+### Passo 7: adicione um ponto de entrada somente do cliente \{#step-7-add-a-client-only-entrypoint}
 
-Next, we’ll embed your CRA’s root App component inside a [Client Component](/docs/app/getting-started/server-and-client-components) so that all logic remains client-side. If this is your first time using Next.js, it's worth knowing that Client Components (by default) are still prerendered on the server. You can think about them as having the additional capability of running client-side JavaScript.
+Em seguida, vamos incorporar o componente App raiz do seu CRA dentro de um [Client Component](/docs/app/getting-started/server-and-client-components), para que toda a lógica continue no cliente. Se esta é sua primeira vez usando o Next.js, vale saber que os Client Components (por padrão) ainda passam por prerendering no servidor. Você pode pensar neles como componentes com a capacidade extra de executar JavaScript no cliente.
 
-Create a `client.tsx` (or `client.js`) in `app/[[...slug]]/`:
+Crie um `client.tsx` (ou `client.js`) em `app/[[...slug]]/`:
 
 ```tsx filename="app/[[...slug]]/client.tsx" switcher
 'use client'
@@ -383,10 +383,10 @@ export function ClientOnly() {
 }
 ```
 
-- The `'use client'` directive makes this file a **Client Component**.
-- The `dynamic` import with `ssr: false` disables server-side rendering for the `<App />` component, making it truly client-only (SPA).
+- A diretiva `'use client'` transforma este arquivo em um **Client Component**.
+- A importação com `dynamic` e `ssr: false` desabilita a renderização no servidor para o componente `<App />`, tornando-o realmente somente do cliente (SPA).
 
-Now update your `page.tsx` (or `page.js`) to use your new component:
+Agora atualize seu `page.tsx` (ou `page.js`) para usar o novo componente:
 
 ```tsx filename="app/[[...slug]]/page.tsx" switcher
 import { ClientOnly } from './client'
@@ -412,9 +412,9 @@ export default function Page() {
 }
 ```
 
-### Step 8: Update Static Image Imports
+### Passo 8: atualize as importações de imagens estáticas \{#step-8-update-static-image-imports}
 
-In CRA, importing an image file returns its public URL as a string:
+No CRA, importar um arquivo de imagem retorna a URL pública dele como uma string:
 
 ```tsx
 import image from './img.png'
@@ -424,13 +424,13 @@ export default function App() {
 }
 ```
 
-With Next.js, static image imports return an object. The object can then be used directly with the Next.js [`<Image>` component](/docs/app/api-reference/components/image), or you can use the object's `src` property with your existing `<img>` tag.
+No Next.js, importações de imagens estáticas retornam um objeto. Esse objeto pode ser usado diretamente com o componente [`<Image>`](/docs/app/api-reference/components/image) do Next.js, ou você pode usar a propriedade `src` do objeto com a sua tag `<img>` atual.
 
-The `<Image>` component has the added benefits of [automatic image optimization](/docs/app/api-reference/components/image). The `<Image>` component automatically sets the `width` and `height` attributes of the resulting `<img>` based on the image's dimensions. This prevents layout shifts when the image loads. However, this can cause issues if your app contains images with only one of their dimensions being styled without the other styled to `auto`. When not styled to `auto`, the dimension will default to the `<img>` dimension attribute's value, which can cause the image to appear distorted.
+O componente `<Image>` tem o benefício extra de [otimização automática de imagens](/docs/app/api-reference/components/image). Ele define automaticamente os atributos `width` e `height` do `<img>` resultante, com base nas dimensões da imagem. Isso evita mudanças de layout quando a imagem carrega. No entanto, isso pode causar problemas se o seu app tiver imagens com apenas uma das dimensões estilizada, sem que a outra esteja definida como `auto`. Quando não estiver definida como `auto`, a dimensão usa o valor do atributo de dimensão do `<img>`, o que pode deixar a imagem distorcida.
 
-Keeping the `<img>` tag will reduce the amount of changes in your application and prevent the above issues. You can then optionally later migrate to the `<Image>` component to take advantage of optimizing images by [configuring a loader](/docs/app/api-reference/components/image#loader), or moving to the default Next.js server which has automatic image optimization.
+Manter a tag `<img>` reduz a quantidade de mudanças no seu app e evita os problemas acima. Depois, se quiser, você pode migrar para o componente `<Image>` para aproveitar a otimização de imagens, [configurando um loader](/docs/app/api-reference/components/image#loader), ou passando para o servidor padrão do Next.js, que tem otimização automática de imagens.
 
-**Convert absolute import paths for images imported from `/public` into relative imports:**
+**Converta importações com caminho absoluto de imagens da pasta `/public` em importações relativas:**
 
 ```tsx
 // Before
@@ -440,7 +440,7 @@ import logo from '/logo.png'
 import logo from '../public/logo.png'
 ```
 
-**Pass the image `src` property instead of the whole image object to your `<img>` tag:**
+**Passe a propriedade `src` da imagem, em vez do objeto inteiro, para a sua tag `<img>`:**
 
 ```tsx
 // Before
@@ -450,19 +450,19 @@ import logo from '../public/logo.png'
 <img src={logo.src} />
 ```
 
-Alternatively, you can reference the public URL for the image asset based on the filename. For example, `public/logo.png` will serve the image at `/logo.png` for your application, which would be the `src` value.
+Como alternativa, você pode referenciar a URL pública do arquivo de imagem com base no nome do arquivo. Por exemplo, `public/logo.png` serve a imagem em `/logo.png` no seu app, que seria o valor de `src`.
 
-> **Warning:** If you're using TypeScript, you might encounter type errors when accessing the `src` property. To fix them, you need to add `next-env.d.ts` to the [`include` array](https://www.typescriptlang.org/tsconfig#include) of your `tsconfig.json` file. Next.js will automatically generate this file when you run your application on step 9.
+> **Aviso:** se você usa TypeScript, pode encontrar erros de tipo ao acessar a propriedade `src`. Para corrigi-los, adicione o `next-env.d.ts` ao array [`include`](https://www.typescriptlang.org/tsconfig#include) do seu `tsconfig.json`. O Next.js gera esse arquivo automaticamente quando você executa seu app no passo 9.
 
-### Step 9: Migrate Environment Variables
+### Passo 9: migre as variáveis de ambiente \{#step-9-migrate-environment-variables}
 
-Next.js supports [environment variables](/docs/app/guides/environment-variables) similarly to CRA but **requires** a `NEXT_PUBLIC_` prefix for any variable you want to expose in the browser.
+O Next.js oferece suporte a [variáveis de ambiente](/docs/app/guides/environment-variables) de forma semelhante ao CRA, mas **exige** o prefixo `NEXT_PUBLIC_` em qualquer variável que você queira expor no navegador.
 
-The main difference is the prefix used to expose environment variables on the client-side. Change all environment variables with the `REACT_APP_` prefix to `NEXT_PUBLIC_`.
+A principal diferença é o prefixo usado para expor variáveis de ambiente no lado do cliente. Troque todas as variáveis de ambiente com o prefixo `REACT_APP_` por `NEXT_PUBLIC_`.
 
-### Step 10: Update Scripts in `package.json`
+### Passo 10: atualize os scripts no `package.json` \{#step-10-update-scripts-in-packagejson}
 
-Update your `package.json` scripts to use Next.js commands. Also, add `.next` and `next-env.d.ts` to your `.gitignore`:
+Atualize os scripts do seu `package.json` para usar os comandos do Next.js. Além disso, adicione `.next` e `next-env.d.ts` ao seu `.gitignore`:
 
 ```json filename="package.json"
 {
@@ -480,7 +480,7 @@ Update your `package.json` scripts to use Next.js commands. Also, add `.next` an
 next-env.d.ts
 ```
 
-Now you can run:
+Agora você pode executar:
 
 ```bash package="pnpm"
 pnpm dev
@@ -498,23 +498,23 @@ yarn dev
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). You should see your application now running on Next.js (in SPA mode).
+Abra [http://localhost:3000](http://localhost:3000). Você deve ver seu app rodando no Next.js (em modo SPA).
 
-### Step 11: Clean Up
+### Passo 11: limpeza \{#step-11-clean-up}
 
-You can now remove artifacts that are specific to Create React App:
+Agora você pode remover os artefatos específicos do Create React App:
 
 - `public/index.html`
 - `src/index.tsx`
 - `src/react-app-env.d.ts`
-- The `reportWebVitals` setup
-- The `react-scripts` dependency (uninstall it from `package.json`)
+- A configuração do `reportWebVitals`
+- A dependência `react-scripts` (desinstale-a do `package.json`)
 
-## Additional Considerations
+## Considerações adicionais \{#additional-considerations}
 
-### Using a Custom `homepage` in CRA
+### Usando um `homepage` personalizado no CRA \{#using-a-custom-homepage-in-cra}
 
-If you used the `homepage` field in your CRA `package.json` to serve the app under a specific subpath, you can replicate that in Next.js using the [`basePath` configuration](/docs/app/api-reference/config/next-config-js/basePath) in `next.config.ts`:
+Se você usava o campo `homepage` no `package.json` do CRA para servir o app em um subcaminho específico, pode replicar isso no Next.js usando a [configuração `basePath`](/docs/app/api-reference/config/next-config-js/basePath) no `next.config.ts`:
 
 ```ts filename="next.config.ts"
 import { NextConfig } from 'next'
@@ -527,19 +527,19 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-### Handling a Custom `Service Worker`
+### Lidando com um `Service Worker` personalizado \{#handling-a-custom-service-worker}
 
-If you used CRA’s service worker (e.g., `serviceWorker.js` from `create-react-app`), you can register this service worker using the following syntax:
+Se você usava o service worker do CRA (por exemplo, o `serviceWorker.js` do `create-react-app`), pode registrá-lo com a seguinte sintaxe:
 
 ```ts
 await navigator.serviceWorker.register(new URL('../serviceWorker.js', import.meta.url), ...)
 ```
 
-Learn more about how to create [Progressive Web Applications (PWAs)](/docs/app/guides/progressive-web-apps) with Next.js.
+Saiba mais sobre como criar [Progressive Web Applications (PWAs)](/docs/app/guides/progressive-web-apps) com o Next.js.
 
-### Proxying API Requests
+### Fazendo proxy de requisições de API \{#proxying-api-requests}
 
-If your CRA app used the `proxy` field in `package.json` to forward requests to a backend server, you can replicate this with [Next.js rewrites](/docs/app/api-reference/config/next-config-js/rewrites) in `next.config.ts`:
+Se o seu app CRA usava o campo `proxy` do `package.json` para encaminhar requisições a um servidor de backend, você pode replicar isso com [rewrites do Next.js](/docs/app/api-reference/config/next-config-js/rewrites) no `next.config.ts`:
 
 ```ts filename="next.config.ts"
 import { NextConfig } from 'next'
@@ -556,9 +556,9 @@ const nextConfig: NextConfig = {
 }
 ```
 
-### Custom Webpack
+### Webpack personalizado \{#custom-webpack}
 
-If you had a custom webpack or Babel configuration in CRA, you can extend Next.js’s config in `next.config.ts`:
+Se você tinha uma configuração personalizada de webpack ou Babel no CRA, pode estender a configuração do Next.js no `next.config.ts`:
 
 ```ts filename="next.config.ts"
 import { NextConfig } from 'next'
@@ -573,11 +573,11 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-> **Note**: This will require using Webpack by adding `--webpack` to your `dev` script.
+> **Nota**: isso exige o uso do webpack, adicionando `--webpack` ao seu script `dev`.
 
-### TypeScript Setup
+### Configuração do TypeScript \{#typescript-setup}
 
-Next.js automatically sets up TypeScript if you have a `tsconfig.json`. Make sure `next-env.d.ts` is listed in your `tsconfig.json` `include` array:
+O Next.js configura o TypeScript automaticamente se você tiver um `tsconfig.json`. Confira se o `next-env.d.ts` está listado no array `include` do seu `tsconfig.json`:
 
 ```json
 {
@@ -585,33 +585,35 @@ Next.js automatically sets up TypeScript if you have a `tsconfig.json`. Make sur
 }
 ```
 
-## Bundler Compatibility
+## Compatibilidade com bundlers \{#bundler-compatibility}
 
-Create React App uses webpack for bundling. Next.js now defaults to [Turbopack](/docs/app/api-reference/config/next-config-js/turbopack) for faster local development:
+O Create React App usa webpack para fazer o bundle. O Next.js agora usa o [Turbopack](/docs/app/api-reference/config/next-config-js/turbopack) por padrão para um desenvolvimento local mais rápido:
 
 ```bash
 next dev  # Uses Turbopack by default
 ```
 
-To use Webpack instead (similar to CRA):
+Para usar o webpack no lugar (semelhante ao CRA):
 
 ```bash
 next dev --webpack
 ```
 
-You can still provide a [custom webpack configuration](/docs/app/api-reference/config/next-config-js/webpack) if you need to migrate advanced webpack settings from CRA.
+Você ainda pode usar uma [configuração personalizada de webpack](/docs/app/api-reference/config/next-config-js/webpack) se precisar migrar configurações avançadas de webpack do CRA.
 
-## Next Steps
+## Próximos passos \{#next-steps}
 
-If everything worked, you now have a functioning Next.js application running as a single-page application. You aren’t yet leveraging Next.js features like server-side rendering or file-based routing, but you can now do so incrementally:
+Se tudo deu certo, você agora tem um app Next.js funcionando como single-page application. Você ainda não está usando recursos do Next.js, como renderização no servidor ou roteamento baseado em arquivos, mas pode adotá-los aos poucos:
 
-- **Migrate from React Router** to the [Next.js App Router](/docs/app) for:
-  - Automatic code splitting
-  - [Streaming server rendering](/docs/app/api-reference/file-conventions/loading)
+- **Migre do React Router** para o [App Router do Next.js](/docs/app) para obter:
+  - Code splitting automático
+  - [Renderização no servidor com streaming](/docs/app/api-reference/file-conventions/loading)
   - [React Server Components](/docs/app/getting-started/server-and-client-components)
-- **Optimize images** with the [`<Image>` component](/docs/app/api-reference/components/image)
-- **Optimize fonts** with [`next/font`](/docs/app/api-reference/components/font)
-- **Optimize third-party scripts** with the [`<Script>` component](/docs/app/guides/scripts)
-- **Enable ESLint** with Next.js [recommended rules](/docs/app/api-reference/config/eslint#setup-eslint)
+- **Otimize imagens** com o [componente `<Image>`](/docs/app/api-reference/components/image)
+- **Otimize fontes** com o [`next/font`](/docs/app/api-reference/components/font)
+- **Otimize scripts de terceiros** com o [componente `<Script>`](/docs/app/guides/scripts)
+- **Ative o ESLint** com as [regras recomendadas](/docs/app/api-reference/config/eslint#setup-eslint) do Next.js
 
-> **Note**: Using a static export (`output: 'export'`) [does not currently support](https://github.com/vercel/next.js/issues/54393) the `useParams` hook or other server features. To use all Next.js features, remove `output: 'export'` from your `next.config.ts`.
+> **Nota**: usar uma exportação estática (`output: 'export'`) [ainda não oferece suporte](https://github.com/vercel/next.js/issues/54393) ao hook `useParams` nem a outros recursos de servidor. Para usar todos os recursos do Next.js, remova `output: 'export'` do seu `next.config.ts`.
+
+{/* ia-translate: true */}

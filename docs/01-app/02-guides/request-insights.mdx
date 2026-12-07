@@ -1,0 +1,101 @@
+---
+title: Diagnosticando requisições lentas em desenvolvimento com Request Insights
+nav_title: Request Insights
+description: Descubra o que atrasa as respostas do servidor durante o desenvolvimento com Request Insights.
+version: experimental
+related:
+  links:
+    - app/api-reference/cli/next
+---
+
+Request Insights mostra onde o tempo é gasto conforme seu app Next.js processa requisições em desenvolvimento. Ele registra uma linha do tempo para cada requisição do App Router concluída, incluindo compilação, carregamento de módulos, busca de dados e renderização.
+
+Este guia percorre um fluxo típico de auditoria de desempenho que você pode aplicar no seu próprio app.
+
+## Exemplo \{#example}
+
+Suponha que uma requisição para `/reports` leve vários segundos. Vamos encontrá-la no overlay de desenvolvimento e inspecionar a linha do tempo.
+
+### Passo 1: reproduza a requisição lenta \{#step-1-reproduce-the-slow-request}
+
+Ative o Request Insights no `next.config.ts` e depois inicie o dev server:
+
+```ts filename="next.config.ts" switcher
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  experimental: {
+    requestInsights: true,
+  },
+}
+
+export default nextConfig
+```
+
+```js filename="next.config.js" switcher
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  experimental: {
+    requestInsights: true,
+  },
+}
+
+module.exports = nextConfig
+```
+
+Esta opção habilita tanto o painel **Request Insights** no overlay de desenvolvimento quanto a CLI `next experimental-request-insights`. Se o dev server já estiver rodando, reinicie-o antes de continuar.
+
+Abra `http://localhost:3000/reports` e reproduza a lentidão. O dev server mantém até 500 requisições concluídas na memória, incluindo as requisições de página RSC e HTML mais recentes, até ser reiniciado.
+
+### Passo 2: encontre a requisição no overlay \{#step-2-find-the-request-in-the-overlay}
+
+Abra as ferramentas de desenvolvimento do Next.js no navegador e selecione **Request Insights**. O painel lista as requisições concluídas com sua rota, duração, tipo e status.
+
+Selecione a requisição `/reports` que levou vários segundos. Use a rota, a duração, o tipo e o status para distingui-la das outras requisições feitas durante o carregamento da página.
+
+### Passo 3: inspecione a linha do tempo da requisição \{#step-3-inspect-the-request-timeline}
+
+Ao selecionar uma requisição, abrem-se a visão geral, o trace e as buscas registradas. O trace posiciona cada operação na linha do tempo da requisição e mostra sua duração. Os spans podem se sobrepor ou conter outros spans, então use a posição e o aninhamento deles para diferenciar trabalho aninhado de atrasos separados. Cada busca também mostra sua URL, o status do cache e a duração.
+
+Neste exemplo, `ResolveMetadata.generateMetadata` contém uma busca de `/metadata` de 3,53 segundos e ocupa 3,54 segundos dos 3,65 segundos da requisição. Compilação e renderização são concluídas em milissegundos, então não explicam a lentidão. O próximo passo é inspecionar o `generateMetadata` e os dados que ele aguarda.
+
+<Image
+  alt="Request Insights destacando uma busca de metadata de 3,53 segundos"
+  srcLight="/docs/light/request-insights-slow-request.png"
+  srcDark="/docs/dark/request-insights-slow-request.png"
+  width="1954"
+  height="880"
+/>
+
+### Passo 4: inspecione requisições pela linha de comando \{#step-4-inspect-requests-from-the-command-line}
+
+O Request Insights também oferece uma CLI para fluxos no terminal e automação. Liste as requisições de uma rota:
+
+```bash
+next experimental-request-insights list --route /reports
+```
+
+Para inspecionar a concorrência em ordem cronológica, inclua os horários relativos de início e fim:
+
+```bash
+next experimental-request-insights list --sort start
+```
+
+Depois, inspecione a requisição correspondente usando o ID completo ou um prefixo sem ambiguidade:
+
+```bash
+next experimental-request-insights get 4f83d912
+```
+
+Adicione `--json` ao `get` para obter a requisição completa com os atributos dos spans, ou ao `list` para resumos legíveis por máquina. Se a descoberta automática do servidor falhar, passe a origem ativa com `--url http://localhost:3000`.
+
+## Próximos passos \{#next-steps}
+
+Agora você pode inspecionar uma requisição lenta de desenvolvimento no overlay e usar a CLI para fluxos no terminal ou automação.
+
+Em seguida, aprenda a:
+
+- Usar as [opções da CLI `next experimental-request-insights`](/docs/app/api-reference/cli/next#next-experimental-request-insights-options).
+- [Depurar um app Next.js](/docs/app/guides/debugging).
+
+{/* ia-translate: true */}

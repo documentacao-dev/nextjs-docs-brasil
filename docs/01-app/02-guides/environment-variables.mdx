@@ -296,6 +296,7 @@ Por exemplo, se `NODE_ENV` for `development` e você definir uma variável tanto
 
 - Se você usa o [diretório `/src`](/docs/app/api-reference/file-conventions/src-folder), os arquivos `.env.*` devem continuar na raiz do projeto.
 - Se a variável de ambiente `NODE_ENV` não estiver definida, o Next.js atribui automaticamente `development` ao executar o comando `next dev`, ou `production` em todos os outros comandos.
+- Se `NODE_ENV` estiver definido como `development` ao executar `next build`, o build falha, a menos que você opte por um build de desenvolvimento. Veja [`NODE_ENV` não padrão](/docs/messages/non-standard-node-env).
 
 ## Histórico de versões \{#version-history}
 

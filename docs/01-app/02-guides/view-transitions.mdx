@@ -1,72 +1,72 @@
 ---
-title: Designing view transitions
-description: Learn how to use view transitions to communicate meaning during navigation, loading, and content changes in a Next.js app.
+title: Projetando view transitions
+description: Aprenda a usar view transitions para comunicar significado durante navegação, carregamento e mudanças de conteúdo em um app Next.js.
 nav_title: View transitions
 ---
 
-In web apps, route changes replace the entire page at once. One set of elements disappears, another appears, with no visual connection between them. A user selects a photo thumbnail to view it in detail on another page. They are the same image, but nothing on screen communicates that.
+Em apps web, mudanças de rota substituem a página inteira de uma vez. Um conjunto de elementos some, outro aparece, sem nenhuma conexão visual entre eles. Um usuário seleciona a miniatura de uma foto para vê-la em detalhes em outra página. É a mesma imagem, mas nada na tela comunica isso.
 
-Apps that need these transitions typically rely on complex animation libraries that manage mount/unmount lifecycles, track element positions across routes, and coordinate timing manually, to animate how elements enter, exit, and move between states.
+Apps que precisam dessas transições costumam depender de bibliotecas de animação complexas, que gerenciam o ciclo de montagem e desmontagem, acompanham a posição dos elementos entre as rotas e coordenam o tempo manualmente, para animar como os elementos entram, saem e se movem entre estados.
 
-React's `<ViewTransition>` component integrates with the browser's [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) to handle this declaratively. You name the elements that should persist, and the browser animates between their old and new positions.
+O componente `<ViewTransition>` do React se integra à [View Transitions API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API) do navegador para fazer isso de forma declarativa. Você dá nome aos elementos que devem persistir, e o navegador anima entre as posições antiga e nova.
 
-This guide walks through four patterns that cover the most common cases: morphing shared elements, animating loading states, adding directional navigation, and crossfading content within the same route.
+Este guia percorre quatro padrões que cobrem os casos mais comuns: morph de elementos compartilhados, animação de estados de carregamento, navegação com direção e crossfade de conteúdo dentro da mesma rota.
 
-## Add view transitions with an agent
+## Adicione view transitions com um agente \{#add-view-transitions-with-an-agent}
 
-The [`vercel-react-view-transitions`](https://skills.sh/vercel-labs/agent-skills/vercel-react-view-transitions) skill teaches a coding agent the patterns in this guide, plus the CSS recipes and troubleshooting for applying them to an existing app.
+A skill [`vercel-react-view-transitions`](https://skills.sh/vercel-labs/agent-skills/vercel-react-view-transitions) ensina um agente de código os padrões deste guia, além das receitas de CSS e da solução de problemas para aplicá-los em um app existente.
 
-Install the skill:
+Instale a skill:
 
 ```bash filename="Terminal"
 npx skills add vercel-labs/agent-skills --skill vercel-react-view-transitions
 ```
 
-Then prompt the agent with something like:
+Depois, peça ao agente algo como:
 
 ```prompt
 Add view transitions to this app using the vercel-react-view-transitions skill.
 ```
 
-Or prompt for a specific transition, such as:
+Ou peça uma transição específica, como:
 
-- Morphing a thumbnail into a hero image
-- Sliding between routes forward and back
-- Crossfading content within the same route
+- Transformar uma miniatura em imagem de destaque
+- Deslizar entre rotas para frente e para trás
+- Fazer crossfade de conteúdo dentro da mesma rota
 
-To apply the patterns yourself, follow the walkthrough below.
+Para aplicar os padrões por conta própria, siga o passo a passo abaixo.
 
-## Example
+## Exemplo \{#example}
 
-As an example, we'll build a photography gallery called _Frames_.
+Como exemplo, vamos construir uma galeria de fotografia chamada _Frames_.
 
-We'll start by morphing a thumbnail into a hero image (shared elements), then animate the loading skeleton into real content (Suspense reveals), add directional slides for forward and back navigation (route transitions), and finish with crossfades for switching between photographer tabs (same-route transitions).
+Vamos começar transformando uma miniatura em imagem de destaque (elementos compartilhados), depois animar o skeleton de carregamento até virar conteúdo real (revelações do Suspense), adicionar slides direcionais para navegação para frente e para trás (transições de rota) e terminar com crossfades para trocar de abas de fotógrafos (transições na mesma rota).
 
-You can find the resources used in this example here:
+Você pode encontrar os recursos usados neste exemplo aqui:
 
 - [Demo](https://react-view-transitions-demo.labs.vercel.dev)
-- [Code](https://github.com/nextjs/react-view-transitions-demo)
+- [Código](https://github.com/nextjs/react-view-transitions-demo)
 
-View transitions work in the App Router with no configuration. React 19.3 includes the `<ViewTransition>` component and `addTransitionType` API used in this guide.
+View transitions funcionam no App Router sem nenhuma configuração. O React 19.3 inclui o componente `<ViewTransition>` e a API `addTransitionType`, usados neste guia.
 
 > [!NOTE]
-> React's integration uses newer View Transitions API features (transition types and `view-transition-class`), available in Chromium 125+ and recent Safari and Firefox versions. Some animations may behave differently in Safari. Without browser support, your application works normally; the transitions do not animate.
+> A integração do React usa recursos mais novos da View Transitions API (tipos de transição e `view-transition-class`), disponíveis no Chromium 125+ e em versões recentes do Safari e do Firefox. Algumas animações podem se comportar de forma diferente no Safari. Sem suporte do navegador, seu app funciona normalmente; as transições não são animadas.
 
-Import the `ViewTransition` component from React:
+Importe o componente `ViewTransition` do React:
 
 ```tsx
 import { ViewTransition } from 'react'
 ```
 
-`<ViewTransition>` animations are activated by [Transitions](https://react.dev/reference/react/useTransition), [`<Suspense>`](https://react.dev/reference/react/Suspense), and [`useDeferredValue`](https://react.dev/reference/react/useDeferredValue). Regular `setState` calls do not trigger them. In Next.js, navigations with `<Link>`, `router.push()`, and `router.replace()` are transitions, so `<ViewTransition>` animations activate automatically. [Browser history navigation](#browser-history-navigation) does not trigger these animations.
+As animações de `<ViewTransition>` são ativadas por [Transitions](https://react.dev/reference/react/useTransition), [`<Suspense>`](https://react.dev/reference/react/Suspense) e [`useDeferredValue`](https://react.dev/reference/react/useDeferredValue). Chamadas comuns de `setState` não as disparam. No Next.js, navegações com `<Link>`, `router.push()` e `router.replace()` são transitions, então as animações de `<ViewTransition>` são ativadas automaticamente. [A navegação pelo histórico do navegador](#browser-history-navigation) não dispara essas animações.
 
-### Step 1: Morph a thumbnail into a hero image
+### Passo 1: transforme uma miniatura em imagem de destaque \{#step-1-morph-a-thumbnail-into-a-hero-image}
 
-The gallery displays photos in a grid. Clicking a photo opens a detail page with a larger version of the same image. Without transitions, the thumbnail disappears and the hero appears. Nothing connects them visually. The user has to scan the detail page to confirm they clicked the right photo.
+A galeria exibe as fotos em uma grade. Ao clicar em uma foto, abre uma página de detalhes com uma versão maior da mesma imagem. Sem transições, a miniatura desaparece e a imagem de destaque aparece. Nada as conecta visualmente. O usuário precisa examinar a página de detalhes para confirmar que clicou na foto certa.
 
-In motion design, when an object persists across a cut, it communicates continuity. The viewer understands they are looking at the same thing, not a replacement. This is the most important transition pattern: **shared element morphing**.
+No design de movimento, quando um objeto persiste através de um corte, ele comunica continuidade. O espectador entende que está olhando para a mesma coisa, e não para uma substituição. Este é o padrão de transição mais importante: **morph de elementos compartilhados**.
 
-Wrap both the grid thumbnail and the detail hero in `<ViewTransition>` with the same `name`:
+Envolva tanto a miniatura da grade quanto a imagem de destaque da página de detalhes em `<ViewTransition>` com o mesmo `name`:
 
 ```tsx filename="components/photo-grid.tsx"
 import { ViewTransition } from 'react'
@@ -105,15 +105,15 @@ async function PhotoContent({ id }) {
 }
 ```
 
-The `name` prop creates identity. React finds elements with the same name on the old and new pages, then animates between their size and position automatically. No additional props are needed for the morph to work.
+A prop `name` cria identidade. O React encontra os elementos com o mesmo nome nas páginas antiga e nova e então anima entre o tamanho e a posição deles automaticamente. Não são necessárias props adicionais para o morph funcionar.
 
-If we click a thumbnail now, the image scales and repositions from its grid cell to the hero slot. Returning to the gallery with a `<Link href="/">` reverses the morph. The user sees one object moving, not two objects swapping.
+Se clicarmos em uma miniatura agora, a imagem muda de escala e se reposiciona da célula da grade até o espaço da imagem de destaque. Voltar para a galeria com um `<Link href="/">` faz o morph no sentido inverso. O usuário vê um único objeto se movendo, e não dois objetos trocando de lugar.
 
-The morph plays when the destination content renders in the same commit as the navigation, which is the case with prefetched (cached) pages. If the destination suspends into a fallback first, no pair forms, and the content animates with its enter animation instead when it arrives.
+O morph acontece quando o conteúdo de destino é renderizado no mesmo commit da navegação, que é o caso de páginas com prefetch (em cache). Se o destino suspender e mostrar um fallback primeiro, nenhum par se forma, e o conteúdo é animado com sua animação de entrada quando chegar.
 
-#### Customizing the morph animation
+#### Personalizando a animação de morph \{#customizing-the-morph-animation}
 
-The morph works without any CSS. To customize it, add `share="morph"` together with `default="none"`. The `share` prop assigns the `morph` class to the view transition, which you can target with CSS pseudo-elements. For example, to soften the morph mid-flight with a [`blur`](https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/blur) keyframe:
+O morph funciona sem nenhum CSS. Para personalizá-lo, adicione `share="morph"` junto com `default="none"`. A prop `share` atribui a classe `morph` à view transition, que você pode direcionar com pseudo-elementos CSS. Por exemplo, para suavizar o morph no meio do caminho com um keyframe de [`blur`](https://developer.mozilla.org/en-US/docs/Web/CSS/filter-function/blur):
 
 ```tsx
 <ViewTransition name={`photo-${photo.id}`} share="morph" default="none">
@@ -121,7 +121,7 @@ The morph works without any CSS. To customize it, add `share="morph"` together w
 </ViewTransition>
 ```
 
-Add the same props to both Step 1 snippets (`photo-grid.tsx` and `photo-content.tsx`). `default="none"` keeps each named image from running its own crossfade on every unrelated transition. Without it, every named `<ViewTransition>` animates whenever any transition runs on the page. When you add `default="none"` to a named pair, keep the explicit `share`. With `default="none"` and no `share` prop, the pair silently stops morphing.
+Adicione as mesmas props aos dois trechos do Passo 1 (`photo-grid.tsx` e `photo-content.tsx`). `default="none"` impede que cada imagem nomeada execute seu próprio crossfade em toda transição não relacionada. Sem ele, todo `<ViewTransition>` nomeado é animado sempre que qualquer transição roda na página. Ao adicionar `default="none"` a um par nomeado, mantenha a prop `share` explícita. Com `default="none"` e sem a prop `share`, o par deixa de fazer morph silenciosamente.
 
 ```css filename="app/globals.css"
 ::view-transition-group(.morph) {
@@ -137,17 +137,17 @@ Add the same props to both Step 1 snippets (`photo-grid.tsx` and `photo-content.
 }
 ```
 
-The blur hides pixel-level interpolation artifacts during the transition. At 400ms, the morph is slow enough to register but fast enough to feel direct.
+O blur esconde artefatos de interpolação em nível de pixel durante a transição. Com 400ms, o morph é lento o suficiente para ser percebido, mas rápido o suficiente para parecer direto.
 
-### Step 2: Animate loading states with Suspense reveals
+### Passo 2: anime estados de carregamento com revelações do Suspense \{#step-2-animate-loading-states-with-suspense-reveals}
 
-The photo detail page loads its content asynchronously. While data is in flight, a Suspense boundary shows a skeleton. When the data resolves, the skeleton is replaced by the real content.
+A página de detalhes da foto carrega seu conteúdo de forma assíncrona. Enquanto os dados estão em trânsito, um boundary do Suspense mostra um skeleton. Quando os dados chegam, o skeleton é substituído pelo conteúdo real.
 
-Without a transition, the swap is instant. The skeleton vanishes and the content pops in.
+Sem uma transição, a troca é instantânea. O skeleton some e o conteúdo surge de repente.
 
-In motion design, vertical direction encodes hierarchy. Content sliding up communicates arrival. Content sliding down communicates departure. The pair together creates a handoff: the placeholder yields to the real thing.
+No design de movimento, a direção vertical codifica hierarquia. Conteúdo deslizando para cima comunica chegada. Conteúdo deslizando para baixo comunica saída. Juntos, os dois criam uma passagem: o placeholder cede lugar ao conteúdo real.
 
-Wrap the Suspense fallback in a `ViewTransition` with an exit animation, and the content in a `ViewTransition` with an enter animation:
+Envolva o fallback do Suspense em um `ViewTransition` com uma animação de saída, e o conteúdo em um `ViewTransition` com uma animação de entrada:
 
 ```tsx filename="app/photo/[id]/page.tsx"
 import { Suspense, ViewTransition } from 'react'
@@ -171,9 +171,9 @@ export default async function PhotoPage({ params }) {
 }
 ```
 
-As in Step 1, `default="none"` prevents this `ViewTransition` from animating during unrelated transitions, like the shared element morph.
+Como no Passo 1, `default="none"` impede que este `ViewTransition` seja animado durante transições não relacionadas, como o morph do elemento compartilhado.
 
-The CSS animations use asymmetric timing. The exit is fast (150ms). The enter fade is slower (210ms) and delayed until the exit completes, while its slide movement runs longer (400ms):
+As animações de CSS usam tempos assimétricos. A saída é rápida (150ms). O fade de entrada é mais lento (210ms) e começa somente depois que a saída termina, enquanto o movimento de deslize dura mais (400ms):
 
 ```css filename="app/globals.css"
 :root {
@@ -213,17 +213,17 @@ The CSS animations use asymmetric timing. The exit is fast (150ms). The enter fa
 }
 ```
 
-The asymmetry is deliberate. Old content should leave quickly so it does not compete for attention. New content should arrive more gently so the user has time to register it. The `var(--duration-exit)` delay on the enter fade means the new content waits for the old content to finish leaving before it becomes visible.
+A assimetria é intencional. O conteúdo antigo deve sair rápido para não competir pela atenção. O conteúdo novo deve chegar com mais suavidade para que o usuário tenha tempo de registrá-lo. O atraso `var(--duration-exit)` no fade de entrada faz com que o conteúdo novo espere o antigo terminar de sair antes de ficar visível.
 
-If we refresh the page, the skeleton slides down and fades out, and a moment later the real content slides up and fades in.
+Se recarregarmos a página, o skeleton desliza para baixo e some, e logo depois o conteúdo real desliza para cima e aparece.
 
-### Step 3: Add directional motion for navigation
+### Passo 3: adicione movimento direcional à navegação \{#step-3-add-directional-motion-for-navigation}
 
-The gallery now has morphing images and animated loading states. But navigating between pages still has no directional signal. Forward and back navigations look identical. The user cannot tell from the animation whether they moved deeper into the app or returned to a previous page.
+A galeria agora tem imagens com morph e estados de carregamento animados. Mas a navegação entre páginas ainda não tem nenhum sinal direcional. Navegações para frente e para trás parecem idênticas. Pela animação, o usuário não consegue dizer se entrou mais fundo no app ou voltou para uma página anterior.
 
-In film and animation, horizontal direction encodes spatial position. Moving left means progressing forward (like turning a page in a left-to-right language). Moving right means going back. This convention is so ingrained that violating it feels disorienting.
+Em cinema e animação, a direção horizontal codifica posição espacial. Ir para a esquerda significa avançar (como virar uma página em um idioma que se lê da esquerda para a direita). Ir para a direita significa voltar. Essa convenção é tão enraizada que violá-la causa desorientação.
 
-Use the `transitionTypes` prop on `<Link>` to tag forward navigations:
+Use a prop `transitionTypes` do `<Link>` para marcar navegações para frente:
 
 ```tsx filename="components/photo-grid.tsx"
 <Link href={`/photo/${photo.id}`} transitionTypes={['nav-forward']}>
@@ -231,9 +231,9 @@ Use the `transitionTypes` prop on `<Link>` to tag forward navigations:
 </Link>
 ```
 
-The same pattern works for other links within the app. For example, previous/next arrows on a photo detail page can use `nav-back` and `nav-forward` to animate in the corresponding direction.
+O mesmo padrão funciona para outros links dentro do app. Por exemplo, setas de anterior/próximo em uma página de detalhes de foto podem usar `nav-back` e `nav-forward` para animar na direção correspondente.
 
-For links that return the user to a previous page, use `nav-back`:
+Para links que levam o usuário de volta a uma página anterior, use `nav-back`:
 
 ```tsx filename="app/photo/[id]/page.tsx"
 <Link href="/" transitionTypes={['nav-back']}>
@@ -241,9 +241,9 @@ For links that return the user to a previous page, use `nav-back`:
 </Link>
 ```
 
-The transition type is not automatic. You decide which links are "forward" and which are "back" based on your app's navigation hierarchy.
+O tipo de transição não é automático. Você decide quais links são "para frente" e quais são "para trás" com base na hierarquia de navegação do seu app.
 
-Then wrap page content in a `ViewTransition` that maps transition types to directional animations:
+Depois, envolva o conteúdo da página em um `ViewTransition` que mapeia tipos de transição para animações direcionais:
 
 ```tsx filename="app/photo/[id]/page.tsx"
 <ViewTransition
@@ -263,9 +263,9 @@ Then wrap page content in a `ViewTransition` that maps transition types to direc
 </ViewTransition>
 ```
 
-The `enter` and `exit` props accept an object keyed by transition type. When a navigation carries the `nav-forward` type, the exit animation slides old content left and the enter animation slides new content in from the right. The `default: "none"` ensures that transitions without a type (`router.refresh()`, Suspense reveals) produce no directional animation.
+As props `enter` e `exit` aceitam um objeto indexado pelo tipo de transição. Quando uma navegação carrega o tipo `nav-forward`, a animação de saída desliza o conteúdo antigo para a esquerda e a animação de entrada desliza o conteúdo novo a partir da direita. O `default: "none"` garante que transições sem tipo (`router.refresh()`, revelações do Suspense) não produzam nenhuma animação direcional.
 
-Wrap every participating page the same way. For the gallery to slide out on forward navigation and back in on `nav-back`, its page needs the same wrapper. Put the wrapper in each `page.tsx`, not the layout. Layouts persist across navigations, so enter and exit never fire there:
+Envolva da mesma forma cada página que participa. Para que a galeria deslize para fora na navegação para frente e volte com `nav-back`, a página dela precisa do mesmo wrapper. Coloque o wrapper em cada `page.tsx`, e não no layout. Layouts persistem entre navegações, então enter e exit nunca disparam ali:
 
 ```tsx filename="app/page.tsx"
 <ViewTransition
@@ -285,7 +285,7 @@ Wrap every participating page the same way. For the gallery to slide out on forw
 </ViewTransition>
 ```
 
-The CSS for directional slides:
+O CSS para os deslizes direcionais:
 
 ```css filename="app/globals.css"
 ::view-transition-old(.nav-forward) {
@@ -324,13 +324,13 @@ The CSS for directional slides:
 }
 ```
 
-The 60px offset is enough to communicate direction without making the user track a fast-moving element across the screen.
+O deslocamento de 60px basta para comunicar a direção sem obrigar o usuário a acompanhar um elemento que se move rápido pela tela.
 
-#### Anchoring the header
+#### Fixando o cabeçalho \{#anchoring-the-header}
 
-During directional slides, the header should not move. A sliding header breaks the user's spatial anchor. They need one fixed reference point to understand that the _content_ moved, not the entire viewport.
+Durante os deslizes direcionais, o cabeçalho não deve se mover. Um cabeçalho deslizante quebra a âncora espacial do usuário. Ele precisa de um ponto de referência fixo para entender que o _conteúdo_ se moveu, e não a janela inteira.
 
-Assign the header a `viewTransitionName` and suppress its animation in CSS:
+Atribua ao cabeçalho um `viewTransitionName` e suprima a animação dele no CSS:
 
 ```tsx filename="components/header.tsx"
 <header style={{ viewTransitionName: 'site-header' }}>
@@ -351,19 +351,19 @@ Assign the header a `viewTransitionName` and suppress its animation in CSS:
 }
 ```
 
-The `display: none` on the old snapshot prevents a flash where both old and new headers are briefly visible. The `z-index: 100` ensures the header renders above the sliding content.
+O `display: none` no snapshot antigo evita um flash em que os cabeçalhos antigo e novo aparecem por um instante. O `z-index: 100` garante que o cabeçalho fique acima do conteúdo que desliza.
 
-If we navigate forward to a photo, content slides left. If we click the "← Gallery" link (tagged with `nav-back`), content slides right. The header stays fixed throughout both transitions.
+Se navegarmos para frente até uma foto, o conteúdo desliza para a esquerda. Se clicarmos no link "← Gallery" (marcado com `nav-back`), o conteúdo desliza para a direita. O cabeçalho permanece fixo nas duas transições.
 
-#### Browser history navigation
+#### Navegação pelo histórico do navegador \{#browser-history-navigation}
 
-Browser Back and Forward buttons, history swipe gestures, `router.back()`, and `router.forward()` do not trigger view transition animations, including shared element morphs. Next.js handles these navigations through `popstate`, for which [React skips view transition animations](https://react.dev/reference/react/ViewTransition#building-view-transition-enabled-routers) to preserve scroll and form restoration. Matching `name` props do not change this behavior.
+Os botões Voltar e Avançar do navegador, os gestos de deslizar do histórico, `router.back()` e `router.forward()` não disparam animações de view transition, incluindo os morphs de elementos compartilhados. O Next.js trata essas navegações por meio de `popstate`, caso em que o [React pula as animações de view transition](https://react.dev/reference/react/ViewTransition#building-view-transition-enabled-routers) para preservar a restauração de scroll e de formulários. Props `name` iguais não mudam esse comportamento.
 
-To animate a return to the gallery, use the `<Link href="/">` above. It starts a new navigation rather than traversing browser history. Matching `name` props enable the shared element morph, and `transitionTypes={['nav-back']}` selects the directional slide.
+Para animar a volta para a galeria, use o `<Link href="/">` acima. Ele inicia uma nova navegação em vez de percorrer o histórico do navegador. Props `name` iguais ativam o morph de elementos compartilhados, e `transitionTypes={['nav-back']}` seleciona o deslize direcional.
 
-#### Keeping the page interactive
+#### Mantendo a página interativa \{#keeping-the-page-interactive}
 
-While a transition runs, the `::view-transition` overlay captures pointer events, so clicks during the animation are lost. Let them pass through to the live page:
+Enquanto uma transição roda, a sobreposição `::view-transition` captura eventos de ponteiro, então cliques durante a animação se perdem. Deixe-os passar para a página ativa:
 
 ```css filename="app/globals.css"
 ::view-transition {
@@ -371,13 +371,13 @@ While a transition runs, the `::view-transition` overlay captures pointer events
 }
 ```
 
-This restores interactivity for unnamed content. Hit-testing still skips named participants (like the anchored header) for the transition's duration, so keep transitions short and avoid naming elements the user clicks rapidly.
+Isso restaura a interatividade do conteúdo sem nome. A detecção de cliques (hit-testing) ainda ignora os participantes nomeados (como o cabeçalho fixo) durante a duração da transição, então mantenha as transições curtas e evite nomear elementos em que o usuário clica rapidamente.
 
-#### Respecting reduced motion
+#### Respeitando a preferência de movimento reduzido \{#respecting-reduced-motion}
 
-Directional slides simulate physical movement across the viewport. This is the most common trigger for motion sensitivity. Morphs, reveals, and crossfades carry less risk since they affect smaller areas or rely on opacity rather than position.
+Deslizes direcionais simulam movimento físico pela janela. Esse é o gatilho mais comum de sensibilidade a movimento. Morphs, revelações e crossfades carregam menos risco, pois afetam áreas menores ou dependem de opacidade em vez de posição.
 
-The simplest approach is to disable all animation durations:
+A abordagem mais simples é desativar a duração de todas as animações:
 
 ```css filename="app/globals.css"
 @media (prefers-reduced-motion: reduce) {
@@ -390,15 +390,15 @@ The simplest approach is to disable all animation durations:
 }
 ```
 
-Without animation, content swaps instantly, which is the browser's default behavior. A more refined approach would preserve crossfades and opacity transitions while removing positional movement. See ["No Motion Isn't Always prefers-reduced-motion"](https://css-tricks.com/nuking-motion-with-prefers-reduced-motion/) for more on this.
+Sem animação, o conteúdo é trocado instantaneamente, que é o comportamento padrão do navegador. Uma abordagem mais refinada manteria os crossfades e as transições de opacidade, removendo apenas o movimento de posição. Veja ["No Motion Isn't Always prefers-reduced-motion"](https://css-tricks.com/nuking-motion-with-prefers-reduced-motion/) para mais detalhes sobre isso.
 
-### Step 4: Crossfade content within the same route
+### Passo 4: faça crossfade de conteúdo dentro da mesma rota \{#step-4-crossfade-content-within-the-same-route}
 
-The gallery has a photographer section with tabs. Each tab shows a different photographer's photos, but the route structure is the same: `/collection/[slug]`. Clicking between tabs does not feel like navigating to a new page. It feels like switching content within the same container.
+A galeria tem uma seção de fotógrafos com abas. Cada aba mostra as fotos de um fotógrafo diferente, mas a estrutura de rotas é a mesma: `/collection/[slug]`. Clicar entre as abas não parece navegar para uma página nova. Parece trocar o conteúdo dentro do mesmo contêiner.
 
-A directional slide would be wrong here. Slides communicate "going to a new place." A crossfade communicates "same place, different content." The container persists (continuity), only the grid inside changes (swap).
+Um deslize direcional estaria errado aqui. Deslizes comunicam "indo para um lugar novo". Um crossfade comunica "mesmo lugar, conteúdo diferente". O contêiner persiste (continuidade), e só a grade dentro dele muda (troca).
 
-Use a `ViewTransition` with `key` set to the current slug. When the key changes, React triggers a transition between the old and new content:
+Use um `ViewTransition` com `key` definido como o slug atual. Quando a key muda, o React dispara uma transição entre o conteúdo antigo e o novo:
 
 ```tsx filename="app/collection/[slug]/page.tsx"
 import { Suspense, ViewTransition } from 'react'
@@ -422,26 +422,28 @@ export default async function CollectionPage({ params }) {
 }
 ```
 
-The `share="auto"` and `enter="auto"` props tell React to use its default crossfade animation. The `name` prop gives the container an identity so React knows what to animate. The navigation triggers the transition; the `key={slug}` change makes React treat the old and new content as an exit/enter pair (activating `share`) instead of an in-place update.
+As props `share="auto"` e `enter="auto"` dizem ao React para usar a animação de crossfade padrão dele. A prop `name` dá ao contêiner uma identidade, para que o React saiba o que animar. A navegação dispara a transição; a mudança de `key={slug}` faz o React tratar o conteúdo antigo e o novo como um par de saída/entrada (ativando `share`), em vez de uma atualização no lugar.
 
-If we click between photographer tabs, the grid crossfades. The tab bar and surrounding layout do not move. Only the photo grid transitions between states.
+Se clicarmos entre as abas de fotógrafos, a grade faz crossfade. A barra de abas e o layout ao redor não se movem. Só a grade de fotos transiciona entre os estados.
 
-## Next steps
+## Próximos passos \{#next-steps}
 
-You now know how to use view transitions to communicate meaning during navigation. Shared elements communicate continuity across routes. Suspense reveals animate loading handoffs. Directional slides encode navigation history. Crossfades signal content changes within the same location.
+Agora você sabe como usar view transitions para comunicar significado durante a navegação. Elementos compartilhados comunicam continuidade entre rotas. Revelações do Suspense animam a passagem do carregamento. Deslizes direcionais codificam o histórico de navegação. Crossfades sinalizam mudanças de conteúdo dentro do mesmo local.
 
-Each pattern answers a different question for the user:
+Cada padrão responde a uma pergunta diferente para o usuário:
 
-| Pattern                | What it communicates            |
-| ---------------------- | ------------------------------- |
-| Shared element (morph) | "Same thing, going deeper"      |
-| Suspense reveal        | "Data loaded"                   |
-| Directional slide      | "Going forward / coming back"   |
-| Same-route crossfade   | "Same place, different content" |
+| Padrão                  | O que comunica                  |
+| ----------------------- | ------------------------------- |
+| Elemento compartilhado (morph) | "Mesma coisa, indo mais fundo" |
+| Revelação do Suspense   | "Dados carregados"              |
+| Deslize direcional      | "Indo para frente / voltando"   |
+| Crossfade na mesma rota | "Mesmo lugar, conteúdo diferente" |
 
-For API details and more patterns:
+Para detalhes da API e mais padrões:
 
-- [Link `transitionTypes` prop](/docs/app/api-reference/components/link#transitiontypes)
-- [`useRouter`](/docs/app/api-reference/functions/use-router), which also supports `transitionTypes` in `push()` and `replace()`
-- [React `ViewTransition` component](https://react.dev/reference/react/ViewTransition)
-- [Complete CSS from this guide](https://github.com/nextjs/react-view-transitions-demo/blob/main/src/app/globals.css) — all keyframes and view transition rules in one file
+- [Prop `transitionTypes` do Link](/docs/app/api-reference/components/link#transitiontypes)
+- [`useRouter`](/docs/app/api-reference/functions/use-router), que também aceita `transitionTypes` em `push()` e `replace()`
+- [Componente `ViewTransition` do React](https://react.dev/reference/react/ViewTransition)
+- [CSS completo deste guia](https://github.com/nextjs/react-view-transitions-demo/blob/main/src/app/globals.css) — todos os keyframes e regras de view transition em um só arquivo
+
+{/* ia-translate: true */}

@@ -602,7 +602,9 @@ A saída de uma função em cache é serializada em um **RSC payload**, no momen
 
 > **Bom saber:** um [App Shell](/docs/app/glossary#app-shell) que lê `cookies()` ou `headers()` é específico da sessão e fica em cache por sessão no cliente, não no cache compartilhado do servidor.
 
-Todos esses armazenamentos têm escopo de um único deploy. Um novo deploy começa do zero, novos prerenderings são construídos, e as entradas de `use cache` não são transferidas, nem mesmo as de [`remote`](/docs/app/api-reference/directives/use-cache-remote) duráveis, porque a [chave de cache](/docs/app/api-reference/directives/use-cache#cache-keys) inclui o build id. Veja [Considerações de cache em runtime](/docs/app/api-reference/directives/use-cache#runtime-caching-considerations) para o comportamento por ambiente e [Hospedagem própria](/docs/app/guides/self-hosting#caching-and-isr) para configurar o cache do servidor.
+A saída do prerendering e o armazenamento em memória têm escopo de um único deploy. Um novo deploy constrói novos prerenderings e começa com o armazenamento em memória vazio. Entradas de um [cache handler](/docs/app/api-reference/config/next-config-js/cacheHandlers) durável, como o que está por trás de [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote), podem ser transferidas enquanto o código da função em cache não mudar, porque a [chave de cache](/docs/app/api-reference/directives/use-cache#cache-keys) é derivada desse código. Veja [Considerações de cache em runtime](/docs/app/api-reference/directives/use-cache#runtime-caching-considerations) para o comportamento por ambiente e [Hospedagem própria](/docs/app/guides/self-hosting#caching-and-isr) para configurar o cache do servidor.
+
+> **Bom saber:** as entradas são transferidas para um novo deploy em builds de produção com Turbopack. Com webpack, elas têm escopo de um único deploy. Veja [Persistência entre deploys](/docs/app/api-reference/directives/use-cache-remote#persistence-across-deploys).
 
 ## Regeneração Estática Incremental \{#incremental-static-regeneration}
 

@@ -1,18 +1,18 @@
 ---
-title: How to optimize third-party libraries
-nav_title: Third Party Libraries
-description: Optimize the performance of third-party libraries in your application with the `@next/third-parties` package.
+title: Como otimizar bibliotecas de terceiros
+nav_title: Bibliotecas de terceiros
+description: Otimize o desempenho de bibliotecas de terceiros no seu app com o pacote `@next/third-parties`.
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-**`@next/third-parties`** is a library that provides a collection of components and utilities that improve the performance and developer experience of loading popular third-party libraries in your Next.js application.
+**`@next/third-parties`** é uma biblioteca que fornece um conjunto de componentes e utilitários que melhoram o desempenho e a experiência de desenvolvimento ao carregar bibliotecas populares de terceiros no seu app Next.js.
 
-All third-party integrations provided by `@next/third-parties` have been optimized for performance and ease of use.
+Todas as integrações de terceiros fornecidas pelo `@next/third-parties` foram otimizadas para desempenho e facilidade de uso.
 
-## Getting Started
+## Primeiros passos \{#getting-started}
 
-To get started, install the `@next/third-parties` library:
+Para começar, instale a biblioteca `@next/third-parties`:
 
 ```bash package="pnpm"
 pnpm add @next/third-parties@latest next@latest
@@ -32,19 +32,19 @@ bun add @next/third-parties@latest next@latest
 
 {/* To do: Remove this paragraph once package becomes stable */}
 
-`@next/third-parties` is currently an **experimental** library under active development. We recommend installing it with the **latest** or **canary** flags while we work on adding more third-party integrations.
+O `@next/third-parties` é atualmente uma biblioteca **experimental** em desenvolvimento ativo. Recomendamos instalá-la com a tag **latest** ou **canary** enquanto trabalhamos para adicionar mais integrações de terceiros.
 
-## Google Third-Parties
+## Terceiros do Google \{#google-third-parties}
 
-All supported third-party libraries from Google can be imported from `@next/third-parties/google`.
+Todas as bibliotecas de terceiros do Google com suporte podem ser importadas de `@next/third-parties/google`.
 
-### Google Tag Manager
+### Google Tag Manager \{#google-tag-manager}
 
-The `GoogleTagManager` component can be used to instantiate a [Google Tag Manager](https://developers.google.com/tag-platform/tag-manager) container to your page. By default, it fetches the original inline script after hydration occurs on the page.
+O componente `GoogleTagManager` pode ser usado para instanciar um [contêiner do Google Tag Manager](https://developers.google.com/tag-platform/tag-manager) na sua página. Por padrão, ele busca o script inline original depois que a hydration acontece na página.
 
 <AppOnly>
 
-To load Google Tag Manager for all routes, include the component directly in your root layout and pass in your GTM container ID:
+Para carregar o Google Tag Manager em todas as rotas, inclua o componente diretamente no seu layout raiz e passe o ID do seu contêiner GTM:
 
 ```tsx filename="app/layout.tsx" switcher
 import { GoogleTagManager } from '@next/third-parties/google'
@@ -80,8 +80,8 @@ export default function RootLayout({ children }) {
 
 <PagesOnly>
 
-To load Google Tag Manager for all routes, include the component directly in your custom `_app` and
-pass in your GTM container ID:
+Para carregar o Google Tag Manager em todas as rotas, inclua o componente diretamente no seu `_app` personalizado e
+passe o ID do seu contêiner GTM:
 
 ```jsx filename="pages/_app.js"
 import { GoogleTagManager } from '@next/third-parties/google'
@@ -98,7 +98,7 @@ export default function MyApp({ Component, pageProps }) {
 
 </PagesOnly>
 
-To load Google Tag Manager for a single route, include the component in your page file:
+Para carregar o Google Tag Manager em uma única rota, inclua o componente no arquivo da sua página:
 
 <AppOnly>
 
@@ -124,11 +124,11 @@ export default function Page() {
 
 </PagesOnly>
 
-#### Sending Events
+#### Enviando eventos \{#sending-events}
 
-The `sendGTMEvent` function can be used to track user interactions on your page by sending events
-using the `dataLayer` object. For this function to work, the `<GoogleTagManager />` component must be
-included in either a parent layout, page, or component, or directly in the same file.
+A função `sendGTMEvent` pode ser usada para rastrear interações do usuário na sua página, enviando eventos
+pelo objeto `dataLayer`. Para que essa função funcione, o componente `<GoogleTagManager />` precisa estar
+incluído em um layout pai, página ou componente, ou diretamente no mesmo arquivo.
 
 <AppOnly>
 
@@ -172,47 +172,44 @@ export function EventButton() {
 
 </PagesOnly>
 
-Refer to the Tag Manager [developer
-documentation](https://developers.google.com/tag-platform/tag-manager/datalayer) to learn about the
-different variables and events that can be passed into the function.
+Consulte a [documentação para desenvolvedores](https://developers.google.com/tag-platform/tag-manager/datalayer) do Tag Manager para conhecer as
+diferentes variáveis e eventos que podem ser passados para a função.
 
-#### Server-side Tagging
+#### Server-side tagging \{#server-side-tagging}
 
-If you're using a server-side tag manager and serving `gtm.js` scripts from your tagging server you can
-use `gtmScriptUrl` option to specify the URL of the script.
+Se você usa um gerenciador de tags server-side e serve os scripts `gtm.js` a partir do seu servidor de tags, pode
+usar a opção `gtmScriptUrl` para especificar a URL do script.
 
-#### Options
+#### Opções \{#options}
 
-Options to pass to the Google Tag Manager. For a full list of options, read the [Google Tag Manager
-docs](https://developers.google.com/tag-platform/tag-manager/datalayer).
+Opções para passar ao Google Tag Manager. Para a lista completa de opções, leia a [documentação do Google Tag Manager](https://developers.google.com/tag-platform/tag-manager/datalayer).
 
-| Name            | Type       | Description                                                              |
-| --------------- | ---------- | ------------------------------------------------------------------------ |
-| `gtmId`         | Required\* | Your GTM container ID. Usually starts with `GTM-`.                       |
-| `gtmScriptUrl`  | Optional\* | GTM script URL. Defaults to `https://www.googletagmanager.com/gtm.js`.   |
-| `dataLayer`     | Optional   | Data layer object to instantiate the container with.                     |
-| `dataLayerName` | Optional   | Name of the data layer. Defaults to `dataLayer`.                         |
-| `auth`          | Optional   | Value of authentication parameter (`gtm_auth`) for environment snippets. |
-| `preview`       | Optional   | Value of preview parameter (`gtm_preview`) for environment snippets.     |
+| Nome            | Tipo       | Descrição                                                                  |
+| --------------- | ---------- | -------------------------------------------------------------------------- |
+| `gtmId`         | Obrigatório\* | ID do seu contêiner GTM. Geralmente começa com `GTM-`.                     |
+| `gtmScriptUrl`  | Opcional\* | URL do script do GTM. O padrão é `https://www.googletagmanager.com/gtm.js`. |
+| `dataLayer`     | Opcional   | Objeto da camada de dados para instanciar o contêiner com.                 |
+| `dataLayerName` | Opcional   | Nome da camada de dados. O padrão é `dataLayer`.                           |
+| `auth`          | Opcional   | Valor do parâmetro de autenticação (`gtm_auth`) para snippets de ambiente. |
+| `preview`       | Opcional   | Valor do parâmetro de preview (`gtm_preview`) para snippets de ambiente.   |
 
-\*`gtmId` can be omitted when `gtmScriptUrl` is provided to support [Google tag gateway for advertisers](https://developers.google.com/tag-platform/tag-manager/gateway/setup-guide?setup=manual).
+\*`gtmId` pode ser omitido quando `gtmScriptUrl` é informado, para dar suporte ao [Google tag gateway para anunciantes](https://developers.google.com/tag-platform/tag-manager/gateway/setup-guide?setup=manual).
 
-### Google Analytics
+### Google Analytics \{#google-analytics}
 
-The `GoogleAnalytics` component can be used to include [Google Analytics
-4](https://developers.google.com/analytics/devguides/collection/ga4) to your page via the Google tag
-(`gtag.js`). By default, it fetches the original scripts after hydration occurs on the page.
+O componente `GoogleAnalytics` pode ser usado para incluir o [Google Analytics
+4](https://developers.google.com/analytics/devguides/collection/ga4) na sua página por meio da tag do Google
+(`gtag.js`). Por padrão, ele busca os scripts originais depois que a hydration acontece na página.
 
-> **Recommendation**: If Google Tag Manager is already included in your application, you can
-> configure Google Analytics directly using it, rather than including Google Analytics as a separate
-> component. Refer to the
-> [documentation](https://developers.google.com/analytics/devguides/collection/ga4/tag-options#what-is-gtm)
-> to learn more about the differences between Tag Manager and `gtag.js`.
+> **Recomendação**: se o Google Tag Manager já estiver incluído no seu app, você pode
+> configurar o Google Analytics diretamente por ele, em vez de incluir o Google Analytics como um componente separado.
+> Consulte a [documentação](https://developers.google.com/analytics/devguides/collection/ga4/tag-options#what-is-gtm)
+> para saber mais sobre as diferenças entre o Tag Manager e o `gtag.js`.
 
 <AppOnly>
 
-To load Google Analytics for all routes, include the component directly in your root layout and pass
-in your measurement ID:
+Para carregar o Google Analytics em todas as rotas, inclua o componente diretamente no seu layout raiz e passe
+seu ID de medição:
 
 ```tsx filename="app/layout.tsx" switcher
 import { GoogleAnalytics } from '@next/third-parties/google'
@@ -248,8 +245,8 @@ export default function RootLayout({ children }) {
 
 <PagesOnly>
 
-To load Google Analytics for all routes, include the component directly in your custom `_app` and
-pass in your measurement ID:
+Para carregar o Google Analytics em todas as rotas, inclua o componente diretamente no seu `_app` personalizado e
+passe seu ID de medição:
 
 ```jsx filename="pages/_app.js"
 import { GoogleAnalytics } from '@next/third-parties/google'
@@ -266,7 +263,7 @@ export default function MyApp({ Component, pageProps }) {
 
 </PagesOnly>
 
-To load Google Analytics for a single route, include the component in your page file:
+Para carregar o Google Analytics em uma única rota, inclua o componente no arquivo da sua página:
 
 <AppOnly>
 
@@ -292,11 +289,11 @@ export default function Page() {
 
 </PagesOnly>
 
-#### Sending Events
+#### Enviando eventos \{#sending-events-1}
 
-The `sendGAEvent` function can be used to measure user interactions on your page by sending events
-using the `dataLayer` object. For this function to work, the `<GoogleAnalytics />` component must be
-included in either a parent layout, page, or component, or directly in the same file.
+A função `sendGAEvent` pode ser usada para medir interações do usuário na sua página, enviando eventos
+pelo objeto `dataLayer`. Para que essa função funcione, o componente `<GoogleAnalytics />` precisa estar
+incluído em um layout pai, página ou componente, ou diretamente no mesmo arquivo.
 
 <AppOnly>
 
@@ -340,41 +337,38 @@ export function EventButton() {
 
 </PagesOnly>
 
-Refer to the Google Analytics [developer
-documentation](https://developers.google.com/analytics/devguides/collection/ga4/event-parameters) to learn
-more about event parameters.
+Consulte a [documentação para desenvolvedores](https://developers.google.com/analytics/devguides/collection/ga4/event-parameters) do Google Analytics para saber
+mais sobre os parâmetros de eventos.
 
-#### Tracking Pageviews
+#### Rastreando pageviews \{#tracking-pageviews}
 
-Google Analytics automatically tracks pageviews when the browser history state changes. This means
-that client-side navigations between Next.js routes will send pageview data without any configuration.
+O Google Analytics rastreia pageviews automaticamente quando o estado do histórico do navegador muda. Isso significa
+que navegações client-side entre rotas do Next.js enviam dados de pageview sem nenhuma configuração.
 
-To ensure that client-side navigations are being measured correctly, verify that the [_“Enhanced
-Measurement”_](https://support.google.com/analytics/answer/9216061#enable_disable) property is
-enabled in your Admin panel and the _“Page changes based on browser history events”_ checkbox is
-selected.
+Para garantir que as navegações client-side estejam sendo medidas corretamente, confira se a propriedade [_“Medição aprimorada”_](https://support.google.com/analytics/answer/9216061#enable_disable)
+está ativada no painel de administração e se a caixa _“Página muda com base em eventos do histórico do navegador”_
+está marcada.
 
-> **Note**: If you decide to manually send pageview events, make sure to disable the default
-> pageview measurement to avoid having duplicate data. Refer to the Google Analytics [developer
-> documentation](https://developers.google.com/analytics/devguides/collection/ga4/views?client_type=gtag#manual_pageviews)
-> to learn more.
+> **Nota**: se você decidir enviar eventos de pageview manualmente, desative a medição padrão de pageview
+> para evitar dados duplicados. Consulte a [documentação para desenvolvedores](https://developers.google.com/analytics/devguides/collection/ga4/views?client_type=gtag#manual_pageviews)
+> do Google Analytics para saber mais.
 
-#### Options
+#### Opções \{#options-1}
 
-Options to pass to the `<GoogleAnalytics>` component.
+Opções para passar ao componente `<GoogleAnalytics>`.
 
-| Name            | Type     | Description                                                                                            |
+| Nome            | Tipo     | Descrição                                                                                              |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------ |
-| `gaId`          | Required | Your [measurement ID](https://support.google.com/analytics/answer/12270356). Usually starts with `G-`. |
-| `dataLayerName` | Optional | Name of the data layer. Defaults to `dataLayer`.                                                       |
-| `debugMode`     | Optional | Enable Google Analytics [debug mode](https://support.google.com/analytics/answer/7201382).             |
-| `nonce`         | Optional | A [nonce](/docs/app/guides/content-security-policy#nonces).                                            |
+| `gaId`          | Obrigatório | Seu [ID de medição](https://support.google.com/analytics/answer/12270356). Geralmente começa com `G-`. |
+| `dataLayerName` | Opcional | Nome da camada de dados. O padrão é `dataLayer`.                                                       |
+| `debugMode`     | Opcional | Ativa o [modo de depuração](https://support.google.com/analytics/answer/7201382) do Google Analytics.  |
+| `nonce`         | Opcional | Um [nonce](/docs/app/guides/content-security-policy#nonces).                                           |
 
-### Google Maps Embed
+### Google Maps Embed \{#google-maps-embed}
 
-The `GoogleMapsEmbed` component can be used to add a [Google Maps
-Embed](https://developers.google.com/maps/documentation/embed/embedding-map) to your page. By
-default, it uses the `loading` attribute to lazy-load the embed below the fold.
+O componente `GoogleMapsEmbed` pode ser usado para adicionar um [Google Maps
+Embed](https://developers.google.com/maps/documentation/embed/embedding-map) na sua página. Por
+padrão, ele usa o atributo `loading` para carregar com lazy loading o embed abaixo da dobra.
 
 <AppOnly>
 
@@ -416,32 +410,30 @@ export default function Page() {
 
 </PagesOnly>
 
-#### Options
+#### Opções \{#options-2}
 
-Options to pass to the Google Maps Embed. For a full list of options, read the [Google Map Embed
-docs](https://developers.google.com/maps/documentation/embed/embedding-map).
+Opções para passar ao Google Maps Embed. Para a lista completa de opções, leia a [documentação do Google Map Embed](https://developers.google.com/maps/documentation/embed/embedding-map).
 
-| Name              | Type     | Description                                                                                         |
+| Nome              | Tipo     | Descrição                                                                                           |
 | ----------------- | -------- | --------------------------------------------------------------------------------------------------- |
-| `apiKey`          | Required | Your api key.                                                                                       |
-| `mode`            | Required | [Map mode](https://developers.google.com/maps/documentation/embed/embedding-map#choosing_map_modes) |
-| `height`          | Optional | Height of the embed. Defaults to `auto`.                                                            |
-| `width`           | Optional | Width of the embed. Defaults to `auto`.                                                             |
-| `style`           | Optional | Pass styles to the iframe.                                                                          |
-| `allowfullscreen` | Optional | Property to allow certain map parts to go full screen.                                              |
-| `loading`         | Optional | Defaults to lazy. Consider changing if you know your embed will be above the fold.                  |
-| `q`               | Optional | Defines map marker location. _This may be required depending on the map mode_.                      |
-| `center`          | Optional | Defines the center of the map view.                                                                 |
-| `zoom`            | Optional | Sets initial zoom level of the map.                                                                 |
-| `maptype`         | Optional | Defines type of map tiles to load.                                                                  |
-| `language`        | Optional | Defines the language to use for UI elements and for the display of labels on map tiles.             |
-| `region`          | Optional | Defines the appropriate borders and labels to display, based on geo-political sensitivities.        |
+| `apiKey`          | Obrigatório | Sua chave de API.                                                                                   |
+| `mode`            | Obrigatório | [Modo do mapa](https://developers.google.com/maps/documentation/embed/embedding-map#choosing_map_modes) |
+| `height`          | Opcional | Altura do embed. O padrão é `auto`.                                                                 |
+| `width`           | Opcional | Largura do embed. O padrão é `auto`.                                                                |
+| `style`           | Opcional | Passa estilos para o iframe.                                                                        |
+| `allowfullscreen` | Opcional | Propriedade que permite que certas partes do mapa entrem em tela cheia.                             |
+| `loading`         | Opcional | O padrão é lazy. Considere mudar se você sabe que o embed ficará acima da dobra.                    |
+| `q`               | Opcional | Define a localização do marcador do mapa. _Pode ser obrigatório dependendo do modo do mapa_.        |
+| `center`          | Opcional | Define o centro da visualização do mapa.                                                            |
+| `zoom`            | Opcional | Define o nível de zoom inicial do mapa.                                                             |
+| `maptype`         | Opcional | Define o tipo de tiles do mapa a carregar.                                                          |
+| `language`        | Opcional | Define o idioma usado nos elementos da interface e nos rótulos dos tiles do mapa.                   |
+| `region`          | Opcional | Define as fronteiras e os rótulos apropriados a exibir, com base em sensibilidades geopolíticas.    |
 
-### YouTube Embed
+### YouTube Embed \{#youtube-embed}
 
-The `YouTubeEmbed` component can be used to load and display a YouTube embed. This component loads
-faster by using [`lite-youtube-embed`](https://github.com/paulirish/lite-youtube-embed) under the
-hood.
+O componente `YouTubeEmbed` pode ser usado para carregar e exibir um embed do YouTube. Esse componente carrega
+mais rápido ao usar o [`lite-youtube-embed`](https://github.com/paulirish/lite-youtube-embed) internamente.
 
 <AppOnly>
 
@@ -467,13 +459,15 @@ export default function Page() {
 
 </PagesOnly>
 
-#### Options
+#### Opções \{#options-3}
 
-| Name        | Type     | Description                                                                                                                                                                                                  |
+| Nome        | Tipo     | Descrição                                                                                                                                                                                                  |
 | ----------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `videoid`   | Required | YouTube video id.                                                                                                                                                                                            |
-| `width`     | Optional | Width of the video container. Defaults to `auto`                                                                                                                                                             |
-| `height`    | Optional | Height of the video container. Defaults to `auto`                                                                                                                                                            |
-| `playlabel` | Optional | A visually hidden label for the play button for accessibility.                                                                                                                                               |
-| `params`    | Optional | The video player params defined [here](https://developers.google.com/youtube/player_parameters#Parameters). <br/> Params are passed as a query param string. <br/> Eg: `params="controls=0&start=10&end=30"` |
-| `style`     | Optional | Used to apply styles to the video container.                                                                                                                                                                 |
+| `videoid`   | Obrigatório | ID do vídeo do YouTube.                                                                                                                                                                                    |
+| `width`     | Opcional | Largura do contêiner do vídeo. O padrão é `auto`                                                                                                                                                            |
+| `height`    | Opcional | Altura do contêiner do vídeo. O padrão é `auto`                                                                                                                                                             |
+| `playlabel` | Opcional | Um rótulo oculto visualmente para o botão de play, para acessibilidade.                                                                                                                                     |
+| `params`    | Opcional | Os parâmetros do player de vídeo definidos [aqui](https://developers.google.com/youtube/player_parameters#Parameters). <br/> Os parâmetros são passados como uma string de query. <br/> Ex.: `params="controls=0&start=10&end=30"` |
+| `style`     | Opcional | Usado para aplicar estilos ao contêiner do vídeo.                                                                                                                                                           |
+
+{/* ia-translate: true */}

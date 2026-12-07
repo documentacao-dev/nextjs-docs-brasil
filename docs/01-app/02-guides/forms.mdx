@@ -1,19 +1,19 @@
 ---
-title: How to create forms with Server Actions
-nav_title: Forms
-description: Learn how to create forms in Next.js with React Server Actions.
+title: Como criar formulários com Server Actions
+nav_title: Formulários
+description: Aprenda a criar formulários no Next.js com Server Actions do React.
 ---
 
-React Server Actions are [Server Functions](https://react.dev/reference/rsc/server-functions) that execute on the server. They can be called in Server and Client Components to handle form submissions. This guide will walk you through how to create forms in Next.js with Server Actions. For Server Action behaviors beyond forms (single-roundtrip response, sequential dispatch, security, deployment), see [Server Actions and Mutations](/docs/app/guides/server-actions).
+As Server Actions do React são [Server Functions](https://react.dev/reference/rsc/server-functions) que são executadas no servidor. Elas podem ser chamadas em Server e Client Components para tratar envios de formulário. Este guia mostra como criar formulários no Next.js com Server Actions. Para comportamentos de Server Actions além de formulários (resposta em um único roundtrip, despacho sequencial, segurança, deploy), veja [Server Actions e mutações](/docs/app/guides/server-actions).
 
 > [!WARNING]
-> Always verify [authentication and authorization](/docs/app/guides/authentication) inside each Server Action, even if the form is only rendered on an authenticated page. See the [Data Security guide](/docs/app/guides/data-security) for more details.
+> Sempre verifique a [autenticação e a autorização](/docs/app/guides/authentication) dentro de cada Server Action, mesmo que o formulário seja renderizado apenas em uma página autenticada. Veja o [guia de segurança de dados](/docs/app/guides/data-security) para mais detalhes.
 
-## How it works
+## Como funciona \{#how-it-works}
 
-React extends the HTML [`<form>`](https://developer.mozilla.org/docs/Web/HTML/Element/form) element to allow Server Actions to be invoked with the [`action`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form#action) attribute.
+O React estende o elemento HTML [`<form>`](https://developer.mozilla.org/docs/Web/HTML/Element/form) para permitir que Server Actions sejam invocadas com o atributo [`action`](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/form#action).
 
-When used in a form, the function automatically receives the [`FormData`](https://developer.mozilla.org/docs/Web/API/FormData/FormData) object. You can then extract the data using the native [`FormData` methods](https://developer.mozilla.org/en-US/docs/Web/API/FormData#instance_methods):
+Quando usada em um formulário, a função recebe automaticamente o objeto [`FormData`](https://developer.mozilla.org/docs/Web/API/FormData/FormData). Você pode então extrair os dados usando os [métodos nativos de `FormData`](https://developer.mozilla.org/en-US/docs/Web/API/FormData#instance_methods):
 
 ```tsx filename="app/invoices/page.tsx" switcher
 import { auth } from '@/lib/auth'
@@ -67,11 +67,11 @@ export default function Page() {
 }
 ```
 
-> **Good to know:** When working with forms that have multiple fields, use JavaScript's [`Object.fromEntries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries). For example: `const rawFormData = Object.fromEntries(formData)`. Note that this object will contain extra properties prefixed with `$ACTION_`.
+> **Bom saber:** ao trabalhar com formulários que têm vários campos, use o [`Object.fromEntries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries) do JavaScript. Por exemplo: `const rawFormData = Object.fromEntries(formData)`. Observe que esse objeto contém propriedades extras com o prefixo `$ACTION_`.
 
-## Passing additional arguments
+## Passando argumentos adicionais \{#passing-additional-arguments}
 
-Outside of form fields, you can pass additional arguments to a Server Function using the JavaScript [`bind`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind) method. For example, to pass the `userId` argument to the `updateUser` Server Function:
+Além dos campos do formulário, você pode passar argumentos adicionais para uma Server Function usando o método [`bind`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind) do JavaScript. Por exemplo, para passar o argumento `userId` para a Server Function `updateUser`:
 
 ```tsx filename="app/client-component.tsx" highlight={6} switcher
 'use client'
@@ -107,7 +107,7 @@ export function UserProfile({ userId }) {
 }
 ```
 
-The Server Function will receive the `userId` as an additional argument:
+A Server Function recebe o `userId` como argumento adicional:
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -121,17 +121,17 @@ export async function updateUser(userId: string, formData: FormData) {}
 export async function updateUser(userId, formData) {}
 ```
 
-> **Good to know**:
+> **Bom saber**:
 >
-> - An alternative is to pass arguments as hidden input fields in the form (e.g. `<input type="hidden" name="userId" value={userId} />`). However, the value will be part of the rendered HTML and will not be encoded.
-> - `bind` works in both Server and Client Components and supports progressive enhancement.
+> - Uma alternativa é passar os argumentos como campos ocultos no formulário (por exemplo, `<input type="hidden" name="userId" value={userId} />`). No entanto, o valor faz parte do HTML renderizado e não será codificado.
+> - `bind` funciona tanto em Server quanto em Client Components e dá suporte a aprimoramento progressivo.
 
-## Form validation
+## Validação de formulários \{#form-validation}
 
-Forms can be validated on the client or server.
+Formulários podem ser validados no cliente ou no servidor.
 
-- For **client-side validation**, you can use the HTML attributes like `required` and `type="email"` for basic validation.
-- For **server-side validation**, you can use a schema validation library like [Zod](https://zod.dev/) or [Valibot](https://valibot.dev/) to validate the form fields. For example:
+- Para **validação no cliente**, você pode usar atributos HTML como `required` e `type="email"` para validações básicas.
+- Para **validação no servidor**, você pode usar uma biblioteca de validação de schema, como [Zod](https://zod.dev/) ou [Valibot](https://valibot.dev/), para validar os campos do formulário. Por exemplo:
 
 ```tsx filename="app/actions.ts" switcher
 'use server'
@@ -187,11 +187,11 @@ export default async function createUser(formData) {
 }
 ```
 
-## Validation errors
+## Erros de validação \{#validation-errors}
 
-To display validation errors or messages, turn the component that defines the `<form>` into a Client Component and use React [`useActionState`](https://react.dev/reference/react/useActionState).
+Para exibir erros ou mensagens de validação, transforme o componente que define o `<form>` em um Client Component e use o hook [`useActionState`](https://react.dev/reference/react/useActionState) do React.
 
-When using `useActionState`, the Server function signature will change to receive a new `prevState` or `initialState` parameter as its first argument.
+Ao usar `useActionState`, a assinatura da Server Function muda para receber um novo parâmetro `prevState` ou `initialState` como primeiro argumento.
 
 ```tsx filename="app/actions.ts" highlight={5} switcher
 'use server'
@@ -221,7 +221,7 @@ export async function createUser(initialState, formData) {
 }
 ```
 
-You can then conditionally render the error message based on the `state` object.
+Em seguida, você pode renderizar condicionalmente a mensagem de erro com base no objeto `state`.
 
 ```tsx filename="app/ui/signup.tsx" highlight={11,18-20} switcher
 'use client'
@@ -273,9 +273,9 @@ export function Signup() {
 }
 ```
 
-## Pending states
+## Estados pendentes \{#pending-states}
 
-The [`useActionState`](https://react.dev/reference/react/useActionState) hook exposes a `pending` boolean that can be used to show a loading indicator or disable the submit button while the action is being executed.
+O hook [`useActionState`](https://react.dev/reference/react/useActionState) expõe um booleano `pending` que pode ser usado para mostrar um indicador de carregamento ou desabilitar o botão de envio enquanto a action está sendo executada.
 
 ```tsx filename="app/ui/signup.tsx" highlight={7,12} switcher
 'use client'
@@ -313,7 +313,7 @@ export function Signup() {
 }
 ```
 
-Alternatively, you can use the [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus) hook to show a loading indicator while the action is being executed. When using this hook, you'll need to create a separate component to render the loading indicator. For example, to disable the button when the action is pending:
+Como alternativa, você pode usar o hook [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus) para mostrar um indicador de carregamento enquanto a action está sendo executada. Ao usar esse hook, você precisa criar um componente separado para renderizar o indicador de carregamento. Por exemplo, para desabilitar o botão enquanto a action estiver pendente:
 
 ```tsx filename="app/ui/button.tsx" highlight={6} switcher
 'use client'
@@ -347,7 +347,7 @@ export function SubmitButton() {
 }
 ```
 
-You can then nest the `SubmitButton` component inside the form:
+Em seguida, você pode aninhar o componente `SubmitButton` dentro do formulário:
 
 ```tsx filename="app/ui/signup.tsx" switcher
 import { SubmitButton } from './button'
@@ -377,13 +377,13 @@ export function Signup() {
 }
 ```
 
-> **Good to know:** In React 19, `useFormStatus` includes additional keys on the returned object, like data, method, and action. If you are not using React 19, only the `pending` key is available.
+> **Bom saber:** no React 19, `useFormStatus` inclui chaves adicionais no objeto retornado, como data, method e action. Se você não estiver usando React 19, só a chave `pending` está disponível.
 
-> **Good to know**: With the **experimental** [`useOffline`](/docs/app/guides/offline-support) config enabled, a Server Action interrupted by a connectivity drop stays pending and completes when the network returns, so a user does not lose their submission.
+> **Bom saber**: com a configuração **experimental** [`useOffline`](/docs/app/guides/offline-support) habilitada, uma Server Action interrompida por uma queda de conectividade continua pendente e é concluída quando a rede volta, para que o usuário não perca o envio.
 
-## Optimistic updates
+## Atualizações otimistas \{#optimistic-updates}
 
-You can use the React [`useOptimistic`](https://react.dev/reference/react/useOptimistic) hook to optimistically update the UI before the Server Function finishes executing, rather than waiting for the response:
+Você pode usar o hook [`useOptimistic`](https://react.dev/reference/react/useOptimistic) do React para atualizar a UI de forma otimista, antes que a Server Function termine de executar, em vez de esperar pela resposta:
 
 ```tsx filename="app/page.tsx" switcher
 'use client'
@@ -453,15 +453,15 @@ export function Thread({ messages }) {
 }
 ```
 
-## Nested form elements
+## Elementos de formulário aninhados \{#nested-form-elements}
 
-You can call Server Actions in elements nested inside `<form>` such as `<button>`, `<input type="submit">`, and `<input type="image">`. These elements accept the `formAction` prop or event handlers.
+Você pode chamar Server Actions em elementos aninhados dentro de `<form>`, como `<button>`, `<input type="submit">` e `<input type="image">`. Esses elementos aceitam a prop `formAction` ou event handlers.
 
-This is useful in cases where you want to call multiple Server Actions within a form. For example, you can create a specific `<button>` element for saving a post draft in addition to publishing it. See the [React `<form>` docs](https://react.dev/reference/react-dom/components/form#handling-multiple-submission-types) for more information.
+Isso é útil quando você quer chamar várias Server Actions dentro do mesmo formulário. Por exemplo, você pode criar um `<button>` específico para salvar o rascunho de um post, além de publicá-lo. Veja a [documentação do `<form>` do React](https://react.dev/reference/react-dom/components/form#handling-multiple-submission-types) para mais informações.
 
-## Programmatic form submission
+## Envio de formulário programático \{#programmatic-form-submission}
 
-You can trigger a form submission programmatically using the [`requestSubmit()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit) method. For example, when the user submits a form using the `⌘` + `Enter` keyboard shortcut, you can listen for the `onKeyDown` event:
+Você pode disparar o envio de um formulário programaticamente usando o método [`requestSubmit()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit). Por exemplo, quando o usuário envia o formulário com o atalho de teclado `⌘` + `Enter`, você pode tratar o evento `onKeyDown`:
 
 ```tsx filename="app/entry.tsx" switcher
 'use client'
@@ -507,4 +507,6 @@ export function Entry() {
 }
 ```
 
-This will trigger the submission of the nearest `<form>` ancestor, which will invoke the Server Function.
+Isso dispara o envio do ancestral `<form>` mais próximo, que invoca a Server Function.
+
+{/* ia-translate: true */}

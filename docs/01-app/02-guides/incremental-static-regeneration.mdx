@@ -1,11 +1,11 @@
 ---
-title: How to implement Incremental Static Regeneration (ISR)
+title: Como implementar a Regeneração Estática Incremental (ISR)
 nav_title: ISR
-description: Learn how to create or update static pages at runtime with Incremental Static Regeneration.
+description: Aprenda a criar ou atualizar páginas estáticas em runtime com a Regeneração Estática Incremental.
 ---
 
 <details>
-  <summary>Examples</summary>
+  <summary>Exemplos</summary>
 
 - [Next.js Commerce](https://vercel.com/templates/next.js/nextjs-commerce)
 - [On-Demand ISR](https://on-demand-isr.vercel.app)
@@ -13,16 +13,16 @@ description: Learn how to create or update static pages at runtime with Incremen
 
 </details>
 
-> **Good to know**: This guide covers ISR without Cache Components. If you are using [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents), see [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) instead.
+> **Bom saber**: Este guia aborda o ISR sem Cache Components. Se você estiver usando [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents), veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) no lugar.
 
-Incremental Static Regeneration (ISR) enables you to:
+A Regeneração Estática Incremental (ISR) permite que você:
 
-- Update static content without rebuilding the entire site
-- Reduce server load by serving prerendered, static pages for most requests
-- Ensure proper `cache-control` headers are automatically added to pages
-- Handle large amounts of content pages without long `next build` times
+- Atualize conteúdo estático sem fazer o build do site inteiro
+- Reduza a carga do servidor servindo páginas estáticas com prerendering para a maioria das requisições
+- Garanta que os headers `cache-control` adequados sejam adicionados automaticamente às páginas
+- Lide com grandes volumes de páginas de conteúdo sem tempos longos de `next build`
 
-Here's a minimal example:
+Veja um exemplo mínimo:
 
 <AppOnly>
 
@@ -92,15 +92,15 @@ export default async function Page({ params }) {
 }
 ```
 
-Here's how this example works:
+Veja como este exemplo funciona:
 
-1. [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) enables ISR for the dynamic route by returning the list of posts to prerender
-2. During `next build`, a page is prerendered for each post
-3. All requests made to these pages (e.g. `/blog/1`) are cached and instantaneous
-4. After 60 seconds has passed, the next request will still return the cached (now stale) page
-5. The cache is invalidated and a new version of the page begins generating in the background
-6. Once generated successfully, the next request will return the updated page and cache it for subsequent requests
-7. If `/blog/26` is requested, and it exists, the page will be generated on-demand. This behavior can be changed by using a different [dynamicParams](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams) value. However, if the post does not exist, then 404 is returned.
+1. [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) habilita o ISR para a rota dinâmica ao retornar a lista de posts a serem gerados com prerendering
+2. Durante o `next build`, uma página é gerada com prerendering para cada post
+3. Todas as requisições feitas para essas páginas (por exemplo, `/blog/1`) são armazenadas em cache e são instantâneas
+4. Depois de 60 segundos, a próxima requisição ainda vai retornar a página em cache (agora desatualizada)
+5. O cache é invalidado e uma nova versão da página começa a ser gerada em segundo plano
+6. Depois de gerada com sucesso, a próxima requisição vai retornar a página atualizada e armazená-la em cache para as requisições seguintes
+7. Se `/blog/26` for requisitado e existir, a página será gerada sob demanda. Esse comportamento pode ser alterado usando um valor diferente de [dynamicParams](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams). No entanto, se o post não existir, é retornado um 404.
 
 </AppOnly>
 
@@ -192,27 +192,27 @@ export default function Page({ post }) {
 }
 ```
 
-Here's how this example works:
+Veja como este exemplo funciona:
 
-1. During `next build`, all known blog posts are generated
-2. All requests made to these pages (e.g. `/blog/1`) are cached and instantaneous
-3. After 60 seconds has passed, the next request will still return the cached (now stale) page
-4. The cache is invalidated and a new version of the page begins generating in the background
-5. Once generated successfully, the next request will return the updated page and cache it for subsequent requests
-6. If `/blog/26` is requested, and it exists, the page will be generated on-demand. This behavior can be changed by using a different [fallback](/docs/pages/api-reference/functions/get-static-paths#fallback-false) value. However, if the post does not exist, then 404 is returned.
+1. Durante o `next build`, todos os posts do blog conhecidos são gerados
+2. Todas as requisições feitas para essas páginas (por exemplo, `/blog/1`) são armazenadas em cache e são instantâneas
+3. Depois de 60 segundos, a próxima requisição ainda vai retornar a página em cache (agora desatualizada)
+4. O cache é invalidado e uma nova versão da página começa a ser gerada em segundo plano
+5. Depois de gerada com sucesso, a próxima requisição vai retornar a página atualizada e armazená-la em cache para as requisições seguintes
+6. Se `/blog/26` for requisitado e existir, a página será gerada sob demanda. Esse comportamento pode ser alterado usando um valor diferente de [fallback](/docs/pages/api-reference/functions/get-static-paths#fallback-false). No entanto, se o post não existir, é retornado um 404.
 
 </PagesOnly>
 
-## Reference
+## Referência \{#reference}
 
 <AppOnly>
 
-### Route segment config
+### Configuração de segmento de rota \{#route-segment-config}
 
 - [`revalidate`](/docs/app/guides/caching-without-cache-components#route-segment-config-revalidate)
 - [`dynamicParams`](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams)
 
-### Functions
+### Funções \{#functions}
 
 - [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params)
 - [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath)
@@ -222,20 +222,20 @@ Here's how this example works:
 
 <PagesOnly>
 
-### Functions
+### Funções \{#functions}
 
 - [`getStaticProps`](/docs/pages/building-your-application/data-fetching/get-static-props)
 - [`res.revalidate`](/docs/pages/building-your-application/routing/api-routes#response-helpers)
 
 </PagesOnly>
 
-## Examples
+## Exemplos \{#examples}
 
 <AppOnly>
 
-### Time-based revalidation
+### Revalidação baseada em tempo \{#time-based-revalidation}
 
-This fetches and displays a list of blog posts on /blog. After an hour has passed, the next visitor will still receive the cached (stale) version of the page immediately for a fast response. Simultaneously, Next.js triggers regeneration of a fresh version in the background. Once the new version is successfully generated, it replaces the cached version, and subsequent visitors will receive the updated content.
+Este exemplo busca e exibe uma lista de posts do blog em /blog. Depois de uma hora, o próximo visitante ainda receberá imediatamente a versão em cache (desatualizada) da página, para uma resposta rápida. Ao mesmo tempo, o Next.js dispara a regeneração de uma versão nova em segundo plano. Quando a nova versão for gerada com sucesso, ela substituirá a versão em cache, e os visitantes seguintes receberão o conteúdo atualizado.
 
 ```tsx filename="app/blog/page.tsx" switcher
 interface Post {
@@ -281,15 +281,15 @@ export default async function Page() {
 }
 ```
 
-We recommend setting a high revalidation time. For instance, 1 hour instead of 1 second. If you need more precision, consider using on-demand revalidation. If you need real-time data, consider switching to [dynamic rendering](/docs/app/glossary#dynamic-rendering).
+Recomendamos definir um tempo de revalidação alto. Por exemplo, 1 hora em vez de 1 segundo. Se você precisar de mais precisão, considere usar a revalidação sob demanda. Se precisar de dados em tempo real, considere mudar para [Dynamic Rendering](/docs/app/glossary#dynamic-rendering).
 
-### On-demand revalidation with `revalidatePath`
+### Revalidação sob demanda com `revalidatePath` \{#on-demand-revalidation-with-revalidatepath}
 
-For a more precise method of revalidation, invalidate cached pages on-demand with the `revalidatePath` function.
+Para um método de revalidação mais preciso, invalide páginas em cache sob demanda com a função `revalidatePath`.
 
-For example, this Server Action would get called after adding a new post. Regardless of how you retrieve your data in your Server Component, either using `fetch` or connecting to a database, this will invalidate the cache for the entire route. The next request to that route will trigger regeneration and serve fresh data, which will then be cached for subsequent requests.
+Por exemplo, esta Server Action seria chamada após adicionar um novo post. Independentemente de como você busca seus dados em um Server Component, seja usando `fetch` ou conectando-se a um banco de dados, isso invalidará o cache da rota inteira. A próxima requisição para essa rota vai disparar a regeneração e servir dados atualizados, que então serão armazenados em cache para as requisições seguintes.
 
-> **Note:** `revalidatePath` invalidates the cache entries but regeneration happens on the next request. If you want to eagerly regenerate the cache entry immediately instead of waiting for the next request, you can use the Pages router [`res.revalidate`](/docs/pages/guides/incremental-static-regeneration#on-demand-validation-with-resrevalidate) method. We're working on adding new methods to provide eager regeneration capabilities for the App Router.
+> **Nota:** `revalidatePath` invalida as entradas do cache, mas a regeneração acontece na próxima requisição. Se você quiser regenerar a entrada do cache imediatamente, em vez de esperar a próxima requisição, pode usar o método [`res.revalidate`](/docs/pages/guides/incremental-static-regeneration#on-demand-validation-with-resrevalidate) do Pages Router. Estamos trabalhando na adição de novos métodos para oferecer regeneração antecipada no App Router.
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -313,11 +313,11 @@ export async function createPost() {
 }
 ```
 
-[View a demo](https://on-demand-isr.vercel.app) and [explore the source code](https://github.com/nextjs/on-demand-isr).
+[Veja uma demonstração](https://on-demand-isr.vercel.app) e [explore o código-fonte](https://github.com/nextjs/on-demand-isr).
 
-### On-demand revalidation with `revalidateTag`
+### Revalidação sob demanda com `revalidateTag` \{#on-demand-revalidation-with-revalidatetag}
 
-For most use cases, prefer revalidating entire paths. If you need more granular control, you can use the `revalidateTag` function. For example, you can tag individual `fetch` calls:
+Na maioria dos casos, prefira revalidar caminhos inteiros. Se você precisar de um controle mais granular, pode usar a função `revalidateTag`. Por exemplo, você pode marcar chamadas individuais de `fetch`:
 
 ```tsx filename="app/blog/page.tsx" switcher
 export default async function Page() {
@@ -339,7 +339,7 @@ export default async function Page() {
 }
 ```
 
-If you are using an ORM or connecting to a database, you can use `unstable_cache`:
+Se você estiver usando um ORM ou se conectando a um banco de dados, pode usar `unstable_cache`:
 
 ```tsx filename="app/blog/page.tsx" switcher
 import { unstable_cache } from 'next/cache'
@@ -377,7 +377,7 @@ export default async function Page() {
 }
 ```
 
-You can then use `revalidateTag` in a [Server Actions](/docs/app/getting-started/mutating-data) or [Route Handler](/docs/app/api-reference/file-conventions/route):
+Depois, você pode usar `revalidateTag` em uma [Server Action](/docs/app/getting-started/mutating-data) ou em um [Route Handler](/docs/app/api-reference/file-conventions/route):
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -405,11 +405,11 @@ export async function createPost() {
 
 <PagesOnly>
 
-### On-demand validation with `res.revalidate()`
+### Validação sob demanda com `res.revalidate()` \{#on-demand-validation-with-resrevalidate}
 
-For a more precise method of revalidation, use `res.revalidate` to generate a new page on-demand from an API Router.
+Para um método de revalidação mais preciso, use `res.revalidate` para gerar uma nova página sob demanda a partir de uma API Route.
 
-For example, this API Route can be called at `/api/revalidate?secret=<token>` to revalidate a given blog post. Create a secret token only known by your Next.js app. This secret will be used to prevent unauthorized access to the revalidation API Route.
+Por exemplo, esta API Route pode ser chamada em `/api/revalidate?secret=<token>` para revalidar um post específico do blog. Crie um token secreto conhecido apenas pelo seu app Next.js. Esse segredo será usado para impedir acesso não autorizado à API Route de revalidação.
 
 ```ts filename="pages/api/revalidate.ts" switcher
 import type { NextApiRequest, NextApiResponse } from 'next'
@@ -456,21 +456,21 @@ export default async function handler(req, res) {
 }
 ```
 
-If you are using on-demand revalidation, you do not need to specify a `revalidate` time inside of `getStaticProps`. Next.js will use the default value of `false` (no revalidation) and only revalidate the page on-demand when `res.revalidate()` is called.
+Se você estiver usando revalidação sob demanda, não precisa especificar um tempo de `revalidate` dentro de `getStaticProps`. O Next.js usará o valor padrão `false` (sem revalidação) e só revalidará a página sob demanda quando `res.revalidate()` for chamado.
 
 </PagesOnly>
 
-### Handling uncaught exceptions
+### Exceções não capturadas \{#handling-uncaught-exceptions}
 
 <AppOnly>
 
-If an error is thrown while attempting to revalidate data, the last successfully generated data will continue to be served from the cache. On the next subsequent request, Next.js will retry revalidating the data. [Learn more about error handling](/docs/app/getting-started/error-handling).
+Se um erro for lançado ao tentar revalidar os dados, os últimos dados gerados com sucesso continuarão sendo servidos a partir do cache. Na requisição seguinte, o Next.js tentará revalidar os dados novamente. [Saiba mais sobre tratamento de erros](/docs/app/getting-started/error-handling).
 
 </AppOnly>
 
 <PagesOnly>
 
-If there is an error inside `getStaticProps` when handling background regeneration, or you manually throw an error, the last successfully generated page will continue to show. On the next subsequent request, Next.js will retry calling `getStaticProps`.
+Se houver um erro dentro de `getStaticProps` ao tratar a regeneração em segundo plano, ou se você lançar um erro manualmente, a última página gerada com sucesso continuará sendo exibida. Na requisição seguinte, o Next.js tentará chamar `getStaticProps` novamente.
 
 ```tsx filename="pages/blog/[id].tsx" switcher
 import type { GetStaticProps } from 'next'
@@ -538,15 +538,15 @@ export async function getStaticProps({ params }) {
 
 </PagesOnly>
 
-### Customizing the cache location
+### Personalizando o local do cache \{#customizing-the-cache-location}
 
-You can configure the Next.js cache location if you want to persist cached pages and data to durable storage, or share the cache across multiple containers or instances of your Next.js application. [Learn more](/docs/app/guides/self-hosting#caching-and-isr).
+Você pode configurar o local do cache do Next.js se quiser persistir páginas e dados em cache em um armazenamento durável, ou compartilhar o cache entre vários containers ou instâncias do seu app. [Saiba mais](/docs/app/guides/self-hosting#caching-and-isr).
 
-## Troubleshooting
+## Solução de problemas \{#troubleshooting}
 
-### Debugging cached data in local development
+### Depurando dados em cache no desenvolvimento local \{#debugging-cached-data-in-local-development}
 
-If you are using the `fetch` API, you can add additional logging to understand which requests are cached or uncached. [Learn more about the `logging` option](/docs/app/api-reference/config/next-config-js/logging).
+Se você estiver usando a API `fetch`, pode adicionar logs extras para entender quais requisições estão em cache e quais não estão. [Saiba mais sobre a opção `logging`](/docs/app/api-reference/config/next-config-js/logging).
 
 ```jsx filename="next.config.js"
 module.exports = {
@@ -558,58 +558,60 @@ module.exports = {
 }
 ```
 
-### Verifying correct production behavior
+### Verificando o comportamento correto em produção \{#verifying-correct-production-behavior}
 
-To verify your pages are cached and revalidated correctly in production, you can test locally by running `next build` and then `next start` to run the production Next.js server.
+Para verificar se suas páginas estão em cache e são revalidadas corretamente em produção, você pode testar localmente rodando `next build` e depois `next start` para executar o servidor de produção do Next.js.
 
-This will allow you to test ISR behavior as it would work in a production environment. For further debugging, add the following environment variable to your `.env` file:
+Isso permite testar o comportamento do ISR como ele funcionaria em um ambiente de produção. Para uma depuração adicional, adicione a seguinte variável de ambiente ao seu arquivo `.env`:
 
 ```bash filename=".env"
 NEXT_PRIVATE_DEBUG_CACHE=1
 ```
 
-This will make the Next.js server console log ISR cache hits and misses. You can inspect the output to see which pages are generated during `next build`, as well as how pages are updated as paths are accessed on-demand.
+Isso fará o servidor do Next.js registrar no console os hits e misses do cache ISR. Você pode inspecionar a saída para ver quais páginas são geradas durante o `next build`, assim como as atualizações das páginas conforme os caminhos são acessados sob demanda.
 
-## Caveats
+## Ressalvas \{#caveats}
 
 <AppOnly>
 
-- ISR is only supported when using the Node.js runtime (default).
-- ISR is not supported when creating a [Static Export](/docs/app/guides/static-exports).
-- If you have multiple `fetch` requests in a prerendered route, and each has a different `revalidate` frequency, the lowest time will be used for ISR. However, those revalidate frequencies will still be respected by the [cache](/docs/app/getting-started/caching).
-- If any of the `fetch` requests used on a route have a `revalidate` time of `0`, or an explicit `no-store`, the route will be dynamically rendered.
-- Proxy won't be executed for on-demand ISR requests, meaning any path rewrites or logic in Proxy will not be applied. Ensure you are revalidating the exact path. For example, `/post/1` instead of a rewritten `/post-1`.
-- When running multiple instances, the default file-system cache is per-instance. On-demand revalidation only invalidates the instance that receives the call. Use a shared [custom cache handler](/docs/app/api-reference/config/next-config-js/incrementalCacheHandlerPath) to coordinate across instances. See [How Revalidation Works](/docs/app/guides/how-revalidation-works) for the full architecture.
-- Background regeneration (stale-while-revalidate) runs on the instance that receives the triggering request. On platforms with per-request billing, this background work counts as additional compute.
-- You can use the `x-nextjs-cache` response header to observe cache behavior. Values are `HIT` (served from cache), `STALE` (served from cache, revalidating in background), `MISS` (not in cache, rendered fresh), or `REVALIDATED` (regenerated via on-demand revalidation).
+- O ISR só é aceito ao usar o runtime Node.js (padrão).
+- O ISR não é aceito ao criar uma [Static Export](/docs/app/guides/static-exports).
+- Se você tiver várias requisições `fetch` em uma rota com prerendering, e cada uma tiver uma frequência de `revalidate` diferente, o menor tempo será usado para o ISR. No entanto, essas frequências de revalidação ainda serão respeitadas pelo [cache](/docs/app/getting-started/caching).
+- Se alguma das requisições `fetch` usadas em uma rota tiver um tempo de `revalidate` igual a `0`, ou um `no-store` explícito, a rota será renderizada dinamicamente.
+- O Proxy não será executado para requisições de ISR sob demanda, o que significa que quaisquer reescritas de caminho ou lógica no Proxy não serão aplicadas. Garanta que você está revalidando o caminho exato. Por exemplo, `/post/1` em vez de um `/post-1` reescrito.
+- Ao executar várias instâncias, o cache padrão do sistema de arquivos é por instância. A revalidação sob demanda invalida apenas a instância que recebe a chamada. Use um [cache handler personalizado](/docs/app/api-reference/config/next-config-js/incrementalCacheHandlerPath) compartilhado para coordenar as instâncias. Veja [Como funciona a revalidação](/docs/app/guides/how-revalidation-works) para a arquitetura completa.
+- A regeneração em segundo plano (stale-while-revalidate) roda na instância que recebe a requisição que a disparou. Em plataformas com cobrança por requisição, esse trabalho em segundo plano conta como computação adicional.
+- Você pode usar o header de resposta `x-nextjs-cache` para observar o comportamento do cache. Os valores são `HIT` (servido do cache), `STALE` (servido do cache, revalidando em segundo plano), `MISS` (não estava no cache, renderizado do zero) ou `REVALIDATED` (regenerado por meio da revalidação sob demanda).
 
 </AppOnly>
 
 <PagesOnly>
 
-- ISR is only supported when using the Node.js runtime (default).
-- ISR is not supported when creating a [Static Export](/docs/app/guides/static-exports).
-- Proxy won't be executed for on-demand ISR requests, meaning any path rewrites or logic in Proxy will not be applied. Ensure you are revalidating the exact path. For example, `/post/1` instead of a rewritten `/post-1`.
+- O ISR só é aceito ao usar o runtime Node.js (padrão).
+- O ISR não é aceito ao criar uma [Static Export](/docs/app/guides/static-exports).
+- O Proxy não será executado para requisições de ISR sob demanda, o que significa que quaisquer reescritas de caminho ou lógica no Proxy não serão aplicadas. Garanta que você está revalidando o caminho exato. Por exemplo, `/post/1` em vez de um `/post-1` reescrito.
 
 </PagesOnly>
 
-## Platform Support
+## Suporte a plataformas \{#platform-support}
 
-| Deployment Option                                                   | Supported         |
+| Opção de deploy                                                     | Aceita            |
 | ------------------------------------------------------------------- | ----------------- |
-| [Node.js server](/docs/app/getting-started/deploying#nodejs-server) | Yes               |
-| [Docker container](/docs/app/getting-started/deploying#docker)      | Yes               |
-| [Static export](/docs/app/getting-started/deploying#static-export)  | No                |
-| [Adapters](/docs/app/getting-started/deploying#adapters)            | Platform-specific |
+| [Servidor Node.js](/docs/app/getting-started/deploying#nodejs-server) | Sim               |
+| [Container Docker](/docs/app/getting-started/deploying#docker)      | Sim               |
+| [Static export](/docs/app/getting-started/deploying#static-export)  | Não               |
+| [Adapters](/docs/app/getting-started/deploying#adapters)            | Específico de cada plataforma |
 
-Learn how to [configure ISR](/docs/app/guides/self-hosting#caching-and-isr) when self-hosting Next.js.
+Veja como [configurar o ISR](/docs/app/guides/self-hosting#caching-and-isr) ao hospedar o Next.js por conta própria.
 
-## Version history
+## Histórico de versões \{#version-history}
 
-| Version   | Changes                                                                             |
+| Versão    | Mudanças                                                                            |
 | --------- | ----------------------------------------------------------------------------------- |
-| `v14.1.0` | Custom `cacheHandler` is stable.                                                    |
-| `v13.0.0` | App Router is introduced.                                                           |
-| `v12.2.0` | Pages Router: On-Demand ISR is stable                                               |
-| `v12.0.0` | Pages Router: [Bot-aware ISR fallback](/blog/next-12#bot-aware-isr-fallback) added. |
-| `v9.5.0`  | Pages Router: [Stable ISR introduced](/blog/next-9-5).                              |
+| `v14.1.0` | `cacheHandler` personalizado está estável.                                          |
+| `v13.0.0` | App Router introduzido.                                                             |
+| `v12.2.0` | Pages Router: ISR sob demanda está estável                                          |
+| `v12.0.0` | Pages Router: [fallback do ISR com reconhecimento de bots](/blog/next-12#bot-aware-isr-fallback) adicionado. |
+| `v9.5.0`  | Pages Router: [ISR estável introduzido](/blog/next-9-5).                            |
+
+{/* ia-translate: true */}

@@ -51,7 +51,7 @@ O `next-devtools-mcp` conecta seu cliente de agente ao dev server do Next.js. El
 
 Por meio do `nextjs_call`, os agentes podem usar as ferramentas que o dev server do Next.js expõe em `/_next/mcp`:
 
-- **`get_errors`**: Obtém o estado atual de erros, incluindo erros globais do Next.js, como validação do `next.config`, erros de runtime no navegador e erros de build com stack traces mapeados para o código-fonte.
+- **`get_errors`**: Lê os erros exibidos no overlay de desenvolvimento do Next.js para as páginas abertas, como um erro de sintaxe em JSX ou um componente que lança erro durante a renderização. Avisos sobre opções inválidas do `next.config` ficam disponíveis mesmo quando nenhum navegador está conectado.
 - **`get_logs`**: Obtém o caminho do arquivo de log de desenvolvimento, que contém os logs do console do navegador e a saída do servidor.
 - **`get_page_metadata`**: Obtém metadados de runtime sobre o que contribui para a renderização da página atual. Exige que a página esteja aberta em um navegador.
 - **`get_project_metadata`**: Obtém o caminho do projeto e a URL do dev server.
