@@ -10,7 +10,7 @@ Algumas abordagens comuns para esse problema:
 
 - Um Client Component que renderiza valores diferentes no servidor e no cliente causa um erro de hydration.
 - Atualizar o estado em `useEffect` depois da hydration evita o erro, mas pode introduzir um flash visível e adiciona uma renderização.
-- Renderizar apenas no servidor significa desistir da formatação específica do cliente.
+- Renderizar apenas no servidor significa desistir da formatação específica do cliente por completo.
 
 Usando um **script inline** que roda de forma síncrona enquanto o navegador faz o parsing do HTML, é possível atualizar o DOM **antes da primeira pintura**. Este guia cobre datas, temas e estado de UI persistido.
 
@@ -106,7 +106,7 @@ export default async function Page() {
 }
 ```
 
-Isso funciona em carregamentos completos de página (visitas diretas, refreshes). Para navegações no cliente via `<Link>`, veja [Extraindo um componente reutilizável](#extracting-a-reusable-component).
+Isso funciona em carregamentos completos de página (visitas diretas, recarregamentos). Para navegações no cliente via `<Link>`, veja [Extraindo um componente reutilizável](#extracting-a-reusable-component).
 
 ### Entendendo o `suppressHydrationWarning` \{#understanding-suppresshydrationwarning}
 
@@ -203,7 +203,7 @@ export function LocalDate({ date, options }) {
 }
 ```
 
-- **Carregamento completo** (carregamento inicial, refresh): o script é executado durante o parsing do HTML e corrige a data. O `suppressHydrationWarning` diz ao React para aceitar o DOM.
+- **Carregamento completo** (carregamento inicial, recarregamento): o script é executado durante o parsing do HTML e corrige a data. O `suppressHydrationWarning` diz ao React para aceitar o DOM.
 - **Navegação no cliente** (via `<Link>`): `toLocaleDateString()` roda no navegador como parte da renderização do Client Component. O script é `text/plain` e é ignorado.
 
 ```tsx filename="app/events/page.tsx" switcher
@@ -493,7 +493,7 @@ O script inline e o inicializador lazy de `useState` leem ambos de `localStorage
 
 O script inline define o atributo durante o parsing, o que basta para um build de produção. Em desenvolvimento, porém, o [Strict Mode do React](https://react.dev/reference/react/StrictMode) remonta os componentes uma vez para revelar bugs, e nesse remonte ele reseta `<html>`, `<head>` e `<body>` para apenas os atributos que gerencia a partir do JSX, apagando o que o script definiu. A página então renderiza sem o atributo, ignorando a fonte de verdade do valor.
 
-Uma forma de corrigir isso é fazer o que você faria sem o script inline. Leia o valor armazenado no cliente e aplique-o, no componente que é dono do tema, em um [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) que roda [antes da pintura](#why-not-useeffect):
+Uma forma de corrigir isso é fazer o que você faria sem o script inline. Leia o valor armazenado no cliente e aplique-o, no componente responsável pelo tema, em um [`useLayoutEffect`](https://react.dev/reference/react/useLayoutEffect) que roda [antes da pintura](#why-not-useeffect):
 
 ```tsx filename="app/components/theme-toggle.tsx"
 'use client'
@@ -529,7 +529,7 @@ Se o navegador pode reutilizar um valor gerado pelo servidor, [passe-o como prop
 | Página já é totalmente dinâmica                                   | Formate a data no servidor usando o header `Accept-Language`                                                                                                                                                               |
 | Traduzindo conteúdo entre idiomas                                 | Use [internacionalização](/docs/app/guides/internationalization) com builds estáticos por locale ou renderização dinâmica                                                                                                  |
 | Conteúdo específico do navegador pode esperar até a hydration     | Mostre um [fallback renderizado no servidor](#rendering-client-specific-content)                                                                                                                                           |
-| UI assina um valor do navegador que muda, como o status da rede  | Use [`useSyncExternalStore` com um server snapshot](https://react.dev/reference/react/useSyncExternalStore#adding-support-for-server-rendering) para que a hydration comece com o valor que o servidor renderizou          |
+| UI que se inscreve em um valor do navegador que muda, como o status da rede  | Use [`useSyncExternalStore` com um server snapshot](https://react.dev/reference/react/useSyncExternalStore#adding-support-for-server-rendering) para que a hydration comece com o valor que o servidor renderizou          |
 
 ### Renderizando conteúdo específico do cliente \{#rendering-client-specific-content}
 

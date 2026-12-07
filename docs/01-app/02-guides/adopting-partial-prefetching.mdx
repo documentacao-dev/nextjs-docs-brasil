@@ -16,7 +16,7 @@ related:
 
 Para fazer prefetch de mais do que o App Shell, um link pode optar pelo [prefetch por link](/docs/app/guides/optimizing-prefetching) com [`<Link prefetch={true}>`](/docs/app/api-reference/components/link#prefetch). Assim, o prefetch pode resolver conteúdo em cache específico da URL que depende de `params`, `searchParams` ou da URL completa.
 
-Ao longo do caminho, o Next.js exibe em desenvolvimento insights sobre [navegação instantânea](/docs/app/guides/instant-navigation), indicando o link ou a rota que precisa mudar.
+Nesse processo, o Next.js exibe em desenvolvimento insights sobre [navegação instantânea](/docs/app/guides/instant-navigation), indicando o link ou a rota que precisa mudar.
 
 > **Bom saber**: o Partial Prefetching só funciona quando o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) está habilitado.
 
@@ -45,7 +45,7 @@ Para adotar um app existente manualmente:
 3. [Mova URL data para dentro de Suspense](#move-url-data-behind-suspense), resolvendo o insight [URL data fora de Suspense](/docs/messages/instant-shell-url-data).
 4. Opcionalmente, [faça prefetch de URL data](#prefetching-url-data) nas rotas em que o streaming após a navegação não basta.
 
-Os dois insights são exclusivos do desenvolvimento e nunca bloqueiam o build. Eles aparecem no overlay de desenvolvimento com fix cards que linkam a página da documentação de cada correção. Se uma rota ainda não estiver pronta para adoção, exporte [`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) da página ou do layout para tirar a rota da validação de navegação instantânea, e volte a ela depois.
+Os dois insights são exclusivos do desenvolvimento e nunca bloqueiam o build. Eles aparecem no overlay de desenvolvimento com cartões de correção que levam à página da documentação de cada correção. Se uma rota ainda não estiver pronta para adoção, exporte [`instant = false`](/docs/app/api-reference/file-conventions/route-segment-config/instant) da página ou do layout para tirar a rota da validação de navegação instantânea, e volte a ela depois.
 
 ## Habilite o Partial Prefetching \{#enable-partial-prefetching}
 
@@ -266,11 +266,11 @@ export default function Page() {
 
 ### URL data \{#url-data}
 
-[URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) varia por link, então conteúdo que depende disso não pode ser incluído no App Shell compartilhado e chega via streaming após a navegação, por trás do seu limite `<Suspense>`. Os links mantêm `prefetch={true}`, e [Fazer prefetch de URL data](#prefetching-url-data) explica como buscar esse conteúdo antes do clique.
+[URL data](/docs/app/glossary#url-data) (`params`, `searchParams`) varia por link, então conteúdo que depende disso não pode ser incluído no App Shell compartilhado e chega via streaming após a navegação, por trás do limite `<Suspense>`. Os links mantêm `prefetch={true}`, e [Fazer prefetch de URL data](#prefetching-url-data) explica como buscar esse conteúdo antes do clique.
 
 ### Conteúdo em tempo real \{#real-time-content}
 
-Um prefetch de conteúdo em tempo real estaria desatualizado no momento do clique, então não há o que preservar. Remova `prefetch={true}` e deixe o conteúdo chegar via streaming por trás do seu limite `<Suspense>`.
+Um prefetch de conteúdo em tempo real estaria desatualizado no momento do clique, então não há o que preservar. Remova `prefetch={true}` e deixe o conteúdo chegar via streaming por trás do limite `<Suspense>`.
 
 | Destino                                                                              | Recomendação                                                                  |
 | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
@@ -346,7 +346,7 @@ Cada card é clicável e abre uma página com padrões, exemplos de código e tr
 
    > **Bom saber**: se a página ou o layout já chamar [`prefetch()`](/docs/app/api-reference/functions/prefetch), importe-o com outro nome, por exemplo `import { prefetch as prefetchStage } from 'next/cache'`, para não colidir com o export `prefetch`.
 
-2. Publique a mudança. Os links para o destino adotado carregam o App Shell, e o insight continua aparecendo para os destinos que você ainda não alcançou.
+2. Faça o deploy da mudança. Os links para o destino adotado carregam o App Shell, e o insight continua aparecendo para os destinos que você ainda não alcançou.
 3. Repita até que todos os destinos no escopo estejam adotados e, então, [habilite a flag](#enable-partial-prefetching).
 
    > **Bom saber**: habilitar a flag também começa a [atualizar App Shells para params não listados](/docs/app/guides/incremental-static-regeneration-cache-components), o que os exports por rota não fazem. Em rotas com `generateStaticParams`, a primeira visita a cada URL que ele não retornou dispara um render em segundo plano e uma escrita no cache do ISR.

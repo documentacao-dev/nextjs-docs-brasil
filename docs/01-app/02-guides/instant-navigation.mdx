@@ -38,7 +38,7 @@ Em uma navegação no cliente entre `/store/shoes` e `/store/hats`, apenas os co
 
 </details>
 
-Com `prefetch={true}`, o prefetch por link resolve os dados de URL do link (`searchParams` e `params`) antes da navegação. Primeiro torne a rota instantânea com o seu App Shell. O prefetch por link não consegue corrigir uma rota que bloqueia sem ele. Veja [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) para os padrões.
+Com `prefetch={true}`, o prefetch por link resolve os URL data do link (`searchParams` e `params`) antes da navegação. Primeiro torne a rota instantânea com o App Shell. O prefetch por link não consegue corrigir uma rota que bloqueia sem ele. Veja [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) para os padrões.
 
 ## Início rápido \{#quick-start}
 
@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-Para ajudar a automatizar esse processo com um agente, há uma Skill para cada parte, [next-cache-components-adoption](https://www.skills.sh/vercel/next.js/next-cache-components-adoption) e [next-partial-prefetching-adoption](https://www.skills.sh/vercel/next.js/next-partial-prefetching-adoption). Se quiser ativar tudo, dê ao seu agente este prompt:
+Para ajudar a automatizar esse processo com um agente, há uma Skill para cada parte, [next-cache-components-adoption](https://www.skills.sh/vercel/next.js/next-cache-components-adoption) e [next-partial-prefetching-adoption](https://www.skills.sh/vercel/next.js/next-partial-prefetching-adoption). Se quiser ativar tudo, dê ao agente este prompt:
 
 ```prompt
 Adopt Cache Components and Partial Prefetching in this app so its navigations become instant. There is a Skill for each migration.
@@ -84,9 +84,9 @@ Com Cache Components, **diretivas de cache** (`"use cache"` e suas variantes) at
 
 **`<Suspense>`** declara UI de fallback para partes da árvore que leem dados sem cache ou APIs de runtime como `cookies()` e `headers()`; o conteúdo entra por streaming no fallback quando é resolvido.
 
-> **Bom saber:** Um fallback pode acessar `cookies()`, `headers()` ou a URL completa. No momento do build, o próprio fallback suspende, e é preciso um limite `<Suspense>` mais acima na árvore. Para um link com `prefetch={true}`, o [prefetch por link](/docs/app/guides/optimizing-prefetching) disponibiliza os dados de URL antes da navegação, então o fallback pode fazer parte da UI pré-carregada. Valores em cache, como timestamps ou buscas de dados, podem ficar diretamente dentro do fallback.
+> **Bom saber:** Um fallback pode acessar `cookies()`, `headers()` ou a URL completa. No momento do build, o próprio fallback suspende, e é preciso um limite `<Suspense>` mais acima na árvore. Para um link com `prefetch={true}`, o [prefetch por link](/docs/app/guides/optimizing-prefetching) disponibiliza os URL data antes da navegação, então o fallback pode fazer parte da UI com prefetch. Valores em cache, como timestamps ou buscas de dados, podem ficar diretamente dentro do fallback.
 
-Next.js também pode gerar um [**App Shell**](/docs/app/glossary#app-shell) por rota, que é renderizado durante navegações no cliente enquanto o restante do conteúdo entra por streaming. O Partial Prefetching usa o App Shell como prefetch padrão do `<Link>`. Um link com `prefetch={true}` também pode resolver conteúdo em cache que depende dos dados de URL desse link.
+O Next.js também pode gerar um [**App Shell**](/docs/app/glossary#app-shell) por rota, que é renderizado durante navegações no cliente enquanto o restante do conteúdo entra por streaming. O Partial Prefetching usa o App Shell como prefetch padrão do `<Link>`. Um link com `prefetch={true}` também pode resolver conteúdo em cache que depende dos dados de URL desse link.
 
 ### Faça o prefetch dos dados de URL de um link \{#prefetch-url-data-for-a-link}
 
@@ -100,7 +100,7 @@ Para fazer o prefetch do conteúdo da página junto com o shell de um link espec
 </Link>
 ```
 
-Com o Partial Prefetching ativado, `prefetch={true}` também coloca o link no [prefetch por link](/docs/app/guides/optimizing-prefetching), que resolve os dados de URL por link (`params`, `searchParams`, a URL completa) antes do clique.
+Com o Partial Prefetching ativado, `prefetch={true}` também coloca o link no [prefetch por link](/docs/app/guides/optimizing-prefetching), que resolve os URL data por link (`params`, `searchParams`, a URL completa) antes do clique.
 
 ### Valide a navegação instantânea \{#validate-instant-navigation}
 
@@ -143,7 +143,7 @@ O pacote `@next/playwright` oferece um helper [`instant()`](/docs/app/guides/tes
 
 ### Inspecione os estados de carregamento \{#inspect-loading-states}
 
-O **Navigation Inspector** no Next.js DevTools congela a página no estado inicial de carregamento, mostrando o shell estático em visitas diretas e o destino pré-carregado em navegações no cliente. Use o inspector para ver quanto conteúdo relevante chega ao shell.
+O **Navigation Inspector** no Next.js DevTools congela a página no estado inicial de carregamento, mostrando o shell estático em visitas diretas e o destino com prefetch em navegações no cliente. Use o inspector para ver quanto conteúdo relevante chega ao shell.
 
 Combine com o painel de Suspense do React DevTools para ver exatamente qual limite cobre cada parte da página. Veja [Visualize os estados de carregamento com o Next.js DevTools](#visualize-loading-states-with-the-nextjs-devtools) para o fluxo de trabalho.
 
@@ -151,7 +151,7 @@ Veja [Otimizando o shell estático](/docs/app/guides/optimizing-the-static-shell
 
 ## Uma página que navega instantaneamente \{#a-page-that-navigates-instantly}
 
-Para ver os primitivos em ação, considere um pequeno app de loja. Cada produto tem sua própria página em `/store/[slug]`, acessível pela página inicial e de outras páginas de produto. O objetivo é que navegar até produtos e entre eles seja instantâneo.
+Para ver os primitivos em ação, considere um pequeno app de loja. Cada produto tem sua própria página em `/store/[slug]`, acessível pela página inicial e pelas outras páginas de produto. O objetivo é que navegar até produtos e entre eles seja instantâneo.
 
 A página de produto busca dois dados: detalhes do produto (nome, preço) e estoque ao vivo.
 
@@ -227,7 +227,7 @@ O Cache Components valida esta rota automaticamente em desenvolvimento. Se algo 
   />
 </FixCardGrid>
 
-> **Bom saber:** Cada cartão de correção leva a um passo a passo detalhado com padrões, exemplos de código e trade-offs. Clique em um cartão para ver os detalhes, ou use **Copiar prompt** para passar a correção ao seu agente. Veja [Fluxo de trabalho com IA](#ai-workflow) para o ciclo.
+> **Bom saber:** Cada cartão de correção leva a um passo a passo detalhado com padrões, exemplos de código e trade-offs. Clique em um cartão para ver os detalhes, ou use **Copy prompt** para passar a correção ao seu agente. Veja [Fluxo de trabalho com IA](#ai-workflow) para o ciclo.
 
 A validação roda a cada carregamento de página usando a requisição real do seu navegador, então parâmetros dinâmicos como `[slug]` são verificados com valores reais conforme você navega.
 
@@ -330,7 +330,7 @@ Use [`instant()` do `@next/playwright`](/docs/app/guides/testing/playwright#test
 Uma rota pode ser acessada de duas formas, e um limite `<Suspense>` pode cobrir uma delas sem cobrir a outra:
 
 - **Carregamento inicial da página**: use `page.goto()` para testar a UI estática do documento de resposta.
-- **Navegação no cliente**: clique em um `<Link>` para testar a UI pré-carregada do destino. O [prefetch por link](/docs/app/guides/optimizing-prefetching) pode adicionar conteúdo específico da requisição a essa UI.
+- **Navegação no cliente**: clique em um `<Link>` para testar a UI com prefetch do destino. O [prefetch por link](/docs/app/guides/optimizing-prefetching) pode adicionar conteúdo específico da requisição a essa UI.
 
 ```typescript filename="e2e/navigation.test.ts" highlight={6-18,29-41}
 import { test, expect } from '@playwright/test'
@@ -528,7 +528,7 @@ Em alto nível, um agente otimiza uma única navegação assim:
 - **Corrigir**: os erros de validação apontam um componente específico e sugerem uma correção (`use cache` ou `<Suspense>`). O agente aplica a correção e roda a validação de novo.
 - **Verificar**: rode o teste em um build semelhante ao de produção e mantenha o teste aprovado como guarda contra regressões.
 
-O agente não precisa entender o modelo completo de cache, só seguir os insights e erros até que eles sumam. Mas ele precisa da intenção específica do seu app. Diga a ele o que deve aparecer imediatamente, o que pode entrar por streaming e o que precisa continuar atualizado. Quando uma decisão de cache não estiver clara, mantenha os dados atualizados atrás de `<Suspense>` em vez de chutar um tempo de vida de cache.
+O agente não precisa entender o modelo completo de cache, só seguir os insights e erros até que eles sumam. Mas ele precisa da intenção específica do seu app. Diga a ele o que deve aparecer imediatamente, o que pode entrar por streaming e o que precisa continuar atualizado. Quando uma decisão de cache não estiver clara, mantenha os dados atualizados atrás de `<Suspense>` em vez de estimar um tempo de vida de cache.
 
 Para [iterar sobre os estados de carregamento](#iterate-on-loading-states), um prompt como "maximize meu conteúdo e reduza a parte que precisa ficar atrás de um spinner" funciona bem para empurrar os limites para baixo.
 
@@ -536,7 +536,7 @@ Agentes que trabalham em uma rota com Cache Components normalmente recorrem a tr
 
 - **Empurrar para baixo**: extraia I/O para um filho envolvido em Suspense, para que o pai continue estático e os irmãos estáticos subam para o shell.
 - **Cache**: combine `'use cache'` com [`cacheLife`](/docs/app/api-reference/functions/cacheLife) para atribuir um perfil de atualização.
-- **Prefetch por link** (somente navegação): quando uma rota lê dados de URL (`searchParams` ou `params`), ative o [prefetch por link](/docs/app/guides/optimizing-prefetching) para que o framework resolva esses dados no momento do prefetch do link. Dados de sessão de `cookies()` ou `headers()` já entram no App Shell sem isso.
+- **Prefetch por link** (somente navegação): quando uma rota lê URL data (`searchParams` ou `params`), ative o [prefetch por link](/docs/app/guides/optimizing-prefetching) para que o framework resolva esses dados no momento do prefetch do link. Dados de sessão de `cookies()` ou `headers()` já entram no App Shell sem isso.
 
 Cada refatoração deve ser acompanhada de uma captura antes e depois para verificar que a mudança realmente aconteceu. Capturas visualmente idênticas significam que a refatoração não surtiu efeito.
 
@@ -572,13 +572,13 @@ Com `false` em `/dashboard/layout.tsx`, a validação deixa de sinalizar navega�
 
 As páginas filhas continuam validadas por padrão. Para desativar uma página filha, exporte `instant = false` dessa página. Se ela for um Client Component, use um [wrapper de página em Server Component](/docs/app/api-reference/file-conventions/route-segment-config/instant#client-component-pages).
 
-Para segmentos desativados, a navegação bloqueia no servidor. Se o conteúdo depende de cookies ou headers, mas tem um tempo de vida de cache conhecido, colocá-lo em cache com [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) permite que o App Shell o leve antes do clique, em vez de desativar a validação, desde que o seu tempo [`stale`](/docs/app/api-reference/functions/cacheLife#stale) seja de pelo menos 5 minutos.
+Para segmentos desativados, a navegação bloqueia no servidor. Se o conteúdo depende de cookies ou headers, mas tem um tempo de vida de cache conhecido, colocá-lo em cache com [`use cache: private`](/docs/app/api-reference/directives/use-cache-private) permite que o App Shell o leve antes do clique, em vez de desativar a validação, desde que o tempo [`stale`](/docs/app/api-reference/functions/cacheLife#stale) seja de pelo menos 5 minutos.
 
 ## Próximos passos \{#next-steps}
 
 - [Adotando o Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para os padrões recomendados do `<Link>` e um caminho de adoção passo a passo
 - [Referência da API `instant`](/docs/app/api-reference/file-conventions/route-segment-config/instant) para a configuração completa
-- [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) quando partes da sua rota dependem de dados de URL (`searchParams` ou `params`) e devem ser resolvidos antes da navegação
+- [Otimizando o prefetch](/docs/app/guides/optimizing-prefetching) quando partes da sua rota dependem de URL data (`searchParams` ou `params`) e devem ser resolvidos antes da navegação
 - [Cache](/docs/app/getting-started/caching) para contexto sobre `use cache`, Suspense e Partial Prerendering
 - [Revalidação](/docs/app/getting-started/revalidating) para saber como expirar dados em cache com `cacheLife` e `updateTag`
 

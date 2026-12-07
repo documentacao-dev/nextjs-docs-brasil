@@ -21,7 +21,7 @@ Este guia vai ajudar você a entender como pensar em segurança de dados no Next
 Há três abordagens principais que recomendamos para buscar dados no Next.js, dependendo do tamanho e da idade do seu projeto:
 
 - [APIs HTTP](#external-http-apis): para apps grandes e organizações que já existem.
-- [Camada de Acesso a Dados](#data-access-layer): para projetos novos.
+- [Camada de acesso a dados](#data-access-layer): para projetos novos.
 - [Acesso a dados no nível do componente](#component-level-data-access): para protótipos e aprendizado.
 
 Recomendamos escolher uma abordagem de busca de dados e evitar misturá-las. Assim fica claro, tanto para os desenvolvedores que trabalham na sua base de código quanto para os auditores de segurança, o que esperar.
@@ -53,17 +53,17 @@ Essa abordagem funciona bem quando:
 - Você já tem práticas de segurança implementadas.
 - Equipes de back-end separadas usam outras linguagens ou gerenciam as APIs de forma independente.
 
-### Camada de Acesso a Dados \{#data-access-layer}
+### Camada de acesso a dados \{#data-access-layer}
 
-Para projetos novos, recomendamos criar uma **Camada de Acesso a Dados (DAL)** dedicada. Trata-se de uma biblioteca interna que controla como e quando os dados são buscados e o que é passado para o contexto de renderização.
+Para projetos novos, recomendamos criar uma **camada de acesso a dados (DAL)** dedicada. Trata-se de uma biblioteca interna que controla como e quando os dados são buscados e o que é passado para o contexto de renderização.
 
-Uma Camada de Acesso a Dados deve:
+Uma camada de acesso a dados deve:
 
 - Rodar apenas no servidor.
 - Fazer verificações de autorização.
-- Retornar **Objetos de Transferência de Dados (DTOs)** seguros e mínimos.
+- Retornar **objetos de transferência de dados (DTOs)** seguros e mínimos.
 
-Essa abordagem centraliza toda a lógica de acesso a dados, facilitando a imposição consistente das regras das regras de acesso e reduzindo o risco de bugs de autorização. Você também ganha o benefício de compartilhar um cache em memória entre diferentes partes de uma requisição.
+Essa abordagem centraliza toda a lógica de acesso a dados, facilitando a aplicação consistente das regras de acesso a dados e reduzindo o risco de bugs de autorização. Você também ganha o benefício de compartilhar um cache em memória entre diferentes partes de uma requisição.
 
 ```ts filename="data/auth.ts"
 import { cache } from 'react'
@@ -129,7 +129,7 @@ export default async function Page({ params }) {
 }
 ```
 
-> **Bom saber:** Chaves secretas devem ser armazenadas em variáveis de ambiente, mas apenas a Camada de Acesso a Dados deve acessar `process.env`. Isso evita que os segredos fiquem expostos a outras partes do app.
+> **Bom saber:** Chaves secretas devem ser armazenadas em variáveis de ambiente, mas apenas a camada de acesso a dados deve acessar `process.env`. Isso evita que os segredos fiquem expostos a outras partes do app.
 
 ### Acesso a dados no nível do componente \{#component-level-data-access}
 
@@ -238,7 +238,7 @@ Isso impede que objetos ou valores marcados sejam passados ao cliente. No entant
 > **Bom saber:**
 >
 > - Por padrão, as variáveis de ambiente só estão disponíveis no servidor. O Next.js expõe ao cliente qualquer variável de ambiente com o prefixo `NEXT_PUBLIC_`. [Saiba mais](/docs/app/guides/environment-variables).
-> - Funções e classes já são bloqueadas por padrão de serem passadas para Client Components.
+> - Já é bloqueado, por padrão, passar funções e classes para Client Components.
 
 ### Impedindo a execução no cliente de código exclusivo do servidor \{#preventing-client-side-execution-of-server-only-code}
 
@@ -288,7 +288,7 @@ Para melhorar a segurança, o Next.js tem os seguintes recursos nativos:
 > **Bom saber**:
 >
 > Os IDs são criados durante a compilação e ficam em cache por no máximo 14 dias. Eles são gerados novamente quando um novo build é iniciado ou quando o cache de build é invalidado.
-> Essa melhoria de segurança reduz o risco nos casos em que uma camada de autenticação está ausente. Mesmo assim, você ainda deve tratar as Server Actions como acessíveis por requisições POST diretas e verificar a autenticação e a autorização dentro de cada uma.
+> Essa melhoria de segurança reduz o risco nos casos em que uma camada de autenticação está ausente. Mesmo assim, trate as Server Actions como acessíveis por requisições POST diretas e verificar a autenticação e a autorização dentro de cada uma.
 
 ```jsx
 // app/actions.js
@@ -394,9 +394,9 @@ export async function deletePost(postId: string) {
 
 Saiba mais sobre [Autenticação](/docs/app/guides/authentication) no Next.js.
 
-### Usando uma Camada de Acesso a Dados para mutações \{#using-a-data-access-layer-for-mutations}
+### Usando uma camada de acesso a dados para mutações \{#using-a-data-access-layer-for-mutations}
 
-Assim como recomendamos uma [Camada de Acesso a Dados](#data-access-layer) para leitura de dados, você pode aplicar o mesmo padrão às mutações. Isso mantém a autenticação, a autorização e a lógica de banco em um módulo `server-only` dedicado, enquanto as actions `"use server"` ficam enxutas.
+Assim como recomendamos uma [camada de acesso a dados](#data-access-layer) para leitura de dados, você pode aplicar o mesmo padrão às mutações. Isso mantém a autenticação, a autorização e a lógica de banco em um módulo `server-only` dedicado, enquanto as actions `"use server"` ficam enxutas.
 
 ```ts filename="data/posts.ts"
 import 'server-only'
@@ -434,7 +434,7 @@ export async function deletePostAction(postId: string) {
 }
 ```
 
-> **Bom saber:** Você pode usar `import 'server-only'` tanto na Camada de Acesso a Dados quanto no próprio arquivo `"use server"`. Ambos funcionam quando a action é importada em um Client Component (por exemplo, para passá-la a `useActionState`), porque os módulos `"use server"` são resolvidos em uma camada webpack exclusiva do servidor.
+> **Bom saber:** Você pode usar `import 'server-only'` tanto na camada de acesso a dados quanto no próprio arquivo `"use server"`. Ambos funcionam quando a action é importada em um Client Component (por exemplo, para passá-la a `useActionState`), porque os módulos `"use server"` são resolvidos em uma camada webpack exclusiva do servidor.
 
 ### Controlando os valores de retorno \{#controlling-return-values}
 
@@ -523,7 +523,7 @@ export default async function Page() {
 
 Closures são úteis quando você precisa capturar um _snapshot_ dos dados (por exemplo, `publishVersion`) no momento da renderização, para que possam ser usados depois, quando a action for invocada.
 
-No entanto, para isso acontecer, as variáveis capturadas são enviadas ao cliente e de volta ao servidor quando a action é invocada. Para evitar que dados sensíveis sejam expostos ao cliente, o Next.js criptografa automaticamente as variáveis capturadas pela closure. Uma nova chave privada é gerada para cada action sempre que um app Next.js é buildado. Isso significa que as actions só podem ser invocadas para um build específico.
+No entanto, para isso acontecer, as variáveis capturadas são enviadas ao cliente e de volta ao servidor quando a action é invocada. Para evitar que dados sensíveis sejam expostos ao cliente, o Next.js criptografa automaticamente as variáveis capturadas pela closure. Uma nova chave privada é gerada para cada action sempre que se faz o build de um app Next.js. Isso significa que as actions só podem ser invocadas para um build específico.
 
 > **Bom saber:** Não recomendamos depender apenas da criptografia para impedir que valores sensíveis sejam expostos no cliente.
 
@@ -545,7 +545,7 @@ Este é um caso de uso avançado, em que um comportamento de criptografia consis
 
 Como as Server Actions podem ser invocadas em um elemento `<form>`, isso as expõe a [ataques CSRF](https://developer.mozilla.org/en-US/docs/Glossary/CSRF).
 
-Por baixo dos panos, as Server Actions usam o método `POST`, e apenas esse método HTTP é permitido para invocá-las. Isso impede a maioria das vulnerabilidades de CSRF em navegadores modernos, principalmente com [cookies SameSite](https://web.dev/articles/samesite-cookies-explained) sendo o padrão.
+Por baixo dos panos, as Server Actions usam o método `POST`, e apenas esse método HTTP é permitido para invocá-las. Isso impede a maioria das vulnerabilidades de CSRF em navegadores modernos, principalmente já que [SameSite](https://web.dev/articles/samesite-cookies-explained) é o padrão.
 
 Como proteção adicional, as Server Actions no Next.js também comparam o [header Origin](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Origin) com o [header Host](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Host) (ou `X-Forwarded-Host`). Se eles não baterem, a requisição é abortada. Em outras palavras, as Server Actions só podem ser invocadas no mesmo host da página que as hospeda.
 
@@ -604,9 +604,9 @@ export default function Page() {
 
 Se você está fazendo uma auditoria de um projeto Next.js, aqui estão alguns pontos que recomendamos examinar com mais atenção:
 
-- **Camada de Acesso a Dados:** existe uma prática estabelecida de Camada de Acesso a Dados isolada? Verifique se pacotes de banco de dados e variáveis de ambiente não são importados fora da Camada de Acesso a Dados.
+- **Camada de acesso a dados:** existe uma prática estabelecida de camada de acesso a dados isolada? Verifique se pacotes de banco de dados e variáveis de ambiente não são importados fora da camada de acesso a dados.
 - **Arquivos `"use client"`:** as props dos componentes esperam dados privados? As assinaturas de tipo são amplas demais?
-- **Arquivos `"use server"`:** os argumentos das Actions são validados na action ou dentro da Camada de Acesso a Dados? O usuário é reautorizado dentro da action? A action verifica a propriedade do recurso (autorização, não apenas autenticação)? Os valores de retorno são filtrados para conter apenas o que o cliente precisa? O acesso ao banco é delegado a uma Camada de Acesso a Dados `server-only`?
+- **Arquivos `"use server"`:** os argumentos das actions são validados na action ou dentro da camada de acesso a dados? O usuário é reautorizado dentro da action? A action verifica a propriedade do recurso (autorização, não apenas autenticação)? Os valores de retorno são filtrados para conter apenas o que o cliente precisa? O acesso ao banco é delegado a uma camada de acesso a dados `server-only`?
 - **`/[param]/.`** Pastas com colchetes são entrada do usuário. Os parâmetros são validados?
 - **`proxy.ts` e `route.ts`:** têm muito poder. Dedique tempo extra à auditoria desses arquivos com técnicas tradicionais. Execute testes de penetração ou varredura de vulnerabilidades regularmente, ou alinhados ao ciclo de desenvolvimento de software da sua equipe.
 

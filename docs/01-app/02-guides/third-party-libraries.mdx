@@ -36,11 +36,11 @@ O `@next/third-parties` é atualmente uma biblioteca **experimental** em desenvo
 
 ## Terceiros do Google \{#google-third-parties}
 
-Todas as bibliotecas de terceiros suportadas do Google podem ser importadas de `@next/third-parties/google`.
+Todas as bibliotecas de terceiros do Google com suporte podem ser importadas de `@next/third-parties/google`.
 
 ### Google Tag Manager \{#google-tag-manager}
 
-O componente `GoogleTagManager` pode ser usado para instanciar um [contêiner do Google Tag Manager](https://developers.google.com/tag-platform/tag-manager) na sua página. Por padrão, ele busca o script inline original depois que a hidratação acontece na página.
+O componente `GoogleTagManager` pode ser usado para instanciar um [contêiner do Google Tag Manager](https://developers.google.com/tag-platform/tag-manager) na sua página. Por padrão, ele busca o script inline original depois que a hydration acontece na página.
 
 <AppOnly>
 
@@ -175,9 +175,9 @@ export function EventButton() {
 Consulte a [documentação para desenvolvedores](https://developers.google.com/tag-platform/tag-manager/datalayer) do Tag Manager para conhecer as
 diferentes variáveis e eventos que podem ser passados para a função.
 
-#### Tagueamento server-side \{#server-side-tagging}
+#### Server-side tagging \{#server-side-tagging}
 
-Se você usa um gerenciador de tags server-side e serve os scripts `gtm.js` a partir do seu servidor de tagueamento, pode
+Se você usa um gerenciador de tags server-side e serve os scripts `gtm.js` a partir do seu servidor de tags, pode
 usar a opção `gtmScriptUrl` para especificar a URL do script.
 
 #### Opções \{#options}
@@ -199,7 +199,7 @@ Opções para passar ao Google Tag Manager. Para a lista completa de opções, l
 
 O componente `GoogleAnalytics` pode ser usado para incluir o [Google Analytics
 4](https://developers.google.com/analytics/devguides/collection/ga4) na sua página por meio da tag do Google
-(`gtag.js`). Por padrão, ele busca os scripts originais depois que a hidratação acontece na página.
+(`gtag.js`). Por padrão, ele busca os scripts originais depois que a hydration acontece na página.
 
 > **Recomendação**: se o Google Tag Manager já estiver incluído no seu app, você pode
 > configurar o Google Analytics diretamente por ele, em vez de incluir o Google Analytics como um componente separado.
@@ -209,7 +209,7 @@ O componente `GoogleAnalytics` pode ser usado para incluir o [Google Analytics
 <AppOnly>
 
 Para carregar o Google Analytics em todas as rotas, inclua o componente diretamente no seu layout raiz e passe
-o seu ID de medição:
+seu ID de medição:
 
 ```tsx filename="app/layout.tsx" switcher
 import { GoogleAnalytics } from '@next/third-parties/google'
@@ -246,7 +246,7 @@ export default function RootLayout({ children }) {
 <PagesOnly>
 
 Para carregar o Google Analytics em todas as rotas, inclua o componente diretamente no seu `_app` personalizado e
-passe o seu ID de medição:
+passe seu ID de medição:
 
 ```jsx filename="pages/_app.js"
 import { GoogleAnalytics } from '@next/third-parties/google'
@@ -368,7 +368,7 @@ Opções para passar ao componente `<GoogleAnalytics>`.
 
 O componente `GoogleMapsEmbed` pode ser usado para adicionar um [Google Maps
 Embed](https://developers.google.com/maps/documentation/embed/embedding-map) na sua página. Por
-padrão, ele usa o atributo `loading` para carregar de forma preguiçosa (lazy-load) o embed abaixo da dobra.
+padrão, ele usa o atributo `loading` para carregar com lazy loading o embed abaixo da dobra.
 
 <AppOnly>
 
@@ -433,7 +433,7 @@ Opções para passar ao Google Maps Embed. Para a lista completa de opções, le
 ### YouTube Embed \{#youtube-embed}
 
 O componente `YouTubeEmbed` pode ser usado para carregar e exibir um embed do YouTube. Esse componente carrega
-mais rápido ao usar o [`lite-youtube-embed`](https://github.com/paulirish/lite-youtube-embed) por trás dos panos.
+mais rápido ao usar o [`lite-youtube-embed`](https://github.com/paulirish/lite-youtube-embed) internamente.
 
 <AppOnly>
 

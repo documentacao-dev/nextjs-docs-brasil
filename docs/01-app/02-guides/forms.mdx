@@ -67,7 +67,7 @@ export default function Page() {
 }
 ```
 
-> **Bom saber:** ao trabalhar com formulários que têm vários campos, use o [`Object.fromEntries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries) do JavaScript. Por exemplo: `const rawFormData = Object.fromEntries(formData)`. Observe que esse objeto vai conter propriedades extras com o prefixo `$ACTION_`.
+> **Bom saber:** ao trabalhar com formulários que têm vários campos, use o [`Object.fromEntries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/fromEntries) do JavaScript. Por exemplo: `const rawFormData = Object.fromEntries(formData)`. Observe que esse objeto contém propriedades extras com o prefixo `$ACTION_`.
 
 ## Passando argumentos adicionais \{#passing-additional-arguments}
 
@@ -107,7 +107,7 @@ export function UserProfile({ userId }) {
 }
 ```
 
-A Server Function vai receber o `userId` como argumento adicional:
+A Server Function recebe o `userId` como argumento adicional:
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -123,7 +123,7 @@ export async function updateUser(userId, formData) {}
 
 > **Bom saber**:
 >
-> - Uma alternativa é passar os argumentos como campos ocultos no formulário (por exemplo, `<input type="hidden" name="userId" value={userId} />`). No entanto, o valor vai fazer parte do HTML renderizado e não será codificado.
+> - Uma alternativa é passar os argumentos como campos ocultos no formulário (por exemplo, `<input type="hidden" name="userId" value={userId} />`). No entanto, o valor faz parte do HTML renderizado e não será codificado.
 > - `bind` funciona tanto em Server quanto em Client Components e dá suporte a aprimoramento progressivo.
 
 ## Validação de formulários \{#form-validation}
@@ -313,7 +313,7 @@ export function Signup() {
 }
 ```
 
-Como alternativa, você pode usar o hook [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus) para mostrar um indicador de carregamento enquanto a action está sendo executada. Ao usar esse hook, você vai precisar criar um componente separado para renderizar o indicador de carregamento. Por exemplo, para desabilitar o botão enquanto a action estiver pendente:
+Como alternativa, você pode usar o hook [`useFormStatus`](https://react.dev/reference/react-dom/hooks/useFormStatus) para mostrar um indicador de carregamento enquanto a action está sendo executada. Ao usar esse hook, você precisa criar um componente separado para renderizar o indicador de carregamento. Por exemplo, para desabilitar o botão enquanto a action estiver pendente:
 
 ```tsx filename="app/ui/button.tsx" highlight={6} switcher
 'use client'
@@ -461,7 +461,7 @@ Isso é útil quando você quer chamar várias Server Actions dentro do mesmo fo
 
 ## Envio de formulário programático \{#programmatic-form-submission}
 
-Você pode disparar o envio de um formulário programaticamente usando o método [`requestSubmit()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit). Por exemplo, quando o usuário envia o formulário com o atalho de teclado `⌘` + `Enter`, você pode escutar o evento `onKeyDown`:
+Você pode disparar o envio de um formulário programaticamente usando o método [`requestSubmit()`](https://developer.mozilla.org/en-US/docs/Web/API/HTMLFormElement/requestSubmit). Por exemplo, quando o usuário envia o formulário com o atalho de teclado `⌘` + `Enter`, você pode tratar o evento `onKeyDown`:
 
 ```tsx filename="app/entry.tsx" switcher
 'use client'
@@ -507,6 +507,6 @@ export function Entry() {
 }
 ```
 
-Isso vai disparar o envio do ancestral `<form>` mais próximo, que vai invocar a Server Function.
+Isso dispara o envio do ancestral `<form>` mais próximo, que invoca a Server Function.
 
 {/* ia-translate: true */}

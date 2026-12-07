@@ -28,7 +28,7 @@ SPAs estritas costumam exigir grandes quantidades de JavaScript para carregar an
 
 O Next.js pode fazer code splitting automático dos seus bundles de JavaScript e gerar múltiplos pontos de entrada HTML, um para cada rota. Isso evita carregar código JavaScript desnecessário no lado do cliente, reduzindo o tamanho do bundle e acelerando o carregamento das páginas.
 
-O componente [`next/link`](/docs/app/api-reference/components/link) faz [prefetch](/docs/app/api-reference/components/link#prefetch) das rotas automaticamente, oferecendo as transições rápidas de uma SPA estrita, mas com a vantagem de manter o estado do roteamento da aplicação na URL, para links e compartilhamento.
+O componente [`next/link`](/docs/app/api-reference/components/link) faz [prefetch](/docs/app/api-reference/components/link#prefetch) das rotas automaticamente, oferecendo as transições rápidas de uma SPA estrita, mas com a vantagem de manter o estado do roteamento do app na URL, para links e compartilhamento.
 
 O Next.js pode começar como um site estático ou até mesmo como uma SPA estrita, em que tudo é renderizado no cliente. Se o projeto crescer, você pode adicionar gradualmente recursos de servidor (por exemplo, [React Server Components](/docs/app/getting-started/server-and-client-components), [Server Actions](/docs/app/guides/server-actions) e outros) conforme precisar.
 
@@ -38,9 +38,9 @@ Os exemplos a seguir cobrem padrões comuns para criar uma SPA com o Next.js. A 
 
 ### Usando o `use` do React dentro de um Context Provider \{#using-reacts-use-within-a-context-provider}
 
-Você pode usar a [API `use`](https://react.dev/reference/react/use) do React para transmitir dados do servidor para um Client Component. Busque os dados em um Server Component (um pai ou um layout) e passe a Promise adiante. O Client Component desempacota a Promise com `use()`, já que ele não pode usar `await` durante a renderização.
+Você pode usar a [API `use`](https://react.dev/reference/react/use) do React para fazer streaming de dados do servidor para um Client Component. Busque os dados em um Server Component (um pai ou um layout) e passe a Promise adiante. O Client Component desempacota a Promise com `use()`, já que ele não pode usar `await` durante a renderização.
 
-Iniciar a requisição no servidor, antes do restante do app renderizar, permite que a resposta seja transmitida imediatamente e evita cascatas de requisições no cliente.
+Iniciar a requisição no servidor, antes do restante do app renderizar, permite que a resposta faça streaming imediatamente e evita cascatas de requisições no cliente.
 
 Você pode passar uma única Promise como prop e desempacotá-la com `use()`, ou combiná-la com um context provider do React para que qualquer Client Component leia o valor por meio de um hook personalizado.
 
@@ -198,7 +198,7 @@ export default function Page() {
 }
 ```
 
-O componente que consome a Promise (por exemplo, `Profile` acima) fica suspenso enquanto a Promise é resolvida, então você vê o HTML pré-renderizado e transmitido antes que o JavaScript termine de carregar.
+O componente que consome a Promise (por exemplo, `Profile` acima) fica suspenso enquanto a Promise é resolvida, então você vê o HTML do prerendering, enviado via streaming, antes que o JavaScript termine de carregar.
 
 Veja a [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/use-context) e o [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/use-context).
 
@@ -214,11 +214,11 @@ Qual API usar depende do que mais o componente precisa:
 | um módulo que ele importa lê `window` ou `document` na importação | `next/dynamic` com `ssr: false`     |
 | o código dele deve carregar separadamente, quando o componente renderiza | `next/dynamic` com `ssr: false` |
 
-Um componente que só renderiza depois de uma interação já fica de fora do prerendering. Use essas APIs quando o componente seria pré-renderizado de outra forma, ou quando ele precisar ser renderizado somente no navegador, independentemente de como for controlado.
+Um componente que só renderiza depois de uma interação já fica de fora do prerendering. Use essas APIs quando o componente passaria pelo prerendering de outra forma, ou quando ele precisar ser renderizado somente no navegador, independentemente de como seja condicionado.
 
 Para decidir se o código de um componente deve carregar separadamente, veja [Escolhendo o que carregar sob demanda](/docs/app/guides/lazy-loading#choosing-what-to-lazy-load).
 
-O React 19.3 inclui a API [`browser`](https://react.dev/reference/react-dom/browser). Use `use(browser())` apenas quando a primeira renderização de um Client Component no navegador não puder corresponder ao HTML renderizado no servidor. Um limite `<Suspense>` sozinho não desabilita a Server Rendering; `use(browser())` faz o componente suspender no servidor.
+O React 19.3 inclui a API [`browser`](https://react.dev/reference/react-dom/browser). Use `use(browser())` apenas quando a primeira renderização de um Client Component no navegador não puder corresponder ao HTML renderizado no servidor. Um limite `<Suspense>` sozinho não desabilita o Server Rendering; `use(browser())` faz o componente suspender no servidor.
 
 Durante o prerendering, `use(browser())` suspende até o limite `<Suspense>` mais próximo. O fallback vira o HTML inicial do componente, então crawlers que não executam JavaScript veem o fallback no lugar do componente. Mantenha fora do limite somente do navegador o conteúdo que deve ser indexado. Se o valor específico do cliente precisar estar visível antes de o React carregar, veja [Evitando flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration).
 
@@ -279,13 +279,13 @@ O componente `loading` é incluído no HTML inicial como placeholder. Sem ele, o
 
 O componente aparece depois que o navegador baixa o seu JavaScript. O React revela o conteúdo suspenso em lotes, então componentes que ficam prontos próximos uns dos outros aparecem de uma vez, em vez de um por um. Veja os [alertas sobre o Suspense](https://react.dev/reference/react/Suspense#caveats).
 
-Se o componente for provavelmente o elemento de [Largest Contentful Paint](https://web.dev/articles/lcp) da página, pré-renderize-o quando possível. Remova as opções `ssr: false` e `loading` para que o HTML inicial inclua o componente. Se mesmo assim você quiser renderizar o componente somente no navegador, forneça um componente `loading` que se pareça com o conteúdo final.
+Se for provável que o componente seja o elemento de [Largest Contentful Paint](https://web.dev/articles/lcp) da página, faça o prerendering dele quando possível. Remova as opções `ssr: false` e `loading` para que o HTML inicial inclua o componente. Se mesmo assim você quiser renderizar o componente somente no navegador, forneça um componente `loading` que se pareça com o conteúdo final.
 
 Veja as duas abordagens na [demo ao vivo](https://next-spa-patterns.labs.vercel.dev/browser-only). O [código-fonte da demo](https://github.com/nextjs/next-spa-patterns/tree/main/app/browser-only) contém os exemplos completos.
 
 ### Roteamento shallow no cliente \{#shallow-routing-on-the-client}
 
-Se você está migrando de uma SPA estrita, como o [Create React App](/docs/app/guides/migrating/from-create-react-app) ou o [Vite](/docs/app/guides/migrating/from-vite), pode ter código existente que faz roteamento shallow para atualizar o estado da URL. Isso pode ser útil para transições manuais entre visões da sua aplicação _sem_ usar o roteamento padrão do Next.js baseado em sistema de arquivos.
+Se você está migrando de uma SPA estrita, como o [Create React App](/docs/app/guides/migrating/from-create-react-app) ou o [Vite](/docs/app/guides/migrating/from-vite), pode ter código existente que faz roteamento shallow para atualizar o estado da URL. Isso pode ser útil para transições manuais entre telas do seu app _sem_ usar o roteamento padrão do Next.js baseado em sistema de arquivos.
 
 O Next.js permite usar os métodos nativos [`window.history.pushState`](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState) e [`window.history.replaceState`](https://developer.mozilla.org/en-US/docs/Web/API/History/replaceState) para atualizar a pilha de histórico do navegador sem recarregar a página.
 
@@ -605,7 +605,7 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-Depois de executar `next build`, o Next.js criará uma pasta `out` com os assets HTML/CSS/JS da sua aplicação.
+Depois de executar `next build`, o Next.js criará uma pasta `out` com os assets HTML/CSS/JS do seu app.
 
 > **Nota:** recursos de servidor do Next.js não são aceitos em exportações estáticas. [Saiba mais](/docs/app/guides/static-exports#unsupported-features).
 

@@ -50,7 +50,7 @@ Você pode encontrar os recursos usados neste exemplo aqui:
 View transitions funcionam no App Router sem nenhuma configuração. O React 19.3 inclui o componente `<ViewTransition>` e a API `addTransitionType`, usados neste guia.
 
 > [!NOTE]
-> A integração do React usa recursos mais novos da View Transitions API (tipos de transição e `view-transition-class`), disponíveis no Chromium 125+ e em versões recentes do Safari e do Firefox. Algumas animações podem se comportar de forma diferente no Safari. Sem suporte do navegador, seu app funciona normalmente; as transições simplesmente não são animadas.
+> A integração do React usa recursos mais novos da View Transitions API (tipos de transição e `view-transition-class`), disponíveis no Chromium 125+ e em versões recentes do Safari e do Firefox. Algumas animações podem se comportar de forma diferente no Safari. Sem suporte do navegador, seu app funciona normalmente; as transições não são animadas.
 
 Importe o componente `ViewTransition` do React:
 
@@ -109,7 +109,7 @@ A prop `name` cria identidade. O React encontra os elementos com o mesmo nome na
 
 Se clicarmos em uma miniatura agora, a imagem muda de escala e se reposiciona da célula da grade até o espaço da imagem de destaque. Voltar para a galeria com um `<Link href="/">` faz o morph no sentido inverso. O usuário vê um único objeto se movendo, e não dois objetos trocando de lugar.
 
-O morph acontece quando o conteúdo de destino é renderizado no mesmo commit da navegação, que é o caso de páginas pré-carregadas (em cache). Se o destino suspender e mostrar um fallback primeiro, nenhum par se forma, e o conteúdo é animado com sua animação de entrada quando chegar.
+O morph acontece quando o conteúdo de destino é renderizado no mesmo commit da navegação, que é o caso de páginas com prefetch (em cache). Se o destino suspender e mostrar um fallback primeiro, nenhum par se forma, e o conteúdo é animado com sua animação de entrada quando chegar.
 
 #### Personalizando a animação de morph \{#customizing-the-morph-animation}
 
@@ -141,7 +141,7 @@ O blur esconde artefatos de interpolação em nível de pixel durante a transiç
 
 ### Passo 2: anime estados de carregamento com revelações do Suspense \{#step-2-animate-loading-states-with-suspense-reveals}
 
-A página de detalhes da foto carrega seu conteúdo de forma assíncrona. Enquanto os dados estão em trânsito, uma fronteira do Suspense mostra um skeleton. Quando os dados chegam, o skeleton é substituído pelo conteúdo real.
+A página de detalhes da foto carrega seu conteúdo de forma assíncrona. Enquanto os dados estão em trânsito, um boundary do Suspense mostra um skeleton. Quando os dados chegam, o skeleton é substituído pelo conteúdo real.
 
 Sem uma transição, a troca é instantânea. O skeleton some e o conteúdo surge de repente.
 
@@ -233,7 +233,7 @@ Use a prop `transitionTypes` do `<Link>` para marcar navegações para frente:
 
 O mesmo padrão funciona para outros links dentro do app. Por exemplo, setas de anterior/próximo em uma página de detalhes de foto podem usar `nav-back` e `nav-forward` para animar na direção correspondente.
 
-Para links que devolvem o usuário a uma página anterior, use `nav-back`:
+Para links que levam o usuário de volta a uma página anterior, use `nav-back`:
 
 ```tsx filename="app/photo/[id]/page.tsx"
 <Link href="/" transitionTypes={['nav-back']}>
@@ -371,7 +371,7 @@ Enquanto uma transição roda, a sobreposição `::view-transition` captura even
 }
 ```
 
-Isso restaura a interatividade do conteúdo sem nome. O teste de acerto ainda ignora os participantes nomeados (como o cabeçalho fixo) durante a duração da transição, então mantenha as transições curtas e evite nomear elementos que o usuário clica rapidamente.
+Isso restaura a interatividade do conteúdo sem nome. A detecção de cliques (hit-testing) ainda ignora os participantes nomeados (como o cabeçalho fixo) durante a duração da transição, então mantenha as transições curtas e evite nomear elementos em que o usuário clica rapidamente.
 
 #### Respeitando a preferência de movimento reduzido \{#respecting-reduced-motion}
 

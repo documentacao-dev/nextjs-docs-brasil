@@ -11,7 +11,7 @@ related:
     - app/api-reference/functions/navigation
 ---
 
-Antes do [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), as configurações de segmento de rota como [`dynamic = 'force-static'`](/docs/app/guides/caching-without-cache-components#dynamic), `dynamic = 'force-dynamic'` e `dynamic = 'error'` escolhiam um modo de renderização para uma rota inteira. O Cache Components permite que uma única rota combine UI pré-renderizada, conteúdo em cache e conteúdo específico da requisição, renderizado no momento da requisição.
+Antes do [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), as configurações de segmento de rota como [`dynamic = 'force-static'`](/docs/app/guides/caching-without-cache-components#dynamic), `dynamic = 'force-dynamic'` e `dynamic = 'error'` escolhiam um modo de renderização para uma rota inteira. O Cache Components permite que uma única rota combine UI com prerendering, conteúdo em cache e conteúdo específico da requisição, renderizado no momento da requisição.
 
 Essa flexibilidade é útil para rotas que precisam de personalização. Use o [`ensureStatic`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic) quando parte ou toda a rota precisar evitar renderização no servidor no momento da requisição, para ter desempenho e custos de computação previsíveis.
 
@@ -126,9 +126,9 @@ export default function StoreLayout({ children }: LayoutProps<'/store'>) {
 }
 ```
 
-Um `<Link>` padrão para a loja agora carrega a navegação e o fallback `Cart (0)` a partir de saída estática. O servidor não renderiza a quantidade atual do carrinho até que um prefetch por link ou uma navegação posterior a solicite. Isso evita trabalho do servidor no momento da requisição para links que o usuário talvez nunca clique.
+Um `<Link>` padrão para a loja agora carrega a navegação e o fallback `Cart (0)` a partir de saída estática. O servidor não renderiza a quantidade atual do carrinho até que um prefetch por link ou uma navegação posterior a solicite. Isso evita trabalho do servidor no momento da requisição para links nos quais o usuário talvez nunca clique.
 
-> **Bom saber**: se apenas o `CartButton` precisasse ser adiado do App Shell, você poderia chamar [`await prefetch()`](/docs/app/api-reference/functions/prefetch) dentro dessa subárvore. Aqui, o requisito se aplica a toda a casca da loja, incluindo mudanças futuras, então o layout usa `ensureStatic = 'shell'`.
+> **Bom saber**: se apenas o `CartButton` precisasse ser adiado do App Shell, você poderia chamar [`await prefetch()`](/docs/app/api-reference/functions/prefetch) dentro dessa subárvore. Aqui, o requisito se aplica a todo o shell da loja, incluindo mudanças futuras, então o layout usa `ensureStatic = 'shell'`.
 
 ### Passo 2: faça prefetch dos detalhes estáticos do produto \{#step-2-prefetch-static-product-details}
 
@@ -186,7 +186,7 @@ export default function ProductPage({
 }
 ```
 
-Um link padrão de produto carrega o App Shell, que contém o fallback do produto. Como os detalhes do produto já são pré-renderizados, o catálogo pode incluí-los antes do clique ao definir `prefetch={true}`:
+Um link padrão de produto carrega o App Shell, que contém o fallback do produto. Como os detalhes do produto já passam por prerendering, o catálogo pode incluí-los antes do clique ao definir `prefetch={true}`:
 
 ```tsx filename="app/store/page.tsx"
 <Link href="/store/products/coffee-grinder" prefetch={true}>
@@ -252,7 +252,7 @@ export async function getGuide(id: string) {
 }
 ```
 
-O `next build` atualmente gera prerenders parciais para as rotas da loja e para os guias de compra:
+O `next build` atualmente gera saída com prerendering parcial para as rotas da loja e para os guias de compra:
 
 ```text filename="Terminal"
 Route (app)
@@ -289,9 +289,9 @@ Learn more: https://nextjs.org/docs/messages/generate-static-params#with-ensures
 Error: Failed to collect page data for /guides/[id]
 ```
 
-Exporte `generateStaticParams()` e retorne pelo menos um ID de guia de compra. O Next.js faz prerendering dos IDs retornados durante o build. Ele pode gerar outros IDs permitidos na primeira requisição e armazenar o resultado para requisições posteriores. Com `'navigation'`, essa primeira requisição espera pela página estática completa, em vez de transmitir um fallback. Veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components#at-runtime).
+Exporte `generateStaticParams()` e retorne pelo menos um ID de guia de compra. O Next.js faz prerendering dos IDs retornados durante o build. Ele pode gerar outros IDs permitidos na primeira requisição e armazenar o resultado para requisições posteriores. Com `'navigation'`, essa primeira requisição espera pela página estática completa, em vez de fazer streaming de um fallback. Veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components#at-runtime).
 
-Adicione um helper que retorne os IDs de guia a serem pré-renderizados:
+Adicione um helper que retorne os IDs de guia para fazer prerendering:
 
 ```ts filename="lib/guides.ts"
 export async function getGuideIds() {
@@ -346,7 +346,7 @@ Learn more: https://nextjs.org/docs/messages/static-route-dynamic
     at html (<anonymous>)
 ```
 
-O build identifica a rota afetada, mas seus frames de pilha não incluem localizações de código para o acesso aos dados. Para obter trechos de código com source maps enquanto corrige, inicie o `next dev` e abra `/guides/coffee`. Se você só puder executar um build, use [`next build --debug-prerender`](/docs/app/guides/building#debug-prerender-errors).
+O build identifica a rota afetada, mas os stack frames não incluem a localização do código que acessa os dados. Para obter trechos de código com source maps enquanto corrige, inicie o `next dev` e abra `/guides/coffee`. Se você só puder executar um build, use [`next build --debug-prerender`](/docs/app/guides/building#debug-prerender-errors).
 
 O overlay de desenvolvimento aponta primeiro para a consulta ao banco de dados sem cache:
 
@@ -470,7 +470,7 @@ Route (app)
 ◐  (Partial Prerender)  prerendered as static HTML with dynamic server-streamed content
 ```
 
-O guia listado agora está totalmente pré-renderizado. Para um ID de guia não listado, a primeira requisição espera enquanto o Next.js gera e armazena a página estática completa. Os guias de compra não fazem mais renderização no servidor no momento da requisição, e o `ensureStatic` vai sinalizar mudanças futuras que quebrariam esse requisito.
+O guia listado agora está com prerendering completo. Para um ID de guia não listado, a primeira requisição espera enquanto o Next.js gera e armazena a página estática completa. Os guias de compra não fazem mais renderização no servidor no momento da requisição, e o `ensureStatic` vai sinalizar mudanças futuras que quebrariam esse requisito.
 
 A loja agora carrega a navegação compartilhada a partir do seu App Shell estático, inclui os detalhes de produto em cache nos prefetches por link sem invocar o servidor e retorna saída estática completa para os guias de compra. Os dados personalizados do carrinho continuam sendo renderizados quando são necessários.
 
