@@ -12,11 +12,11 @@ Request Insights mostra onde o tempo é gasto conforme seu app Next.js processa 
 
 Este guia percorre um fluxo típico de auditoria de desempenho que você pode aplicar no seu próprio app.
 
-## Exemplo
+## Exemplo \{#example}
 
 Suponha que uma requisição para `/reports` leve vários segundos. Vamos encontrá-la no overlay de desenvolvimento e inspecionar a sua linha do tempo.
 
-### Passo 1: reproduza a requisição lenta
+### Passo 1: reproduza a requisição lenta \{#step-1-reproduce-the-slow-request}
 
 Ative o Request Insights no `next.config.ts` e depois inicie o dev server:
 
@@ -47,13 +47,13 @@ Esta opção habilita tanto o painel **Request Insights** no overlay de desenvol
 
 Abra `http://localhost:3000/reports` e reproduza a lentidão. O dev server mantém até 500 requisições concluídas na memória, incluindo as requisições de página RSC e HTML mais recentes, até ser reiniciado.
 
-### Passo 2: encontre a requisição no overlay
+### Passo 2: encontre a requisição no overlay \{#step-2-find-the-request-in-the-overlay}
 
 Abra as ferramentas de desenvolvimento do Next.js no navegador e selecione **Request Insights**. O painel lista as requisições concluídas com sua rota, duração, tipo e status.
 
 Selecione a requisição `/reports` que levou vários segundos. Use a rota, a duração, o tipo e o status para distingui-la das outras requisições feitas durante o carregamento da página.
 
-### Passo 3: inspecione a linha do tempo da requisição
+### Passo 3: inspecione a linha do tempo da requisição \{#step-3-inspect-the-request-timeline}
 
 Ao selecionar uma requisição, abrem-se a visão geral, o trace e as buscas registradas. O trace posiciona cada operação na linha do tempo da requisição e mostra a sua duração. Os spans podem se sobrepor ou conter outros spans, então use a posição e o aninhamento deles para diferenciar trabalho aninhado de atrasos separados. Cada busca também mostra sua URL, o status do cache e a duração.
 
@@ -67,7 +67,7 @@ Neste exemplo, `ResolveMetadata.generateMetadata` contém uma busca de `/metadat
   height="880"
 />
 
-### Passo 4: inspecione requisições pela linha de comando
+### Passo 4: inspecione requisições pela linha de comando \{#step-4-inspect-requests-from-the-command-line}
 
 O Request Insights também oferece uma CLI para fluxos no terminal e automação. Liste as requisições de uma rota:
 
@@ -89,7 +89,7 @@ next experimental-request-insights get 4f83d912
 
 Adicione `--json` ao `get` para obter a requisição completa com os atributos dos spans, ou ao `list` para resumos legíveis por máquina. Se a descoberta automática do servidor falhar, passe a origem ativa com `--url http://localhost:3000`.
 
-## Próximos passos
+## Próximos passos \{#next-steps}
 
 Agora você pode inspecionar uma requisição lenta de desenvolvimento no overlay e usar a CLI para fluxos no terminal ou automação.
 

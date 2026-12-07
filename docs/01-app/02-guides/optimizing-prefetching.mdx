@@ -22,7 +22,7 @@ Com [Cache Components](/docs/app/getting-started/caching) e [Partial Prefetching
 
 Use [`prefetch()`](/docs/app/api-reference/functions/prefetch) e [`navigation()`](/docs/app/api-reference/functions/navigation) para mover trabalho caro para uma etapa posterior. Para exigir que uma etapa permaneça estática em toda a rota, veja [Mantendo páginas estáticas](/docs/app/guides/keeping-pages-static).
 
-## Use a skill de otimização (recomendado)
+## Use a skill de otimização (recomendado) \{#use-the-optimizer-skill-recommended}
 
 A skill [`next-partial-prefetching-optimizer`](/docs/app/guides/ai-agents#next-partial-prefetching-optimizer) aplica este guia com um agente de programação. Ela define a UI que deve estar pronta para um link selecionado em um [teste `instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations), prova o comportamento atual e faz o teste passar.
 
@@ -53,7 +53,7 @@ export default nextConfig
 
 Se a rota ainda não estiver estruturada para navegação instantânea, comece pelo [guia de Navegação instantânea](/docs/app/guides/instant-navigation) para validar a estrutura de cache dela.
 
-## Resolva dados de URL no momento do prefetch
+## Resolva dados de URL no momento do prefetch \{#resolve-url-data-at-prefetch-time}
 
 Defina `<Link prefetch={true}>` para resolver os dados de URL desse link antes da navegação. O destino precisa usar [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching), habilitado globalmente com `partialPrefetching` ou por segmento com [`prefetch = 'partial'`](/docs/app/api-reference/file-conventions/route-segment-config/prefetch#partial).
 
@@ -129,7 +129,7 @@ Gerar o prefetch por link custa **uma invocação de servidor por link pré-carr
 
 Assim como `searchParams`, `params` precisa de um `<Suspense>`, mesmo quando os valores são predefinidos por [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params). Um param conhecido estaticamente ainda pertence a uma única URL. Um prefetch por link com `prefetch={true}` resolve os valores que `generateStaticParams` não cobre.
 
-## Inclua dados de sessão no App Shell
+## Inclua dados de sessão no App Shell \{#include-session-data-in-the-shell}
 
 `prefetch={true}` resolve dados de URL. Os dados de sessão são tratados separadamente. Uma rota que lê `cookies()` ou `headers()`, inclusive por meio de `"use cache: private"`, recebe um App Shell que inclui seus dados de sessão, armazenados em cache por sessão no cliente e prontos na navegação, sem um prefetch por link.
 
@@ -157,7 +157,7 @@ A renderização do App Shell pode ler dados de sessão. No entanto, `"use cache
 - **Extrair e passar** quando o resultado da busca é compartilhado por muitas sessões.
 - **`"use cache: private"`** quando ele está vinculado a uma única sessão.
 
-### Extrair e passar
+### Extrair e passar \{#extract-and-pass}
 
 Leia o cookie fora da função em cache e passe o valor como argumento. A chamada de `cookies()` fica fora do escopo do cache, o argumento cruza o limite do cache, e a função em cache tem uma assinatura determinística. A entrada do cache é indexada por esse argumento, e as sessões que compartilham o valor compartilham a entrada.
 
@@ -188,7 +188,7 @@ Em uma visita direta, `<UserNav>` mostra seu fallback até a busca ser resolvida
 
 Qualquer coisa sem uma diretiva de cache ainda é enviada em streaming após a navegação. Um shell contém apenas o que pode ser preparado antes da navegação, não a página inteira. Ele avança somente até onde a estrutura de cache permite.
 
-### `"use cache: private"`
+### `"use cache: private"` \{#use-cache-private}
 
 Quando a busca está vinculada a uma única sessão, use [`"use cache: private"`](/docs/app/api-reference/directives/use-cache-private). Ele atribui um tempo de vida de cache a uma função que lê cookies, headers ou outros dados de runtime diretamente. Os resultados são armazenados em cache somente no navegador, restritos a essa sessão.
 
@@ -211,7 +211,7 @@ Aqui, `cookies()` fica dentro da função em cache, o que só funciona com `"use
 
 Tudo dentro do escopo compartilha o mesmo tempo de vida. Posicione `"use cache: private"` o mais perto possível do acesso aos dados de runtime.
 
-## Adie trabalho para uma etapa posterior
+## Adie trabalho para uma etapa posterior \{#defer-work-to-a-later-stage}
 
 O App Shell é compartilhado pelos links para uma rota. Um prefetch por link roda para um `<Link prefetch={true}>` visível ou para uma chamada manual de `router.prefetch(href, { kind: 'full' })`, e a navegação roda quando o usuário clica. Trabalho caro pode não valer a pena ser gerado para links que o usuário nunca segue.
 
@@ -232,9 +232,9 @@ No diagrama a seguir, um contorno cinza tracejado marca o fallback do Suspense, 
 
 Ambas as funções se aplicam apenas durante a renderização em runtime, então não alteram uma rota totalmente estática. Cada chamada adia a subárvore que a aguarda e os descendentes dessa subárvore. As etapas anteriores renderizam o fallback do [`<Suspense>`](https://react.dev/reference/react/Suspense) mais próximo, que a subárvore adiada substitui quando a etapa dela roda. Diferente de [`connection()`](/docs/app/api-reference/functions/connection), nenhuma das funções exclui a subárvore dos prerenders estáticos. Veja [Como `navigation()` difere de `connection()`](/docs/app/api-reference/functions/navigation#how-navigation-differs-from-connection).
 
-### Mantenha dados de sessão caros fora do App Shell
+### Mantenha dados de sessão caros fora do App Shell \{#keep-expensive-session-data-out-of-the-app-shell}
 
-Volte ao dashboard. Um ranking baseado na sessão é caro, e cada `<Link>` padrão para o dashboard o geraria para o shell. Coloque `await prefetch()` acima do ranking para que apenas um `<Link prefetch={true}>` o resolva antes do clique:
+Volte ao dashboard. Um ranking baseado na sessão é caro, e cada `<Link>` padrão para o dashboard o geraria para o shell. Aguarde `prefetch()` acima do ranking para que apenas um `<Link prefetch={true}>` o resolva antes do clique:
 
 ```tsx filename="app/dashboard/recommendations.tsx" highlight={6}
 import { cookies } from 'next/headers'
@@ -257,7 +257,7 @@ A sessão é lida acima de `prefetch()`, então ela ainda é resolvida no shell.
 
 Nenhuma das funções pode ser aguardada dentro de um escopo em cache, então a diretiva vai na função chamada abaixo dela, como `rank` faz aqui.
 
-### Aguarde a navegação
+### Aguarde a navegação \{#wait-for-the-navigation}
 
 Considere uma caixa de entrada em que cada thread visível usa `<Link prefetch={true}>`. O prefetch deve incluir o assunto da thread, mas buscar o corpo de todas as mensagens antes de o usuário abri-las seria trabalho desperdiçado.
 
@@ -317,7 +317,7 @@ Para também carregar o corpo da mensagem de uma thread que o usuário está pre
 
 Deixar a subárvore sem cache também a manteria fora dos prefetches, mas ela perderia seu tempo de vida de cache na navegação. Para conteúdo de `use cache`, um tempo de [`stale`](/docs/app/api-reference/functions/cacheLife#stale) de cinco minutos ou mais permite que o router do lado do cliente reutilize o conteúdo após a primeira navegação. Abaixo disso, cada navegação busca o conteúdo novamente.
 
-### Mantenha o prefetch estático
+### Mantenha o prefetch estático \{#keep-the-prefetch-static}
 
 Quando todas as leituras de `cookies()`, `headers()`, `params` e `searchParams` ficam abaixo de `navigation()`, um prefetch em runtime produziria a mesma saída do build. Por isso, o Next.js pode servir o prefetch a partir de uma saída estática. Um CDN pode armazenar essa saída em cache, então um link para a rota não exige nenhum processamento no servidor.
 
@@ -350,7 +350,7 @@ Ler o cookie abaixo de `navigation()` não faz o prefetch por link renderizar po
 
 Cada chamada adia uma subárvore. Para exigir saída estática para a rota inteira, de modo que uma mudança futura não reintroduza renderização em tempo de requisição, defina [`ensureStatic`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic). O guia [Mantendo páginas estáticas](/docs/app/guides/keeping-pages-static) percorre cada nível.
 
-## Teste o conteúdo pré-carregado e adiado
+## Teste o conteúdo pré-carregado e adiado \{#test-prefetched-and-deferred-content}
 
 Use [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) para inspecionar a UI pré-carregada do destino. O guia de Playwright cobre a instalação, a configuração de testes e as ressalvas de navegação.
 
@@ -384,7 +384,7 @@ Enquanto o callback de `instant()` roda, o conteúdo dinâmico fica pausado. Nes
 
 Em desenvolvimento, uma chamada de `prefetch()` ou `navigation()` fora de `<Suspense>` exibe um [Instant Insight](/docs/messages/instant-navigation-stage). Uma rota totalmente pré-renderizada não é afetada, mas o insight identifica que a chamada adiaria conteúdo sem fallback caso a rota exija renderização em runtime depois. Chamadas em [`generateMetadata()`](/docs/messages/instant-navigation-stage-metadata) e [`generateViewport()`](/docs/messages/instant-navigation-stage-viewport) têm insights separados.
 
-## Compensações
+## Compensações \{#trade-offs}
 
 Use `prefetch={true}` em rotas em que:
 
@@ -413,7 +413,7 @@ Quando muitos links para uma rota estão visíveis ao mesmo tempo, como uma grad
 
 [Adiar trabalho](#defer-work-to-a-later-stage) evita gerar conteúdo para prefetches que talvez nunca sejam usados. A contrapartida é que uma navegação pode mostrar o fallback do `<Suspense>` mais próximo enquanto o conteúdo adiado é renderizado.
 
-## Próximos passos
+## Próximos passos \{#next-steps}
 
 - [Adotando Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para entender como o `<Link>` se comporta no novo modelo e como migrar apps existentes.
 - [`prefetch()`](/docs/app/api-reference/functions/prefetch) e [`navigation()`](/docs/app/api-reference/functions/navigation) para o comportamento completo de cada API de etapa de navegação.

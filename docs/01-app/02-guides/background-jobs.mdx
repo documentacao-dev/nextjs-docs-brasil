@@ -19,7 +19,7 @@ Este guia mostra quando usar cada uma e como configurar o Workflow SDK em um app
 
 Para um app completo que envia o progresso de um workflow para a página em tempo real, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow).
 
-## Escolhendo uma abordagem
+## Escolhendo uma abordagem \{#choosing-an-approach}
 
 |                                 | `after`                                                                                                      | Workflow SDK                                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
@@ -32,7 +32,7 @@ Para um app completo que envia o progresso de um workflow para a página em temp
 
 Uma boa regra prática: se perder o trabalho seria um bug, use um workflow.
 
-## Trabalho de melhor esforço com `after`
+## Trabalho de melhor esforço com `after` \{#best-effort-work-with-after}
 
 Use [`after`](/docs/app/api-reference/functions/after) para pequenos efeitos colaterais que não devem atrasar a resposta:
 
@@ -74,7 +74,7 @@ export async function POST(request) {
 - A requisição atinge o [`maxDuration`](/docs/app/api-reference/file-conventions/route-segment-config/maxDuration).
 - A instância do servidor ou serverless falha, é reduzida ou é substituída por um novo deploy.
 
-## Trabalho durável com Workflow SDK
+## Trabalho durável com Workflow SDK \{#durable-work-with-workflow-sdk}
 
 [Workflow SDK](https://workflow-sdk.dev) é uma biblioteca open source para jobs duráveis em segundo plano. Você escreve um job como uma função assíncrona comum e a marca com duas diretivas:
 
@@ -83,7 +83,7 @@ export async function POST(request) {
 
 Quando uma etapa falha, o Workflow SDK a tenta novamente. Quando o processo para, o job retoma a partir da última etapa concluída em vez de começar do zero.
 
-### Passo 1: instale o Workflow SDK
+### Passo 1: instale o Workflow SDK \{#step-1-install-workflow-sdk}
 
 Instale o pacote `workflow`:
 
@@ -139,7 +139,7 @@ export const config = {
 
 > **Bom saber:** `withWorkflow` processa as diretivas `"use workflow"` e `"use step"` em tempo de build, e a saída roda como qualquer outro Route Handler. Assim, você pode fazer deploy do seu app em qualquer lugar onde o Next.js roda. Veja [Deploy](#deploying) para saber onde o Workflow SDK armazena as execuções em cada plataforma.
 
-### Passo 2: escreva um workflow
+### Passo 2: escreva um workflow \{#step-2-write-a-workflow}
 
 Crie um workflow que cadastra um usuário, envia um e-mail de boas-vindas e envia um acompanhamento três dias depois:
 
@@ -233,7 +233,7 @@ async function sendFollowUpEmail(email) {
 > - Uma etapa pode rodar mais de uma vez, por exemplo quando falha depois de gravar no banco de dados, mas antes de o resultado ser salvo. Escreva as etapas de modo que executá-las novamente seja seguro. Veja [Idempotência](https://workflow-sdk.dev/docs/foundations/idempotency).
 > - Para impedir que uma etapa seja tentada novamente, lance um [`FatalError`](https://workflow-sdk.dev/docs/foundations/errors-and-retries).
 
-### Passo 3: inicie o workflow
+### Passo 3: inicie o workflow \{#step-3-start-the-workflow}
 
 Chame `start` de um [Route Handler](/docs/app/api-reference/file-conventions/route) ou de uma [Server Function](/docs/app/getting-started/mutating-data). Ela adiciona o job à fila e retorna imediatamente, sem esperar o workflow terminar:
 
@@ -285,7 +285,7 @@ export async function signUp(formData) {
 }
 ```
 
-### Passo 4: verifique o status de uma execução
+### Passo 4: verifique o status de uma execução \{#step-4-check-a-runs-status}
 
 Use o `runId` retornado por `start` para consultar uma execução com `getRun`. Por exemplo, um Route Handler que uma página pode consultar periodicamente:
 
@@ -324,7 +324,7 @@ export async function GET(request, { params }) {
 
 Para enviar o progresso para a UI enquanto um workflow roda, escreva no stream da execução a partir de uma etapa e leia-o com `run.getReadable()`. Veja [Streaming](https://workflow-sdk.dev/docs/foundations/streaming).
 
-### Passo 5: aguarde um evento
+### Passo 5: aguarde um evento \{#step-5-wait-for-an-event}
 
 Um workflow pode pausar até que algo externo aconteça, como uma aprovação ou um webhook. Crie um hook com um token que você possa reconstruir depois e aguarde-o:
 
@@ -406,7 +406,7 @@ export async function reviewRefund(orderId, approved) {
 
 Para receber uma requisição HTTP de outro serviço, use um [webhook](https://workflow-sdk.dev/docs/foundations/hooks#understanding-webhooks).
 
-## Inspecionando execuções
+## Inspecionando execuções \{#inspecting-runs}
 
 O Workflow SDK registra cada execução, etapa, nova tentativa e pausa. Durante o desenvolvimento, rode `next dev` e abra o dashboard local:
 
@@ -416,7 +416,7 @@ npx workflow web
 
 Quando você faz deploy na Vercel, as execuções aparecem no dashboard do seu projeto. Seu provedor de hospedagem pode ter um dashboard dedicado para workflows.
 
-## Deploy
+## Deploy \{#deploying}
 
 O Workflow SDK armazena as execuções e enfileira os jobs em um backend plugável chamado World. Um World é separado do seu [adapter de deploy](/docs/app/getting-started/deploying#adapters): o adapter faz o deploy das rotas de workflow como qualquer outro Route Handler, e o World armazena as execuções e chama essas rotas quando um trabalho é enfileirado.
 
@@ -426,7 +426,7 @@ O Workflow SDK armazena as execuções e enfileira os jobs em um backend plugáv
 
 Escolha um World com a variável de ambiente `WORKFLOW_TARGET_WORLD`. Fora da Vercel, o Workflow SDK usa o World local, a menos que você defina um. O World local mantém as execuções no sistema de arquivos do servidor e foi feito para desenvolvimento.
 
-## Próximos passos
+## Próximos passos \{#next-steps}
 
 Este guia cobre o básico. Para um app completo, veja o [exemplo de Workflow](https://github.com/vercel/next.js/tree/canary/examples/workflow). Para saber mais, veja a [documentação do Workflow SDK](https://workflow-sdk.dev/docs):
 
