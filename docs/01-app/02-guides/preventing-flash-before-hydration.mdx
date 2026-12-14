@@ -16,7 +16,7 @@ Ao [importar CSS](/docs/app/getting-started/css), o Next.js adiciona uma tag `<l
 
 ### CSS-in-JS \{#css-in-js}
 
-Bibliotecas que geram regras de CSS enquanto os seus componentes renderizam não têm um arquivo de folha de estilo que o Next.js possa linkar. Para incluir as regras no HTML renderizado no servidor, colete-as em um registro de estilos e insira-as com [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html). Sem um registro, as regras ficam fora do HTML e a página pode ser pintada sem estilo até a biblioteca rodar no navegador. Veja [CSS-in-JS](/docs/app/guides/css-in-js) para a configuração.
+Bibliotecas que geram regras de CSS enquanto os seus componentes renderizam não têm um arquivo de folha de estilo que o Next.js possa referenciar. Para incluir as regras no HTML renderizado no servidor, colete-as em um registro de estilos e insira-as com [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html). Sem um registro, as regras ficam fora do HTML e a página pode ser pintada sem estilo até a biblioteca rodar no navegador. Veja [CSS-in-JS](/docs/app/guides/css-in-js) para a configuração.
 
 ### Fontes \{#fonts}
 
@@ -335,7 +335,7 @@ O script roda no `<head>`, então o tema correto é aplicado antes de qualquer c
 
 ### Guardando o tema em um cookie \{#storing-the-theme-in-a-cookie}
 
-Diferentemente do `localStorage`, um cookie é enviado em toda requisição, então o servidor _pode_ lê-lo com [`cookies()`](/docs/app/api-reference/functions/cookies). Mas ler o cookie no layout raiz tira todo o app da pré-renderização estática (e, com [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), força o bloqueio de todos os segmentos abaixo do layout). Para manter a página pré-renderizada estaticamente com um padrão genérico e ainda evitar o flash, leia o cookie no script inline:
+Diferentemente do `localStorage`, um cookie é enviado em toda requisição, então o servidor _pode_ lê-lo com [`cookies()`](/docs/app/api-reference/functions/cookies). Mas ler o cookie no layout raiz tira todo o app do prerendering estático (e, com [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), força o bloqueio de todos os segmentos abaixo do layout). Para manter a página com prerendering estático e um padrão genérico e ainda evitar o flash, leia o cookie no script inline:
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({ children }: LayoutProps<'/'>) {
