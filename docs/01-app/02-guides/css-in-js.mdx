@@ -8,7 +8,7 @@ description: Use bibliotecas CSS-in-JS com Next.js
 
 <AppOnly>
 
-> **Warning:** Usar CSS-in-JS com recursos mais recentes do React, como Server Components e Streaming, exige que os autores das bibliotecas deem suporte à versão mais recente do React, incluindo [renderização concorrente](https://react.dev/blog/2022/03/29/react-v18#what-is-concurrent-react).
+> **Aviso:** Usar CSS-in-JS com recursos mais recentes do React, como Server Components e Streaming, exige que os autores das bibliotecas deem suporte à versão mais recente do React, incluindo [renderização concorrente](https://react.dev/blog/2022/03/29/react-v18#what-is-concurrent-react).
 
 As bibliotecas a seguir têm suporte em Client Components no diretório `app` (em ordem alfabética):
 
@@ -39,6 +39,8 @@ Configurar CSS-in-JS é um processo de três etapas que envolve:
 1. Um **registro de estilos** (style registry) para coletar todas as regras CSS de uma renderização.
 2. O hook [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html) para injetar as regras antes de qualquer conteúdo que possa usá-las.
 3. Um Client Component que envolve seu app com o registro de estilos durante a renderização inicial no servidor.
+
+Com o registro no lugar, as regras de CSS passam a fazer parte do HTML renderizado no servidor, o que evita um [flash de conteúdo sem estilo (FOUC)](/docs/app/guides/preventing-flash-before-hydration#css-in-js) no carregamento da página.
 
 ### `styled-jsx` \{#styled-jsx}
 

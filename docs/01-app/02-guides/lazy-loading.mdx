@@ -2,6 +2,11 @@
 title: Como fazer lazy loading de Client Components e bibliotecas
 nav_title: Lazy loading
 description: Faça lazy loading de bibliotecas importadas e componentes React para melhorar o desempenho de carregamento do seu app.
+related:
+  title: Referência da API
+  description: Saiba mais sobre as opções e o valor de retorno de next/dynamic.
+  links:
+    - app/api-reference/functions/next-dynamic
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
@@ -21,7 +26,7 @@ Por padrão, os Server Components são divididos automaticamente em partes ([cod
 
 ## `next/dynamic` \{#nextdynamic}
 
-`next/dynamic` é uma composição de [`React.lazy()`](https://react.dev/reference/react/lazy) e [Suspense](https://react.dev/reference/react/Suspense). Ele se comporta da mesma forma nos diretórios `app` e `pages`, para permitir uma migração incremental.
+`next/dynamic` é uma composição de [`React.lazy()`](https://react.dev/reference/react/lazy) e [Suspense](https://react.dev/reference/react/Suspense). Veja a [referência da API de `next/dynamic`](/docs/app/api-reference/functions/next-dynamic) para conhecer as opções e o valor de retorno.
 
 ## Escolhendo o que carregar de forma lazy \{#choosing-what-to-lazy-load}
 
@@ -244,7 +249,7 @@ export default function Page() {
 
 O código é baixado a cada visita, logo depois da hydration da página, independentemente de o usuário abrir o componente ou não.
 
-Para baixar o código somente quando o usuário demonstrar intenção, inicie o download quando ele passar o mouse ou receber o foco no gatilho. Compartilhe uma mesma função de carregamento entre o carregamento antecipado e o `next/dynamic`:
+Para baixar o código somente quando o usuário demonstrar intenção, chame `preload()` no componente quando ele passar o mouse ou receber o foco no gatilho:
 
 ```jsx filename="app/page.js"
 'use client'
@@ -252,8 +257,12 @@ Para baixar o código somente quando o usuário demonstrar intenção, inicie o 
 import { startTransition, useState } from 'react'
 import dynamic from 'next/dynamic'
 
-const loadReplyBox = () => import('../components/reply-box')
-const ReplyBox = dynamic(loadReplyBox)
+const ReplyBox = dynamic(() => import('../components/reply-box'))
+
+function preloadReplyBox() {
+  // A failed load also surfaces when <ReplyBox /> renders
+  ReplyBox.preload().catch(() => {})
+}
 
 export default function Page() {
   const [open, setOpen] = useState(false)
@@ -261,8 +270,8 @@ export default function Page() {
   return (
     <div>
       <button
-        onMouseEnter={loadReplyBox}
-        onFocus={loadReplyBox}
+        onMouseEnter={preloadReplyBox}
+        onFocus={preloadReplyBox}
         onClick={() => startTransition(() => setOpen(true))}
       >
         Reply
@@ -273,7 +282,11 @@ export default function Page() {
 }
 ```
 
-A mesma função pode ser chamada em outros momentos, por exemplo logo depois que a página carrega. Chame-a de um `setTimeout` ou de [`requestIdleCallback`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback) nos navegadores que têm suporte a ele.
+O método `preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o erro chega ao [error boundary](/docs/app/getting-started/error-handling) mais próximo, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
+
+Um componente carregado antecipadamente ainda pode suspender na primeira vez em que renderiza. Se o componente define `loading` ou `ssr: false`, abra-o em uma transição, como no exemplo, para que o React o mostre sem o fallback assim que o código tiver carregado.
+
+Você também pode chamar `preload()` em outros momentos, por exemplo logo depois que a página carrega, a partir de um `setTimeout` ou de [`requestIdleCallback`](https://developer.mozilla.org/docs/Web/API/Window/requestIdleCallback) nos navegadores que têm suporte a ele.
 
 ### Importando exports nomeados \{#importing-named-exports}
 
@@ -367,9 +380,9 @@ Um comentário em `new Worker()` se aplica apenas ao worker. O `new URL()` aninh
 
 ## `next/dynamic` \{#nextdynamic}
 
-`next/dynamic` é uma composição de [`React.lazy()`](https://react.dev/reference/react/lazy) e [Suspense](https://react.dev/reference/react/Suspense). Ele se comporta da mesma forma nos diretórios `app` e `pages`, para permitir uma migração incremental.
+A função `next/dynamic` faz lazy loading de um componente e renderiza o componente `loading`, se definido, enquanto o código carrega. Veja a [referência da API de `next/dynamic`](/docs/pages/api-reference/functions/next-dynamic) para conhecer as opções e o valor de retorno.
 
-No exemplo abaixo, ao usar `next/dynamic`, o componente de cabeçalho não será incluído no bundle JavaScript inicial da página. A página vai renderizar primeiro o `fallback` do Suspense, seguido do componente `Header` quando o limite do `Suspense` for resolvido.
+No exemplo abaixo, ao usar `next/dynamic`, o componente de cabeçalho não será incluído no bundle JavaScript inicial da página. A página vai renderizar primeiro o componente `loading`, seguido do componente `Header` quando o código dele tiver carregado.
 
 ```jsx
 import dynamic from 'next/dynamic'
@@ -403,6 +416,40 @@ const DynamicComponent = dynamic(() =>
   import('../components/hello').then((mod) => mod.Hello)
 )
 ```
+
+### Carregando um componente antecipadamente \{#preloading-a-component}
+
+Chame `preload()` no componente retornado por `dynamic()` para começar a carregá-lo antes de ele renderizar, por exemplo quando o usuário passa o mouse sobre um botão que o revela. Depois que a Promise retornada resolve, renderizar o componente mostra o conteúdo imediatamente, sem o componente `loading`:
+
+```jsx filename="pages/index.js"
+import { useState } from 'react'
+import dynamic from 'next/dynamic'
+
+const Chart = dynamic(() => import('../components/Chart'), {
+  loading: () => <p>Loading...</p>,
+})
+
+export default function Page() {
+  const [showChart, setShowChart] = useState(false)
+
+  return (
+    <div>
+      <button
+        onMouseEnter={() => {
+          // A failed load also surfaces when <Chart /> renders
+          Chart.preload().catch(() => {})
+        }}
+        onClick={() => setShowChart(true)}
+      >
+        Show chart
+      </button>
+      {showChart && <Chart />}
+    </div>
+  )
+}
+```
+
+`preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o componente `loading` recebe o `error`, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
 
 ### Sem SSR \{#with-no-ssr}
 

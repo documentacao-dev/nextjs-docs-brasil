@@ -1,9 +1,9 @@
 ---
-title: Building interactive apps
-description: Learn how to build responsive interactions with Server Functions, transitions, optimistic UI, and pending feedback.
-nav_title: Interactive apps
+title: Criando apps interativos
+description: Aprenda a criar interações responsivas com Server Functions, transições, UI otimista e feedback de pendência.
+nav_title: Apps interativos
 related:
-  description: Learn more about the APIs used in this guide.
+  description: Saiba mais sobre as APIs usadas neste guia.
   links:
     - app/api-reference/functions/refresh
     - app/api-reference/directives/use-cache
@@ -11,21 +11,21 @@ related:
     - app/api-reference/functions/updateTag
 ---
 
-When a user interaction requires server-side work, the result is not available immediately. Network requests take an unknown amount of time to complete and may succeed or fail. While waiting, the client should provide feedback and respond to those states. Otherwise, users are left looking at stale data and may wonder whether anything is happening.
+Quando uma interação do usuário exige trabalho no servidor, o resultado não fica disponível imediatamente. Requisições de rede levam um tempo desconhecido para terminar e podem dar certo ou falhar. Enquanto espera, o cliente deve dar feedback e responder a esses estados. Caso contrário, os usuários ficam olhando dados desatualizados e podem se perguntar se algo está acontecendo.
 
-This guide adds responsive feedback to a task management app called _Taskboard_. Each step handles a different kind of pending work, from streaming slow reads to confirming mutations before the server responds.
+Este guia adiciona feedback responsivo a um app de gerenciamento de tarefas chamado _Taskboard_. Cada passo trata um tipo diferente de trabalho pendente, desde leituras lentas que chegam por streaming até mutações confirmadas antes de o servidor responder.
 
-> **Good to know:** The patterns in this guide also improve [Core Web Vitals](https://web.dev/articles/vitals). Streaming with [`<Suspense>`](https://react.dev/reference/react/Suspense) lowers [FCP](https://web.dev/articles/fcp) and [LCP](https://web.dev/articles/lcp) by letting the shell paint while slow reads finish. Optimistic UI and transitions lower [INP](https://web.dev/articles/inp) by keeping the click frame fast. Prefetching the next route makes FCP, LCP, and INP on the destination page near-instant. These patterns help, but they don't replace the usual INP work: shipping less client JavaScript and avoiding blocking roundtrips during interactions.
+> **Bom saber:** Os padrões deste guia também melhoram os [Core Web Vitals](https://web.dev/articles/vitals). O streaming com [`<Suspense>`](https://react.dev/reference/react/Suspense) reduz o [FCP](https://web.dev/articles/fcp) e o [LCP](https://web.dev/articles/lcp) ao permitir que o shell seja pintado enquanto leituras lentas terminam. A UI otimista e as transições reduzem o [INP](https://web.dev/articles/inp) ao manter rápido o frame do clique. Fazer prefetch da próxima rota torna o FCP, o LCP e o INP da página de destino quase instantâneos. Esses padrões ajudam, mas não substituem o trabalho habitual de INP: enviar menos JavaScript para o cliente e evitar idas e voltas à rede bloqueantes durante as interações.
 
-## Example
+## Exemplo \{#example}
 
-The patterns build in order: stream slow data behind loading boundaries, add an instant priority toggle, build a reusable filter with a callback prop, show comments before they're confirmed, move cards between columns on drop, manage form lifecycle in a create dialog, and signal pending deletion to a parent. The final step caches the reusable reads so navigations stay instant.
+Os padrões são construídos em ordem: fazer streaming de leituras lentas atrás de limites de carregamento, adicionar uma alternância de prioridade instantânea, criar um filtro reutilizável com uma prop de callback, mostrar comentários antes de serem confirmados, mover cards entre colunas ao soltar, gerenciar o ciclo de vida de um formulário em um diálogo de criação e sinalizar a exclusão pendente para um componente pai. O passo final armazena em cache as leituras reutilizáveis para que as navegações continuem instantâneas.
 
-The companion [Taskboard demo](https://async-react-demo.labs.vercel.dev) ([source](https://github.com/nextjs/async-react-demo)) lets you see each pattern from this guide in action.
+O [demo do Taskboard](https://async-react-demo.labs.vercel.dev) ([código-fonte](https://github.com/nextjs/async-react-demo)) que acompanha o guia permite ver cada padrão deste guia em ação.
 
-The app is organized by feature. Everything for the task domain (queries, Server Functions, and components) lives under `features/task/`. Shared UI primitives live in `components/ui/`, and pages in `app/` compose feature components. The file paths throughout this guide follow that structure.
+O app é organizado por funcionalidade. Tudo o que é do domínio de tarefas (consultas, Server Functions e componentes) fica em `features/task/`. Os primitivos de UI compartilhados ficam em `components/ui/`, e as páginas em `app/` compõem os componentes de funcionalidade. Os caminhos de arquivos ao longo do guia seguem essa estrutura.
 
-The starting point is a Server Component app that reads tasks and comments from a database, with no [`<Suspense>`](/docs/app/guides/streaming) boundaries and no caching. Client Components call [Server Functions](/docs/app/getting-started/mutating-data) to mutate that data. After each mutation, the Server Function calls [`refresh()`](/docs/app/api-reference/functions/refresh) so the server re-renders with fresh data:
+O ponto de partida é um app com Server Components que lê tarefas e comentários de um banco de dados, sem limites [`<Suspense>`](/docs/app/guides/streaming) e sem cache. Client Components chamam [Server Functions](/docs/app/getting-started/mutating-data) para modificar esses dados. Depois de cada mutação, a Server Function chama [`refresh()`](/docs/app/api-reference/functions/refresh) para que o servidor renderize novamente com dados atualizados:
 
 ```ts filename="features/task/task-actions.ts"
 'use server'
@@ -44,9 +44,9 @@ export async function cyclePriority(taskId: string) {
 }
 ```
 
-### Step 1: Stream slow data with Suspense
+### Passo 1: Faça streaming de dados lentos com Suspense \{#step-1-stream-slow-data-with-suspense}
 
-The task detail page reads the task and its comments. When both are awaited at the top of the page component, the whole page blocks until the slowest read resolves.
+A página de detalhes da tarefa lê a tarefa e seus comentários. Quando ambos são aguardados no topo do componente da página, a página inteira fica bloqueada até a leitura mais lenta resolver.
 
 ```tsx filename="app/task/[id]/page.tsx"
 import { getTask } from '@/features/task/task-queries'
@@ -66,9 +66,9 @@ export default async function TaskPage({ params }) {
 }
 ```
 
-With this version, nothing renders until `getTask` resolves, and the comments read starts only after that.
+Com esta versão, nada é renderizado até `getTask` resolver, e a leitura dos comentários só começa depois disso.
 
-Split the reads into separate components, pass each one a promise, and wrap them in [`<Suspense>`](https://react.dev/reference/react/Suspense). The page becomes synchronous, returns the shell immediately, and the server streams each section in as its data resolves:
+Separe as leituras em componentes distintos, passe a cada um uma promise e envolva-os em [`<Suspense>`](https://react.dev/reference/react/Suspense). A página fica síncrona, retorna o shell imediatamente e o servidor faz streaming de cada seção conforme os dados dela resolvem:
 
 ```tsx filename="app/task/[id]/page.tsx"
 import { Suspense } from 'react'
@@ -99,7 +99,7 @@ export default function TaskPage({ params }) {
 }
 ```
 
-Each section component awaits its own data:
+Cada componente de seção aguarda os próprios dados:
 
 ```tsx filename="features/task/components/task-detail.tsx"
 export async function TaskDetail({ id }) {
@@ -108,19 +108,19 @@ export async function TaskDetail({ id }) {
 }
 ```
 
-Calling `params.then()` inline in JSX keeps the page synchronous. The outer `<Suspense>` covers the params resolution and the task detail read. Once `TaskDetail` resolves, React reveals the task header and the nested `<Suspense>` boundary, which shows `CommentSectionSkeleton` while comments load.
+Chamar `params.then()` inline no JSX mantém a página síncrona. O `<Suspense>` externo cobre a resolução dos params e a leitura dos detalhes da tarefa. Quando `TaskDetail` resolve, o React revela o cabeçalho da tarefa e o limite `<Suspense>` aninhado, que mostra `CommentSectionSkeleton` enquanto os comentários carregam.
 
-The page shell now paints immediately, the task header streams in when `getTask` resolves, and the comments section follows when `getComments` resolves.
+O shell da página agora é pintado imediatamente, o cabeçalho da tarefa chega por streaming quando `getTask` resolve, e a seção de comentários aparece quando `getComments` resolve.
 
-For more on streaming patterns, see the [Streaming](/docs/app/guides/streaming) guide.
+Para mais sobre padrões de streaming, veja o guia de [Streaming](/docs/app/guides/streaming).
 
-### Step 2: Respond instantly to a toggle
+### Passo 2: Responda instantaneamente a uma alternância \{#step-2-respond-instantly-to-a-toggle}
 
-Each task card has a priority indicator that cycles through low, medium, and high on click.
+Cada card de tarefa tem um indicador de prioridade que alterna entre baixa, média e alta a cada clique.
 
-The button renders the `priority` prop from the server. Calling a Server Function starts the mutation, but it doesn't change that prop in the current render.
+O botão renderiza a prop `priority` vinda do servidor. Chamar uma Server Function inicia a mutação, mas não altera essa prop no render atual.
 
-Here the Server Function is called directly:
+Aqui a Server Function é chamada diretamente:
 
 ```tsx filename="features/task/components/task-card.tsx"
 'use client'
@@ -136,9 +136,9 @@ export function TaskCard({ id, priority }) {
 }
 ```
 
-If you click the dot, the Server Function runs, but the button keeps rendering the old `priority` prop until the next server render arrives.
+Se você clicar no indicador, a Server Function roda, mas o botão continua renderizando a prop `priority` antiga até a próxima renderização do servidor chegar.
 
-Replace the direct call with [`useOptimistic`](https://react.dev/reference/react/useOptimistic) and [`useTransition`](https://react.dev/reference/react/useTransition). `useOptimistic` provides a value to render in place of the stale prop, and `useTransition` runs the Server Function as part of a transition. The optimistic value applies for as long as that transition is pending:
+Substitua a chamada direta por [`useOptimistic`](https://react.dev/reference/react/useOptimistic) e [`useTransition`](https://react.dev/reference/react/useTransition). O `useOptimistic` fornece um valor para renderizar no lugar da prop desatualizada, e o `useTransition` executa a Server Function como parte de uma transição. O valor otimista se aplica enquanto essa transição estiver pendente:
 
 ```tsx filename="features/task/components/task-card.tsx"
 'use client'
@@ -169,19 +169,19 @@ export function TaskCard({ id, priority }) {
 }
 ```
 
-The `setOptimisticPriority` call updates the UI on the current frame with the next value in the cycle. Reading from `optimisticPriority` instead of the prop means rapid double-clicks cycle correctly rather than reading a stale closure value.
+A chamada a `setOptimisticPriority` atualiza a UI no frame atual com o próximo valor do ciclo. Ler de `optimisticPriority` em vez da prop faz com que cliques duplos rápidos avancem corretamente, sem ler um valor de closure desatualizado.
 
-When the transition ends and fresh data arrives, the optimistic value reverts to the new server-rendered prop. If the Server Function inside `useTransition` throws, the error is forwarded to the nearest [error boundary](/docs/app/api-reference/file-conventions/error) without a manual `try`/`catch`.
+Quando a transição termina e os dados novos chegam, o valor otimista volta para a prop renderizada pelo servidor. Se a Server Function dentro de `useTransition` lançar um erro, ele é encaminhado para o [error boundary](/docs/app/api-reference/file-conventions/error) mais próximo sem a necessidade de um `try`/`catch` manual.
 
-The color now changes the moment the mouse lifts. Clicking again cycles to the next value without waiting for the first mutation to finish.
+A cor agora muda no instante em que o mouse solta. Clicar de novo avança para o próximo valor sem esperar a primeira mutação terminar.
 
-### Step 3: Filter with pending feedback
+### Passo 3: Filtre com feedback de pendência \{#step-3-filter-with-pending-feedback}
 
-The board has label filter chips (Design, Frontend, Backend). Clicking a chip updates a query param to filter the task list.
+O quadro tem chips de filtro por etiqueta (Design, Frontend, Backend). Clicar em um chip atualiza um query param para filtrar a lista de tarefas.
 
-The selected filter comes from the URL. Calling `router.push()` starts a client navigation, and the server re-renders the board with the new search params. Until that navigation completes, the page keeps rendering the old URL state.
+O filtro selecionado vem da URL. Chamar `router.push()` inicia uma navegação no cliente, e o servidor renderiza o quadro novamente com os novos search params. Até essa navegação terminar, a página continua renderizando o estado da URL antiga.
 
-Here `router.push()` is called directly:
+Aqui `router.push()` é chamado diretamente:
 
 ```tsx filename="features/task/components/label-filter.tsx"
 'use client'
@@ -203,9 +203,9 @@ export function LabelFilter() {
 }
 ```
 
-With this version, `router.push()` starts the navigation, but there's no local pending state. The chip keeps rendering the old URL value, and the board gives no sign that a new server render is loading.
+Com esta versão, `router.push()` inicia a navegação, mas não há estado pendente local. O chip continua mostrando o valor antigo da URL, e o quadro não dá nenhum sinal de que uma nova renderização do servidor está carregando.
 
-Separate the filter into two components. `LabelFilter` owns the query string update and passes the navigation callback to a reusable `ChipGroup`, which handles all the pending feedback:
+Separe o filtro em dois componentes. `LabelFilter` cuida da atualização da query string e passa o callback de navegação para um `ChipGroup` reutilizável, que trata todo o feedback de pendência:
 
 ```tsx filename="features/task/components/label-filter.tsx"
 'use client'
@@ -240,11 +240,11 @@ export function LabelFilter() {
 }
 ```
 
-`LabelFilter` decides where the app navigates and holds no pending state of its own.
+`LabelFilter` decide para onde o app navega e não mantém nenhum estado pendente próprio.
 
-#### Handle pending feedback internally
+#### Trate o feedback de pendência internamente \{#handle-pending-feedback-internally}
 
-`ChipGroup` accepts a `changeAction` prop and calls it inside its own `startTransition`. It uses two `useOptimistic` hooks: one for the selected chip, and one for the `data-pending` attribute that ancestor components can style against:
+`ChipGroup` aceita uma prop `changeAction` e a chama dentro do seu próprio `startTransition`. Ele usa dois hooks `useOptimistic`: um para o chip selecionado e outro para o atributo `data-pending` que componentes ancestrais podem estilizar:
 
 ```tsx filename="components/ui/chip-group.tsx"
 'use client'
@@ -281,19 +281,19 @@ export function ChipGroup({ items, value, changeAction }) {
 }
 ```
 
-The consumer passes a callback (`changeAction`), and the design component runs it inside a transition. By convention, props named `action` or suffixed with `Action` signal this behavior. See [Exposing `action` props from components](https://react.dev/reference/react/useTransition#exposing-action-props-from-components) in the React docs for this pattern.
+O consumidor passa um callback (`changeAction`), e o componente de design o executa dentro de uma transição. Por convenção, props chamadas `action` ou com o sufixo `Action` indicam esse comportamento. Veja [Expondo props `action` em componentes](https://react.dev/reference/react/useTransition#exposing-action-props-from-components) na documentação do React para esse padrão.
 
-The `data-pending` attribute on the `ChipGroup` root element lets ancestor components react through CSS without any coordination. The board on the home page uses `group-has-data-pending:opacity-50` to dim while the transition runs, without replacing the board with a skeleton. Because `ChipGroup` renders inside the `group` element, the attribute is available to any ancestor for styling.
+O atributo `data-pending` no elemento raiz do `ChipGroup` permite que componentes ancestrais reajam via CSS sem nenhuma coordenação. O quadro da página inicial usa `group-has-data-pending:opacity-50` para ficar esmaecido enquanto a transição roda, sem substituir o quadro por um skeleton. Como o `ChipGroup` é renderizado dentro do elemento `group`, o atributo fica disponível para qualquer ancestral estilizar.
 
-> **Good to know:** `group-has-data-pending:` and `has-data-pending:` compile to the CSS [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/:has) selector, which the browser re-evaluates over the anchored subtree whenever `data-pending` toggles. That stays cheap here because the board toggles it only twice per filter, and dragging (Step 5) deliberately skips it. Reach for client state instead when a broad `:has()` anchor toggles on a high-frequency interaction like dragging or scrolling, where repeated recalculation over a large subtree adds up.
+> **Bom saber:** `group-has-data-pending:` e `has-data-pending:` compilam para o seletor CSS [`:has()`](https://developer.mozilla.org/en-US/docs/Web/CSS/:has), que o navegador reavalia sobre a subárvore ancorada sempre que `data-pending` muda. Isso continua barato aqui porque o quadro alterna o atributo apenas duas vezes por filtro, e o arrasto (Passo 5) deliberadamente não o usa. Recorra ao estado do cliente quando uma âncora `:has()` ampla alternar em uma interação de alta frequência, como arrastar ou rolar, onde recalcular repetidamente uma subárvore grande se acumula.
 
-The "Frontend" chip now highlights on the current frame. The board dims while the filtered data loads, then updates with the filtered tasks.
+O chip "Frontend" agora fica destacado no frame atual. O quadro fica esmaecido enquanto os dados filtrados carregam e depois é atualizado com as tarefas filtradas.
 
-### Step 4: Add comments with instant feedback
+### Passo 4: Adicione comentários com feedback instantâneo \{#step-4-add-comments-with-instant-feedback}
 
-The task detail page has a comment section. Submitting a comment writes new data on the server, but a server component renders the persisted list, so it can't include the new comment until the next server render arrives.
+A página de detalhes da tarefa tem uma seção de comentários. Enviar um comentário grava novos dados no servidor, mas um Server Component renderiza a lista persistida, então ela não pode incluir o novo comentário até a próxima renderização do servidor chegar.
 
-Here a comment form uses controlled state for the input and calls the Server Function directly:
+Aqui um formulário de comentário usa estado controlado para o input e chama a Server Function diretamente:
 
 ```tsx filename="features/task/components/comment-form.tsx"
 'use client'
@@ -323,9 +323,9 @@ export function CommentForm({ taskId }) {
 }
 ```
 
-With this version, the Server Function runs on submit, but the input stays filled and the list doesn't change until the server responds.
+Com esta versão, a Server Function roda ao enviar, mas o input continua preenchido e a lista não muda até o servidor responder.
 
-Split the comment list into two parts. A server component renders the persisted comments, and a client component tracks only the **pending** comments using `useOptimistic([])` with an empty initial array. When the transition completes and a new render arrives with fresh data, the pending list resets to empty and the real comment appears in the server-rendered list:
+Separe a lista de comentários em duas partes. Um Server Component renderiza os comentários persistidos, e um Client Component acompanha apenas os comentários **pendentes** usando `useOptimistic([])` com um array inicial vazio. Quando a transição termina e uma nova renderização chega com dados atualizados, a lista pendente volta a ficar vazia e o comentário real aparece na lista renderizada pelo servidor:
 
 ```tsx filename="features/task/components/optimistic-comments.tsx"
 'use client'
@@ -372,13 +372,13 @@ export function OptimisticComments({ taskId }) {
 }
 ```
 
-Three things happen on submit:
+Três coisas acontecem ao enviar:
 
-1. `formRef.current?.reset()` clears the input through direct DOM manipulation. Inside a transition, [`useState`](https://react.dev/reference/react/useState) setters are deferred until the transition completes, but `useOptimistic` setters and direct DOM calls like `formRef.reset()` apply on the current frame.
-2. `setPendingComments` adds the new comment to the pending list with a client-generated UUID.
-3. The form `action` runs the handler inside a transition.
+1. `formRef.current?.reset()` limpa o input por manipulação direta do DOM. Dentro de uma transição, os setters de [`useState`](https://react.dev/reference/react/useState) são adiados até a transição terminar, mas os setters de `useOptimistic` e chamadas diretas ao DOM, como `formRef.reset()`, são aplicados no frame atual.
+2. `setPendingComments` adiciona o novo comentário à lista pendente com um UUID gerado no cliente.
+3. A `action` do formulário executa o handler dentro de uma transição.
 
-The server component renders the real list alongside it:
+O Server Component renderiza a lista real ao lado dela:
 
 ```tsx filename="features/task/components/comment-section.tsx"
 import { getComments } from '@/features/task/task-queries'
@@ -399,15 +399,15 @@ async function CommentSection({ taskId }) {
 }
 ```
 
-The input now clears on submit and a faded comment card appears at the top of the list. When the server confirms, the faded card disappears and the real comment takes its place in the server-rendered list.
+O input agora é limpo ao enviar e um card de comentário esmaecido aparece no topo da lista. Quando o servidor confirma, o card esmaecido desaparece e o comentário real ocupa o lugar dele na lista renderizada pelo servidor.
 
-### Step 5: Move cards between columns
+### Passo 5: Mova cards entre colunas \{#step-5-move-cards-between-columns}
 
-The board has three columns: Todo, In Progress, and Done. Each column renders tasks from the server-provided `tasks` prop.
+O quadro tem três colunas: Todo, In Progress e Done. Cada coluna renderiza as tarefas da prop `tasks` fornecida pelo servidor.
 
-Dropping a card starts a Server Function that writes the new status. The `tasks` prop doesn't change until the next server render arrives, so the client needs a temporary task list for the pending move.
+Soltar um card dispara uma Server Function que grava o novo status. A prop `tasks` não muda até a próxima renderização do servidor chegar, então o cliente precisa de uma lista temporária de tarefas para a movimentação pendente.
 
-Here the Server Function is called on drop:
+Aqui a Server Function é chamada ao soltar:
 
 ```tsx filename="features/task/components/board.tsx"
 'use client'
@@ -426,9 +426,9 @@ export function Board({ tasksPromise }) {
 }
 ```
 
-The component receives a promise from the parent server component (see Step 1's `<Suspense>` boundary) and unwraps it with [`use`](https://react.dev/reference/react/use). With this version, a card dragged from "Todo" to "In Progress" stays in the old column while the server processes the update, then jumps to the new column after the response arrives.
+O componente recebe uma promise do Server Component pai (veja o limite `<Suspense>` do Passo 1) e a desembrulha com [`use`](https://react.dev/reference/react/use). Com esta versão, um card arrastado de "Todo" para "In Progress" permanece na coluna antiga enquanto o servidor processa a atualização, e depois pula para a nova coluna quando a resposta chega.
 
-Add `useOptimistic` with a reducer to remap the card's status on the current frame. The reducer receives the full task list and an action describing which card moved where:
+Adicione `useOptimistic` com um reducer para remapear o status do card no frame atual. O reducer recebe a lista completa de tarefas e uma ação descrevendo qual card foi para onde:
 
 ```tsx filename="features/task/components/board.tsx"
 'use client'
@@ -469,19 +469,19 @@ export function Board({ tasksPromise }) {
 }
 ```
 
-The reducer maps over the task list and updates the status of the dragged card, leaving the rest unchanged. If a background refresh arrives mid-drag, for example from polling or another user's mutation, React re-runs the reducer with the updated base data so the optimistic move sits on top of fresh data. The Server Function returns an error result when the task no longer exists, which the client displays in a toast.
+O reducer percorre a lista de tarefas e atualiza o status do card arrastado, deixando o restante inalterado. Se uma atualização em segundo plano chegar durante o arrasto, por exemplo por polling ou por uma mutação de outro usuário, o React executa o reducer de novo com os dados base atualizados, então a movimentação otimista fica por cima dos dados novos. A Server Function retorna um resultado de erro quando a tarefa não existe mais, e o cliente mostra isso em um toast.
 
-This step uses the standalone `startTransition` instead of `useTransition` because the hook's `isPending` would trigger the board fade from Step 3. The optimistic move already covers the visual feedback, so no pending indicator is needed. If the Server Function returns an expected error, the card reverts. Unexpected errors are forwarded to the nearest [error boundary](/docs/app/getting-started/error-handling).
+Este passo usa o `startTransition` independente em vez do `useTransition`, porque o `isPending` do hook dispararia o esmaecimento do quadro do Passo 3. A movimentação otimista já cobre o feedback visual, então nenhum indicador de pendência é necessário. Se a Server Function retornar um erro esperado, o card volta ao lugar. Erros inesperados são encaminhados para o [error boundary](/docs/app/getting-started/error-handling) mais próximo.
 
-A card dragged from "Todo" to "In Progress" now lands in the target column the moment you release.
+Um card arrastado de "Todo" para "In Progress" agora cai na coluna de destino no momento em que você solta.
 
-### Step 6: Manage form lifecycle
+### Passo 6: Gerencie o ciclo de vida do formulário \{#step-6-manage-form-lifecycle}
 
-The board has a "New Task" button that opens a create dialog. The form action creates the task on the server, then refreshes the board.
+O quadro tem um botão "New Task" que abre um diálogo de criação. A action do formulário cria a tarefa no servidor e depois atualiza o quadro. Os exemplos usam um componente `Dialog` que aceita `open` e `onOpenChange` e desmonta o conteúdo ao fechar, como faz o [diálogo do Taskboard](https://github.com/nextjs/async-react-demo/blob/main/src/components/ui/dialog.tsx).
 
-The dialog coordinates three pieces of client state while the action is pending: the submit button, the field values, and whether the dialog is open. [`useActionState`](https://react.dev/reference/react/useActionState) handles all three.
+O diálogo coordena três partes do estado do cliente enquanto a action está pendente: o botão de envio, os valores dos campos e se o diálogo está aberto. O [`useActionState`](https://react.dev/reference/react/useActionState) cuida das três.
 
-Here a form manages submission state manually and calls the Server Function in an `onSubmit` handler:
+Aqui um formulário gerencia o envio manualmente e chama a Server Function em um handler `onSubmit`:
 
 ```tsx filename="features/task/components/create-task-modal.tsx"
 'use client'
@@ -500,7 +500,7 @@ export function CreateTaskModal() {
     if (!title.trim()) return
 
     setIsSubmitting(true)
-    await createTask({ title /* ... */ })
+    await createTask(formData)
     setIsSubmitting(false)
     setIsOpen(false)
   }
@@ -518,87 +518,127 @@ export function CreateTaskModal() {
 }
 ```
 
-With this version, the submit handler runs, but two separate `useState` calls manage the pending state. The dialog closes before the board shows the new task, because `setIsOpen(false)` fires outside of a transition. The form fields also keep their values across submissions unless you track a reset key yourself.
+Com esta versão, o handler de envio roda, mas dois `useState` separados gerenciam o estado pendente. O diálogo fecha antes de o quadro mostrar a nova tarefa, porque o `setIsOpen(false)` é disparado fora de uma transição.
 
-`useActionState` handles all three concerns: `isPending` for the button, key-based reset for the fields, and a wrap around the dialog close:
+O `useActionState` cuida das três preocupações: `isPending` para o botão, o estado retornado para os campos e um `startTransition` ao redor do fechamento do diálogo.
+
+Primeiro, mova a validação para a Server Function. Quando a validação falha, `createTask` retorna os erros de campo junto com o texto enviado:
+
+```ts filename="features/task/task-actions.ts"
+'use server'
+
+import { z } from 'zod'
+import { refresh } from 'next/cache'
+import { insertTask } from '@/lib/db'
+
+const createTaskSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required'),
+  description: z.string().optional().default(''),
+})
+
+export async function createTask(formData: FormData) {
+  const title = String(formData.get('title') ?? '')
+  const description = String(formData.get('description') ?? '')
+  const parsed = createTaskSchema.safeParse({ title, description })
+  if (!parsed.success) {
+    return {
+      success: false as const,
+      values: { title, description },
+      errors: z.flattenError(parsed.error).fieldErrors,
+    }
+  }
+
+  await insertTask(parsed.data)
+  refresh()
+  return { success: true as const }
+}
+```
+
+Depois renderize o formulário em um componente separado dentro do diálogo e passe o que deve acontecer em caso de sucesso como prop `successAction`:
 
 ```tsx filename="features/task/components/create-task-modal.tsx"
 'use client'
 
 import { useActionState, startTransition, useState } from 'react'
+import { toast } from 'sonner'
 import { createTask } from '@/features/task/task-actions'
 
 export function CreateTaskModal() {
   const [isOpen, setIsOpen] = useState(false)
 
-  const [{ key }, formAction, isPending] = useActionState(
-    async (prev, formData) => {
-      const title = String(formData.get('title'))
-      if (!title.trim()) return prev
-
-      await createTask({
-        title,
-        description: String(formData.get('description')),
-        status: 'todo',
-        priority: 'medium',
-      })
-
-      startTransition(() => setIsOpen(false))
-      return { key: prev.key + 1 }
-    },
-    { key: 0 }
-  )
+  function taskCreatedAction() {
+    setIsOpen(false)
+    toast.success('Task created')
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <form action={formAction}>
-        <div key={key}>
-          <input name="title" placeholder="Task title..." required />
-          <input name="description" placeholder="Describe the task..." />
-        </div>
-        <button type="submit" disabled={isPending}>
-          {isPending ? 'Creating...' : 'Create Task'}
-        </button>
-      </form>
+      <CreateTaskForm successAction={taskCreatedAction} />
     </Dialog>
+  )
+}
+
+function CreateTaskForm({ successAction }) {
+  const [state, formAction, isPending] = useActionState(
+    async (_prev, formData) => {
+      const result = await createTask(formData)
+      if (!result.success) return result
+
+      startTransition(successAction)
+      return null
+    },
+    null
+  )
+  const titleError = state?.errors.title?.[0]
+
+  return (
+    <form action={formAction}>
+      <input
+        name="title"
+        placeholder="Task title..."
+        defaultValue={state?.values.title}
+        aria-required="true"
+        aria-invalid={titleError ? true : undefined}
+      />
+      {titleError && <p role="alert">{titleError}</p>}
+      <input
+        name="description"
+        placeholder="Describe the task..."
+        defaultValue={state?.values.description}
+      />
+      <button type="submit" disabled={isPending}>
+        {isPending ? 'Creating...' : 'Create Task'}
+      </button>
+    </form>
   )
 }
 ```
 
-The `key` in the returned state controls form reset. On success, `key` increments, which remounts the `<div key={key}>` and resets every input inside it.
+O React redefine os campos não controlados do formulário depois que a action termina, mesmo quando ela retorna um erro. Para manter o que o usuário digitou, cada input lê os valores retornados por meio de `defaultValue`. Veja [Preservando valores do formulário após uma Action](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action) na documentação do React. O título usa `aria-required` em vez de `required`, então um título vazio ou só com espaços chega ao servidor e mostra o erro de validação, em vez de ser bloqueado pelo navegador.
 
-`useActionState` runs the action as a transition, so the dialog stays open and `isPending` stays `true` while `createTask` runs. State updates after the `await` aren't automatically part of that transition, so wrapping `setIsOpen(false)` in `startTransition` runs the close as part of the transition.
+Quando o diálogo desmonta `CreateTaskForm`, o React descarta o estado da action do formulário. Reabrir o diálogo depois de salvar ou fechar começa um formulário novo.
 
-With that wrap in place, React batches the dialog close with the board update that `refresh()` triggers inside `createTask`, so the new task appears at the moment the dialog closes. Without it, the dialog closes first and the board updates a frame later.
+O `useActionState` executa a action como uma transição, então o diálogo continua aberto e `isPending` continua `true` enquanto o `createTask` roda. Atualizações de estado depois do `await` não fazem parte automaticamente dessa transição, por isso o `CreateTaskForm` chama `successAction` dentro de `startTransition`. Assim como o `changeAction` no [Passo 3](#handle-pending-feedback-internally), o sufixo `Action` indica que a prop roda dentro de uma transição.
 
-> **Good to know:** This limitation is documented in React under [React doesn't treat my state update after `await` as a transition](https://react.dev/reference/react/useTransition#react-doesnt-treat-my-state-update-after-await-as-a-transition). Until it's fixed, wrapping post-`await` state updates in `startTransition` is the recommended workaround.
+Com esse `startTransition` no lugar, o React agrupa o fechamento do diálogo com a atualização do quadro que o `refresh()` dispara dentro do `createTask`, então a nova tarefa aparece no momento em que o diálogo fecha. Sem ele, o diálogo fecha primeiro e o quadro atualiza um frame depois.
 
-The same post-`await` window is where side effects like toasts belong:
+> **Bom saber:** Esta limitação está documentada no React em [O React não trata minha atualização de estado depois de `await` como uma transição](https://react.dev/reference/react/useTransition#react-doesnt-treat-my-state-update-after-await-as-a-transition). Até ser corrigida, envolver atualizações de estado pós-`await` em `startTransition` é a solução recomendada.
 
-```tsx
-await createTask({
-  /* … */
-})
+Efeitos colaterais como toasts também ficam nessa action de sucesso. `taskCreatedAction` roda somente depois que `createTask` tem sucesso, então o toast nunca aparece para uma validação que falhou.
 
-startTransition(() => setIsOpen(false))
-toast.success('Task created')
-```
+O texto do botão agora muda para "Creating..." e fica esmaecido ao enviar. Depois de um salvamento bem-sucedido, o diálogo fecha, a nova tarefa aparece no quadro e um toast confirma a ação.
 
-Side effects that don't affect rendered state, such as analytics, toasts, and focus changes, run after the `await` resolves. They don't need a transition because they don't update React state.
+> **Bom saber:** O app que acompanha o guia adiciona seletores de status, prioridade, responsável e etiqueta ao modal. Inputs ocultos enviam o estado React de cada seletor. As escolhas feitas nos seletores sobrevivem a um erro de validação e são redefinidas quando `CreateTaskForm` desmonta.
 
-The button text now changes to "Creating..." and dims on submit. When the server responds, the fields clear, the dialog closes, the new task appears on the board, and a toast confirms the action.
+### Passo 7: Sinalize a exclusão pendente para um componente pai \{#step-7-signal-pending-deletion-to-a-parent}
 
-> **Good to know:** The companion app adds status, priority, assignee, and label pickers to the modal. The pattern is the same: hidden inputs track each picker's state, and `key` resets them all on success.
+Cada card de comentário tem um botão de excluir que remove o comentário no servidor, e o comentário desaparece da lista depois da próxima renderização.
 
-### Step 7: Signal pending deletion to a parent
+Entre o clique e essa renderização, o card ainda mostra os dados antigos. A lista em si não consegue exibir a remoção pendente, então o sinal precisa vir do botão.
 
-Each comment card has a delete button that removes the comment on the server, and the comment disappears from the list after the next render.
+Este passo reaproveita o hook CSS `data-pending` do Passo 3, mas o controla a partir de `useOptimistic(false)` em vez do `isPending` do `useTransition`.
 
-Between the click and that render, the card still shows the old data. The list itself can't show the pending removal, so the signal has to come from the button.
-
-This step reuses the `data-pending` CSS hook from Step 3, but drives it from `useOptimistic(false)` instead of the `isPending` from `useTransition`.
-
-Here the Server Function is called directly:
+Aqui a Server Function é chamada diretamente:
 
 ```tsx filename="features/task/components/delete-button.tsx"
 'use client'
@@ -618,9 +658,9 @@ export function DeleteButton({ commentId }) {
 }
 ```
 
-With this version, the comment stays fully visible until the next server render.
+Com esta versão, o comentário continua totalmente visível até a próxima renderização do servidor.
 
-Wrap the action in a `<form>`, track pending state with `useOptimistic(false)`, and expose it through a `data-pending` attribute. Accept the action as a `deleteAction` prop so the parent comment card can react with CSS:
+Envolva a action em um `<form>`, acompanhe o estado pendente com `useOptimistic(false)` e exponha-o por um atributo `data-pending`. Aceite a action como uma prop `deleteAction` para que o card de comentário pai possa reagir via CSS:
 
 ```tsx filename="features/task/components/delete-button.tsx"
 'use client'
@@ -655,7 +695,7 @@ export function DeleteButton({
 }
 ```
 
-The parent comment card uses Tailwind's `has-data-pending:` variant to fade itself when any descendant sets the `data-pending` attribute. The button is the only component that knows when deletion is pending, so exposing that state as a CSS attribute lets any ancestor dim itself without lifting state or threading callbacks:
+O card de comentário pai usa a variante `has-data-pending:` do Tailwind para se esmaecer quando qualquer descendente define o atributo `data-pending`. O botão é o único componente que sabe quando a exclusão está pendente, e expor esse estado como um atributo CSS permite que qualquer ancestral se esmaeça sem elevar o estado nem passar callbacks adiante:
 
 ```tsx filename="features/task/components/comment-card.tsx"
 <div className="rounded-lg px-3 transition-all has-data-pending:opacity-30">
@@ -664,7 +704,7 @@ The parent comment card uses Tailwind's `has-data-pending:` variant to fade itse
 </div>
 ```
 
-The parent server component binds the Server Function to the comment ID, which keeps `DeleteButton` reusable:
+O Server Component pai vincula a Server Function ao ID do comentário, o que mantém o `DeleteButton` reutilizável:
 
 ```tsx filename="features/task/components/comment-section.tsx"
 <CommentCard
@@ -677,15 +717,15 @@ The parent server component binds the Server Function to the comment ID, which k
 />
 ```
 
-The card now fades to 30% opacity the moment the click registers. When the server confirms and the next render arrives, the card unmounts from the list.
+O card agora fica com 30% de opacidade no instante em que o clique é registrado. Quando o servidor confirma e a próxima renderização chega, o card é desmontado da lista.
 
-### Step 8: Make repeat navigation instant
+### Passo 8: Torne a navegação repetida instantânea \{#step-8-make-repeat-navigation-instant}
 
-Every pattern so far smooths a single interaction. Across navigations, the same reads rerun and the same fallbacks paint again. [Caching](/docs/app/getting-started/caching) the reusable reads and [prefetching](/docs/app/guides/prefetching) them with the real request closes that gap without moving the data model into the browser.
+Todos os padrões até aqui suavizam uma única interação. Entre navegações, as mesmas leituras são executadas de novo e os mesmos fallbacks são pintados outra vez. [Armazenar em cache](/docs/app/getting-started/caching) as leituras reutilizáveis e [fazer prefetch](/docs/app/guides/prefetching) delas com a requisição real fecha essa lacuna sem levar o modelo de dados para o navegador.
 
-This step uses [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), introduced in Next.js 16. Steps 1 through 7 work without it. If you aren't using Cache Components, see [Caching without Cache Components](/docs/app/guides/caching-without-cache-components).
+Este passo usa [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), introduzidos no Next.js 16. Os passos de 1 a 7 funcionam sem ele. Se você não usa Cache Components, veja [Cache sem Cache Components](/docs/app/guides/caching-without-cache-components).
 
-Enable it in `next.config.ts`:
+Habilite no `next.config.ts`:
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -697,11 +737,11 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-Enabling Cache Components applies prerender validation across every route, not just the ones in this step. A route that reads request data such as `cookies()`, `headers()`, or `searchParams` outside [`<Suspense>`](https://react.dev/reference/react/Suspense) now blocks prerendering and needs the Step 1 treatment. To turn it on in an existing app, see [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components).
+Habilitar Cache Components aplica a validação de prerendering em todas as rotas, não só nas deste passo. Uma rota que lê dados da requisição, como `cookies()`, `headers()` ou `searchParams`, fora de um [`<Suspense>`](https://react.dev/reference/react/Suspense) agora bloqueia o prerendering e precisa do tratamento do Passo 1. Para ativar isso em um app existente, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components).
 
-#### Cache reusable reads
+#### Armazene em cache leituras reutilizáveis \{#cache-reusable-reads}
 
-For each server read, ask whether it should be reused across requests and whether each write can invalidate it precisely. A task is stable enough to cache and has a clear per-id tag:
+Para cada leitura no servidor, pergunte se ela deve ser reutilizada entre requisições e se cada escrita pode invalidá-la com precisão. Uma tarefa é estável o bastante para ser armazenada em cache e tem uma tag por ID clara:
 
 ```ts filename="features/task/task-queries.ts"
 import { cacheLife, cacheTag } from 'next/cache'
@@ -716,11 +756,11 @@ export async function getTask(id: string) {
 }
 ```
 
-The per-id tag `task-${id}` gives a single task its own handle. The broader `tasks` tag covers the list. See the [Caching guide](/docs/app/getting-started/caching) for cache scoping (`'use cache: private'`, `'use cache: remote'`), cache lifetimes, and tag patterns.
+A tag por ID `task-${id}` dá a uma única tarefa a própria referência. A tag mais ampla `tasks` cobre a lista. Veja o [guia de Caching](/docs/app/getting-started/caching) para escopo de cache (`'use cache: private'`, `'use cache: remote'`), tempos de vida do cache e padrões de tags.
 
-#### Invalidate from mutations
+#### Invalide a partir das mutações \{#invalidate-from-mutations}
 
-[`refresh()`](/docs/app/api-reference/functions/refresh) reruns dynamic work but leaves cached entries in place. Replace it with [`updateTag`](/docs/app/api-reference/functions/updateTag) for the tags each write touched:
+[`refresh()`](/docs/app/api-reference/functions/refresh) executa novamente o trabalho dinâmico, mas deixa as entradas em cache no lugar. Substitua-o pelo [`updateTag`](/docs/app/api-reference/functions/updateTag) para as tags que cada escrita tocou:
 
 ```ts filename="features/task/task-actions.ts"
 'use server'
@@ -740,13 +780,13 @@ export async function updateStatus(taskId: string, newStatus: Status) {
 }
 ```
 
-Every Server Function follows the same shape: run the write, then call `updateTag` for the cached reads that changed. Dynamic reads do not have tags to invalidate, so use `refresh()` for those mutations.
+Toda Server Function segue o mesmo formato: executa a escrita e depois chama `updateTag` para as leituras em cache que mudaram. Leituras dinâmicas não têm tags para invalidar, então use `refresh()` para essas mutações.
 
-In this demo, the comment thread stays dynamic because readers expect the current discussion to update immediately on the open task page. Adding or deleting a comment calls `refresh()`, which reruns the dynamic comment read for the current route while leaving the task caches in place. See the [Revalidating guide](/docs/app/getting-started/revalidating) for tag patterns, time-based revalidation, and on-demand invalidation from route handlers.
+Neste demo, a thread de comentários continua dinâmica porque quem lê espera que a discussão atual seja atualizada imediatamente na página da tarefa aberta. Adicionar ou excluir um comentário chama `refresh()`, que executa de novo a leitura dinâmica de comentários da rota atual, deixando os caches da tarefa no lugar. Veja o [guia de Revalidating](/docs/app/getting-started/revalidating) para padrões de tags, revalidação baseada em tempo e invalidação sob demanda a partir de route handlers.
 
-#### Prefetch the destination with the real request
+#### Faça prefetch do destino com a requisição real \{#prefetch-the-destination-with-the-real-request}
 
-Under [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) (Next.js 16.3 and later), `<Link>` prefetches the destination's [App Shell](/docs/app/glossary#app-shell): the route output that is shared across links for the current user. The shell does not include [URL data](/docs/app/glossary#url-data), because `params` and `searchParams` are link-specific. Opt the link into [per-link prefetching](/docs/app/guides/optimizing-prefetching) with `prefetch={true}` to resolve that URL data ahead of the click:
+Sob o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) (Next.js 16.3 em diante), o `<Link>` faz prefetch do [App Shell](/docs/app/glossary#app-shell) do destino: a saída da rota compartilhada entre os links para o usuário atual. O shell não inclui [dados de URL](/docs/app/glossary#url-data), porque `params` e `searchParams` são específicos de cada link. Ative o [prefetch por link](/docs/app/guides/optimizing-prefetching) com `prefetch={true}` para resolver esses dados de URL antes do clique:
 
 ```tsx filename="features/task/components/task-card.tsx"
 <Link href={`/task/${id}`} prefetch={true}>
@@ -754,28 +794,30 @@ Under [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) (Next
 </Link>
 ```
 
-Per-link prefetching is most valuable when the destination has URL-specific work that users are likely to need next. Cached reads make the prefetched output reusable and tag-invalidatable in the [Client Cache](/docs/app/glossary#client-cache); dynamic reads can still resolve before the click, but each prefetch can do real server work. In the companion app, the task cards prefetch the detail page as they scroll into view, so it paints instantly by the time the user clicks.
+O prefetch por link é mais valioso quando o destino tem trabalho específico da URL que os usuários provavelmente vão precisar em seguida. Leituras em cache tornam a saída com prefetch reutilizável e invalidável por tag no [Client Cache](/docs/app/glossary#client-cache); leituras dinâmicas ainda podem resolver antes do clique, mas cada prefetch pode fazer trabalho real no servidor. No app que acompanha o guia, os cards de tarefas fazem prefetch da página de detalhes conforme entram na tela, então ela aparece instantaneamente quando o usuário clica.
 
-## Next steps
+## Próximos passos \{#next-steps}
 
-The patterns in this guide combine a handful of primitives:
+Os padrões deste guia combinam alguns primitivos:
 
-| Situation                                                                 | Use                                                                                                                                                                                                                                                                          |
+| Situação                                                                  | Use                                                                                                                                                                                                                                                                          |
 | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Slow data should stream in without blocking the page                      | [`<Suspense>`](https://react.dev/reference/react/Suspense)                                                                                                                                                                                                                   |
-| A value should update while async work runs                               | [`useOptimistic`](https://react.dev/reference/react/useOptimistic)                                                                                                                                                                                                           |
-| Async work needs pending state, error handling, or coordinated UI updates | [`useTransition`](https://react.dev/reference/react/useTransition)                                                                                                                                                                                                           |
-| A form needs pending, reset, and result state                             | [`useActionState`](https://react.dev/reference/react/useActionState)                                                                                                                                                                                                         |
-| An ancestor should show pending state for work happening elsewhere        | [`data-pending`](https://react.dev/reference/react-dom/components/form#props) attribute styled with CSS                                                                                                                                                                      |
-| Reusable reads should survive across requests and stay fresh after writes | [`'use cache'`](/docs/app/api-reference/directives/use-cache) with [`cacheTag`](/docs/app/api-reference/functions/cacheTag), revalidated by [`updateTag`](/docs/app/api-reference/functions/updateTag) or [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag) |
-| Navigation between pages of an interactive app should feel instant        | [`<Link>`](/docs/app/api-reference/components/link) prefetching with [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), and [per-link prefetching](/docs/app/guides/optimizing-prefetching) via `prefetch={true}` for content that depends on URL data    |
+| Dados lentos devem chegar sem bloquear a página                           | [`<Suspense>`](https://react.dev/reference/react/Suspense)                                                                                                                                                                                                                   |
+| Um valor deve ser atualizado enquanto o trabalho assíncrono roda          | [`useOptimistic`](https://react.dev/reference/react/useOptimistic)                                                                                                                                                                                                           |
+| Trabalho assíncrono precisa de estado pendente, tratamento de erros ou atualizações de UI coordenadas | [`useTransition`](https://react.dev/reference/react/useTransition)                                                                                                                                                                             |
+| Um formulário precisa de estado de pendência, reset e resultado           | [`useActionState`](https://react.dev/reference/react/useActionState)                                                                                                                                                                                                         |
+| Um ancestral deve mostrar estado pendente de trabalho que acontece em outro lugar | atributo [`data-pending`](https://react.dev/reference/react-dom/components/form#props) estilizado com CSS                                                                                                                                                   |
+| Leituras reutilizáveis devem sobreviver entre requisições e continuar atualizadas após as escritas | [`'use cache'`](/docs/app/api-reference/directives/use-cache) com [`cacheTag`](/docs/app/api-reference/functions/cacheTag), revalidado por [`updateTag`](/docs/app/api-reference/functions/updateTag) ou [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag) |
+| A navegação entre páginas de um app interativo deve parecer instantânea   | Prefetch com [`<Link>`](/docs/app/api-reference/components/link) e [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching), e [prefetch por link](/docs/app/guides/optimizing-prefetching) via `prefetch={true}` para conteúdo que depende de dados da URL |
 
-Most patterns mix two or more of these. Reach for whichever primitive fits the constraint you're solving.
+A maioria dos padrões combina dois ou mais desses primitivos. Use o que se encaixa na restrição que você está resolvendo.
 
-Related guides:
+Guias relacionados:
 
-- [Client-side data fetching](/docs/app/guides/client-side-data-fetching) for direct browser fetching, providing initial data from a Server Component, and client cache coordination
-- [Streaming](/docs/app/guides/streaming) for loading boundaries and `<Suspense>` patterns
-- [Instant Navigation](/docs/app/guides/instant-navigation) for validating that navigations stay instant
-- [View Transitions](/docs/app/guides/view-transitions) for animating state changes
-- [Single-page applications](/docs/app/guides/single-page-applications#mutating-data-with-server-actions) for a shared-reducer `useOptimistic` example that keeps client and server list updates in sync
+- [Busca de dados no cliente](/docs/app/guides/client-side-data-fetching) para buscas diretas no navegador, fornecimento de dados iniciais a partir de um Server Component e coordenação do cache do cliente
+- [Streaming](/docs/app/guides/streaming) para limites de carregamento e padrões de `<Suspense>`
+- [Navegação instantânea](/docs/app/guides/instant-navigation) para validar que as navegações continuam instantâneas
+- [View Transitions](/docs/app/guides/view-transitions) para animar mudanças de estado
+- [Single-page applications](/docs/app/guides/single-page-applications#mutating-data-with-server-actions) para um exemplo de `useOptimistic` com reducer compartilhado que mantém as atualizações de lista no cliente e no servidor sincronizadas
+
+{/* ia-translate: true */}

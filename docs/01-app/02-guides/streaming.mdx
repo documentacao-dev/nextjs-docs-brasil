@@ -1,9 +1,9 @@
 ---
 title: Streaming
 nav_title: Streaming
-description: Learn how streaming works in Next.js and how to use it to progressively render UI as data becomes available.
+description: Saiba como o streaming funciona no Next.js e como usá-lo para renderizar a UI progressivamente conforme os dados ficam disponíveis.
 related:
-  description: Related API references and guides.
+  description: Referências de API e guias relacionados.
   links:
     - app/api-reference/file-conventions/loading
     - app/getting-started/fetching-data
@@ -12,56 +12,56 @@ related:
     - app/guides/rendering-philosophy
 ---
 
-## What is streaming?
+## O que é streaming? \{#what-is-streaming}
 
-In traditional server-side rendering, the server produces the full HTML document before sending anything. A single slow database query or API call can block the entire page. Streaming changes this by using [chunked transfer encoding](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding) to send parts of the response as they become ready. The browser starts rendering HTML while the server is still generating the rest.
+Na renderização no servidor tradicional, o servidor gera o documento HTML completo antes de enviar qualquer coisa. Uma única consulta lenta ao banco de dados ou uma chamada de API lenta pode bloquear a página inteira. O streaming muda isso ao usar [chunked transfer encoding](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding) para enviar partes da resposta assim que elas ficam prontas. O navegador começa a renderizar o HTML enquanto o servidor ainda gera o restante.
 
-This is especially impactful for pages that combine fast static content (headers, navigation, layout) with slower dynamic content (personalized data, analytics, recommendations). The static parts can be prerendered and served from a CDN, painting instantly, while the dynamic parts stream in from the server as they become ready.
+Isso é especialmente impactante em páginas que combinam conteúdo estático rápido (cabeçalhos, navegação, layout) com conteúdo dinâmico mais lento (dados personalizados, analytics, recomendações). As partes estáticas podem ser prerenderizadas e servidas de uma CDN, aparecendo instantaneamente, enquanto as partes dinâmicas chegam por streaming do servidor conforme ficam prontas.
 
-React's server renderer produces HTML in chunks aligned with `<Suspense>` boundaries. Next.js integrates this into the App Router so streaming works without additional configuration.
+O renderizador de servidor do React produz HTML em chunks alinhados aos limites de `<Suspense>`. O Next.js integra isso ao App Router, então o streaming funciona sem configuração adicional.
 
-## Example
+## Exemplo \{#example}
 
-The companion [streaming demo](https://streaming-demo.labs.vercel.dev/) ([source](https://github.com/nextjs/streaming-demo)) lets you see each concept from this guide in action:
+O [demo de streaming](https://streaming-demo.labs.vercel.dev/) ([código-fonte](https://github.com/nextjs/streaming-demo)) que acompanha este guia permite ver cada conceito deste guia em ação:
 
-- Page-level streaming with `loading.tsx` (skeleton appears instantly, content streams in after ~2s)
-- Granular streaming with sibling `<Suspense>` boundaries that resolve independently
-- Hydration comparison: a single blocking pass vs split hydration with Suspense boundaries
-- Raw HTML streaming in a Route Handler, with early CSS discovery
-- A configurable `ReadableStream` API endpoint for experimenting with chunk sizes and browser buffering
+- Streaming no nível da página com `loading.tsx` (o skeleton aparece na hora e o conteúdo chega por streaming após cerca de 2s)
+- Streaming granular com limites `<Suspense>` irmãos que resolvem de forma independente
+- Comparação de hydration: uma única passada bloqueante versus hydration dividida com limites Suspense
+- Streaming de HTML bruto em um Route Handler, com descoberta antecipada de CSS
+- Um endpoint de API com `ReadableStream` configurável para testar tamanhos de chunk e o buffer do navegador
 
-## How the App Router delivers a page
+## Como o App Router entrega uma página \{#how-the-app-router-delivers-a-page}
 
-When a browser requests a page, two streams work together during the initial page load:
+Quando um navegador requisita uma página, dois streams trabalham juntos durante o carregamento inicial:
 
-### The HTML stream
+### O stream de HTML \{#the-html-stream}
 
-React's server renderer produces progressive HTML chunks. The static parts of your page (layouts, navigation, Suspense fallbacks) render first and are sent immediately. When a `<Suspense>` boundary's content is ready, for example when an async [Server Component](/docs/app/glossary#server-component) resolves, React streams its completed HTML along with inline `<script>` tags: one that swaps the fallback DOM node with the new content, and another carrying the [component payload](#the-component-payload) so React can later hydrate it. The browser executes the swap instantly, without waiting for the page's JavaScript bundle to load or hydration to complete. This is what the user _sees_: the page painting progressively, section by section.
+O renderizador de servidor do React produz chunks de HTML progressivamente. As partes estáticas da página (layouts, navegação, fallbacks do Suspense) são renderizadas primeiro e enviadas imediatamente. Quando o conteúdo de um limite `<Suspense>` fica pronto, por exemplo quando um [Server Component](/docs/app/glossary#server-component) assíncrono resolve, o React envia o HTML completo desse conteúdo junto com tags `<script>` inline: uma que troca o nó DOM do fallback pelo novo conteúdo, e outra que carrega o [payload do componente](#the-component-payload) para que o React possa dar hydration nele depois. O navegador executa a troca instantaneamente, sem esperar o bundle de JavaScript da página carregar nem a hydration terminar. Isso é o que o usuário _vê_: a página sendo pintada progressivamente, seção por seção.
 
-### The component payload
+### O payload do componente \{#the-component-payload}
 
-The component payload is a serialized representation of the component tree that React uses to [hydrate](/docs/app/glossary#hydration) the page and handle client-side updates. On initial load, it arrives embedded in the HTML stream (as described above). On **client-side navigation**, only the component payload is fetched (with an `rsc: 1` request header) and no HTML is transferred at all. React uses it to update the component tree in place.
+O payload do componente é uma representação serializada da árvore de componentes que o React usa para fazer a [hydration](/docs/app/glossary#hydration) da página e tratar atualizações no cliente. No carregamento inicial, ele chega embutido no stream de HTML (como descrito acima). Na **navegação no cliente**, apenas o payload do componente é buscado (com o header `rsc: 1`) e nenhum HTML é transferido. O React usa o payload para atualizar a árvore de componentes no lugar.
 
-### The static shell
+### O shell estático \{#the-static-shell}
 
-Everything that renders before any async work resolves is called the **static shell**: your layouts, navigation, and the fallback UI defined by your `<Suspense>` boundaries. It is sent immediately, giving the user something to see and interact with while dynamic content streams in. With [Cache Components](/docs/app/getting-started/caching), the static shell is prerendered at build time and served instantly from the edge.
+Tudo o que é renderizado antes de qualquer trabalho assíncrono resolver é chamado de **shell estático**: seus layouts, a navegação e a UI de fallback definida pelos limites `<Suspense>`. Ele é enviado imediatamente, dando ao usuário algo para ver e com que interagir enquanto o conteúdo dinâmico chega por streaming. Com [Cache Components](/docs/app/getting-started/caching), o shell estático é prerenderizado no build e servido instantaneamente da edge.
 
 <Image
-  alt="How Server Rendering with Streaming Works"
+  alt="Como a renderização no servidor com streaming funciona"
   srcLight="/docs/light/server-rendering-with-streaming.png"
   srcDark="/docs/dark/server-rendering-with-streaming.png"
   width="1600"
   height="785"
 />
 
-Each `<Suspense>` boundary is an independent streaming point. Components inside different boundaries resolve and stream in independently. They don't block each other.
+Cada limite `<Suspense>` é um ponto de streaming independente. Componentes dentro de limites diferentes resolvem e chegam por streaming de forma independente. Um não bloqueia o outro.
 
-## Page-level streaming with `loading.js`
+## Streaming no nível da página com `loading.js` \{#page-level-streaming-with-loadingjs}
 
-The simplest way to add streaming is with a `loading.js` file. Place it alongside your `page.js` and Next.js automatically wraps the page content in a `<Suspense>` boundary, using your loading component as the fallback.
+A forma mais simples de adicionar streaming é com um arquivo `loading.js`. Coloque-o ao lado do seu `page.js` e o Next.js envolve automaticamente o conteúdo da página em um limite `<Suspense>`, usando seu componente de loading como fallback.
 
 <Image
-  alt="loading.js special file"
+  alt="Arquivo especial loading.js"
   srcLight="/docs/light/loading-special-file.png"
   srcDark="/docs/dark/loading-special-file.png"
   width="1600"
@@ -94,43 +94,57 @@ export default function Loading() {
 }
 ```
 
-Behind the scenes, `loading.js` is nested inside `layout.js` and wraps `page.js` in a `<Suspense>` boundary:
+Por trás dos panos, o `loading.js` fica aninhado dentro do `layout.js` e envolve o `page.js` em um limite `<Suspense>`:
 
 <Image
-  alt="loading.js overview"
+  alt="Visão geral do loading.js"
   srcLight="/docs/light/loading-overview.png"
   srcDark="/docs/dark/loading-overview.png"
   width="1600"
   height="768"
 />
 
-This means:
+Isso significa que:
 
-- The layout renders immediately as part of the static shell.
-- The loading skeleton is shown instantly as the Suspense fallback.
-- When the page component finishes loading, its HTML replaces the skeleton.
+- O layout é renderizado imediatamente como parte do shell estático.
+- O skeleton de loading é exibido instantaneamente como fallback do Suspense.
+- Quando o componente da página termina de carregar, seu HTML substitui o skeleton.
 
-`loading.js` is useful when there's nothing meaningful to show until the page's data resolves. If the page needs to await data before it can render anything, a full-page skeleton is a reasonable fallback.
+O `loading.js` é útil quando não há nada significativo para mostrar até os dados da página resolverem. Se a página precisa aguardar dados antes de renderizar qualquer coisa, um skeleton da página inteira é um fallback razoável.
 
-See the [`loading.js` API reference](/docs/app/api-reference/file-conventions/loading) for more details.
+Veja a [referência da API do `loading.js`](/docs/app/api-reference/file-conventions/loading) para mais detalhes.
 
-## Granular streaming with `<Suspense>`
+## Streaming granular com `<Suspense>` \{#granular-streaming-with-suspense}
 
-`<Suspense>` lets you control exactly which parts of the page stream independently. Instead of a full-page skeleton, you can push fallbacks down into specific sections so the static shell includes more real content.
+`<Suspense>` permite controlar exatamente quais partes da página chegam por streaming de forma independente. Em vez de um skeleton da página inteira, você pode levar os fallbacks para seções específicas, para que o shell estático inclua mais conteúdo real.
 
-### Choosing a fallback
+### Escolhendo um fallback \{#choosing-a-fallback}
 
-Adding a `<Suspense>` boundary means accepting that React may show its fallback while the content isn't ready. Choose a fallback you are willing to show, even if you don't expect it to be needed.
+Adicionar um limite `<Suspense>` significa aceitar que o React pode mostrar o fallback enquanto o conteúdo não está pronto. Escolha um fallback que você esteja disposto a mostrar, mesmo que não espere que ele seja necessário.
 
-For visible content, provide an explicit `fallback` with a loading message or skeleton that matches the final layout. Omitting `fallback` or setting `fallback={null}` leaves that region empty while it loads and can cause [layout shifts](#cls-cumulative-layout-shift) when the content appears.
+Para conteúdo visível, forneça um `fallback` explícito com uma mensagem de carregamento ou um skeleton que corresponda ao layout final. Omitir `fallback` ou definir `fallback={null}` deixa aquela região vazia enquanto carrega e pode causar [layout shifts](#cls-cumulative-layout-shift) quando o conteúdo aparecer.
 
-Use `fallback={null}` when showing nothing is intentional. This can fit nonvisual work such as analytics, hidden inputs, or metadata markers. An optional decorative indicator can also use an empty fallback if the surrounding UI remains usable and reserves any space the indicator needs.
+Use `fallback={null}` quando não mostrar nada for intencional. Isso pode servir para trabalhos não visuais, como analytics, inputs ocultos ou marcadores de metadados. Um indicador decorativo opcional também pode usar um fallback vazio, desde que o restante da UI continue utilizável e reserve o espaço que o indicador precisar.
 
-For a boundary around the document body, an empty fallback means accepting a blank initial loading state. Use this only when the whole document must wait for request-time data, such as a [dynamic viewport](/docs/app/api-reference/functions/generate-viewport#with-cache-components), and that delay is acceptable. For content that can load independently, keep the surrounding shell visible and give the loading region its own fallback.
+Para um limite em volta do body do documento, um fallback vazio significa aceitar um estado inicial de carregamento em branco. Use isso apenas quando o documento inteiro precisar aguardar dados de tempo de requisição, como um [viewport dinâmico](/docs/app/api-reference/functions/generate-viewport#with-cache-components), e esse atraso for aceitável. Para conteúdo que pode carregar de forma independente, mantenha o shell ao redor visível e dê à região de carregamento o seu próprio fallback.
 
-### Parallel streaming with sibling boundaries
+### Depurando layout shifts \{#debug-layout-shifts}
 
-When multiple components perform async work (fetching data, reading from a database), wrap each one in its own `<Suspense>` boundary. Each boundary streams independently as its async work completes, in whatever order that happens, without blocking each other:
+Use a [faixa Layout shifts no Performance do Chrome](https://developer.chrome.com/docs/devtools/performance/reference#layout-shifts) para ver o que se moveu e quando. Se precisar encontrar o fallback na árvore do React, [liste os limites Suspense com o `agent-browser`](/docs/app/guides/ai-agents/react-introspection#list-suspense-boundaries).
+
+### Quando um fallback aparece ao redor de conteúdo estático \{#when-a-fallback-shows-around-static-content}
+
+Conteúdo totalmente estático dentro de um limite `<Suspense>` normalmente faz parte da primeira pintura, e o fallback não é renderizado. Em uma página com muito HTML, o React pode, em vez disso, renderizar o fallback no lugar e colocar o conteúdo do limite mais adiante no mesmo documento, para que o navegador tenha algo para pintar antes de todo o HTML chegar. Páginas prerenderizadas se comportam da mesma forma, porque o HTML delas é produzido pelo mesmo renderizador.
+
+O fallback só fica visível se o navegador pintar antes de ter recebido e processado o conteúdo, o que é mais provável em uma conexão lenta ou em um dispositivo lento. Nesse caso, o visitante vê o estado de carregamento que você desenhou para o limite enquanto o restante do HTML dele está a caminho. O React então segura o conteúdo para que os limites que ficam prontos por volta do mesmo momento [sejam revelados juntos](https://react.dev/reference/react/Suspense#caveats). Ele revela o conteúdo no máximo a cada 300ms, então o fallback permanece na tela por pelo menos esse tempo.
+
+Só o HTML de uma visita direta se comporta assim. Uma navegação no cliente renderiza a partir do [payload do componente](#the-component-payload), então o conteúdo estático dentro de um limite aparece sem fallback.
+
+Para verificar um limite em volta de conteúdo estático, limite a rede nas ferramentas de desenvolvedor do navegador e recarregue a página. Se o fallback desse limite aparecer, o React colocou o conteúdo dele mais adiante no documento. Veja [LCP](#lcp-largest-contentful-paint) para saber onde posicionar conteúdo que precisa estar na primeira pintura.
+
+### Streaming paralelo com limites irmãos \{#parallel-streaming-with-sibling-boundaries}
+
+Quando vários componentes fazem trabalho assíncrono (buscar dados, ler de um banco de dados), envolva cada um em seu próprio limite `<Suspense>`. Cada limite faz streaming de forma independente conforme seu trabalho assíncrono termina, na ordem em que isso acontecer, sem bloquear os outros:
 
 ```tsx filename="app/dashboard/page.tsx" switcher
 import { Suspense } from 'react'
@@ -184,11 +198,11 @@ export default function Dashboard() {
 }
 ```
 
-In this example, if `Revenue` resolves in 200ms, `RecentOrders` in 1s, and `Recommendations` in 3s, the user sees each section appear as soon as its data is ready.
+Neste exemplo, se `Revenue` resolver em 200ms, `RecentOrders` em 1s e `Recommendations` em 3s, o usuário vê cada seção aparecer assim que os dados dela estiverem prontos.
 
-### Nested boundaries for progressive detail
+### Limites aninhados para detalhes progressivos \{#nested-boundaries-for-progressive-detail}
 
-You can nest `<Suspense>` boundaries to create a layered loading experience. For example, a product page might stream the header immediately, the product details next, and the reviews last:
+Você pode aninhar limites `<Suspense>` para criar uma experiência de carregamento em camadas. Por exemplo, uma página de produto pode enviar o cabeçalho por streaming imediatamente, os detalhes do produto em seguida e as avaliações por último:
 
 ```tsx filename="app/product/[id]/page.tsx" switcher
 import { Suspense } from 'react'
@@ -248,13 +262,13 @@ export default async function ProductPage({ params }) {
 }
 ```
 
-The outer boundary shows "Loading product details..." until `ProductDetails` resolves. Once it does, the inner boundary becomes visible, showing "Loading reviews..." until `Reviews` resolves. This creates a progressive reveal.
+O limite externo mostra "Loading product details..." até `ProductDetails` resolver. Quando isso acontece, o limite interno fica visível, mostrando "Loading reviews..." até `Reviews` resolver. Isso cria uma revelação progressiva.
 
-### Push dynamic access down
+### Empurre o acesso dinâmico para baixo \{#push-dynamic-access-down}
 
-The key to maximizing what streams instantly is to defer dynamic data access to the component that actually needs it. This applies to `params`, `searchParams`, `cookies()`, `headers()`, and data fetches. If you `await` any of these at the top of a layout or page, everything below that point becomes dynamic and cannot be prerendered as part of the static shell.
+A chave para maximizar o que chega por streaming instantaneamente é adiar o acesso a dados dinâmicos para o componente que realmente precisa deles. Isso vale para `params`, `searchParams`, `cookies()`, `headers()` e buscas de dados. Se você fizer `await` de qualquer um deles no topo de um layout ou página, tudo abaixo desse ponto se torna dinâmico e não pode ser prerenderizado como parte do shell estático.
 
-Instead, pass the promise down and let the consuming component resolve it inside a `<Suspense>` boundary:
+Em vez disso, passe a promise para baixo e deixe o componente consumidor resolvê-la dentro de um limite `<Suspense>`:
 
 ```tsx filename="app/dashboard/layout.tsx" switcher
 import { Suspense } from 'react'
@@ -304,9 +318,9 @@ export default function DashboardLayout({ children }) {
 }
 ```
 
-In this example, `<Nav>` and `{children}` render as part of the static shell because nothing in the layout awaits. Only `<UserMenu>` suspends when it resolves the cookie promise. If the layout had called `await cookies()` at the top instead, the entire layout and all its children would be blocked from prerendering.
+Neste exemplo, `<Nav>` e `{children}` são renderizados como parte do shell estático porque nada no layout faz `await`. Apenas `<UserMenu>` fica suspenso ao resolver a promise do cookie. Se o layout tivesse chamado `await cookies()` no topo, o layout inteiro e todos os seus filhos ficariam bloqueados para a prerenderização.
 
-The same principle applies to `params` and `searchParams`. Rather than destructuring them at the page level, pass the promise to the component that needs the value:
+O mesmo princípio vale para `params` e `searchParams`. Em vez de desestruturá-los no nível da página, passe a promise para o componente que precisa do valor:
 
 ```tsx filename="app/shop/[category]/page.tsx" switcher
 import { Suspense } from 'react'
@@ -356,9 +370,9 @@ export default function ShopPage({ params }) {
 }
 ```
 
-`<Hero />` paints as part of the static shell. `<ProductGrid>` resolves `params` when it needs the category, suspending only within its boundary.
+`<Hero />` faz a primeira pintura como parte do shell estático. `<ProductGrid>` resolve `params` quando precisa da categoria, ficando suspenso apenas dentro do seu limite.
 
-You can also unwrap the promise inline with `.then()`, so the child component receives a plain value instead of a promise:
+Você também pode desembrulhar a promise inline com `.then()`, para que o componente filho receba um valor simples em vez de uma promise:
 
 ```tsx filename="app/shop/[category]/page.tsx" switcher
 <Suspense fallback={<p>Loading products...</p>}>
@@ -376,28 +390,28 @@ You can also unwrap the promise inline with `.then()`, so the child component re
 </Suspense>
 ```
 
-This keeps `ProductGrid` simple (it takes a `string`, not a `Promise`) while still deferring the `params` access to inside the Suspense boundary.
+Isso mantém `ProductGrid` simples (ele recebe uma `string`, não uma `Promise`) e ainda adia o acesso a `params` para dentro do limite Suspense.
 
-### When to use `loading.js` vs `<Suspense>`
+### Quando usar `loading.js` vs `<Suspense>` \{#when-to-use-loadingjs-vs-suspense}
 
-|                | `loading.js`                             | `<Suspense>`                     |
-| -------------- | ---------------------------------------- | -------------------------------- |
-| **Scope**      | Entire page                              | Any component                    |
-| **Setup**      | Drop in a file                           | Wrap components explicitly       |
-| **Navigation** | Prefetched as instant fallback           | Not prefetched by default        |
-| **Best for**   | Pages where nothing renders without data | Most pages, for granular control |
+|                  | `loading.js`                             | `<Suspense>`                                  |
+| ---------------- | ---------------------------------------- | --------------------------------------------- |
+| **Escopo**       | Página inteira                           | Qualquer componente                           |
+| **Configuração** | Adicione um arquivo                      | Envolva os componentes explicitamente         |
+| **Navegação**    | Feito prefetch como fallback instantâneo | Não é feito prefetch por padrão               |
+| **Melhor para**  | Páginas em que nada renderiza sem dados  | A maioria das páginas, para controle granular |
 
-Prefer explicit `<Suspense>` boundaries close to the dynamic access. When the prerenderer encounters dynamic work, it walks up the tree looking for the nearest Suspense boundary. If none is found, the build fails with a [blocking route error](/docs/messages/blocking-prerender-dynamic). A `loading.js` high in the tree is a valid boundary, so the framework finds it and stops, but now the entire page falls back to a full-page skeleton instead of streaming granularly.
+Prefira limites `<Suspense>` explícitos próximos ao acesso dinâmico. Quando o prerenderizador encontra trabalho dinâmico, ele sobe pela árvore procurando o limite Suspense mais próximo. Se nenhum for encontrado, o build falha com um [erro de rota bloqueante](/docs/messages/blocking-prerender-dynamic). Um `loading.js` alto na árvore é um limite válido, então o framework o encontra e para ali, mas agora a página inteira cai para um skeleton de página inteira em vez de fazer streaming granular.
 
-### Error handling mid-stream
+### Tratamento de erros durante o streaming \{#error-handling-mid-stream}
 
-If a component throws an error after streaming has started, the nearest [`error.js`](/docs/app/api-reference/file-conventions/error) boundary catches it and renders the error UI in place of the failed component. The rest of the page remains intact, only the section that errored is replaced.
+Se um componente lançar um erro depois que o streaming começou, o limite [`error.js`](/docs/app/api-reference/file-conventions/error) mais próximo o captura e renderiza a UI de erro no lugar do componente que falhou. O restante da página permanece intacto; apenas a seção que deu erro é substituída.
 
-Because the HTTP status code (`200 OK`) has already been sent with the first chunk, it cannot be changed to a `4xx` or `5xx`. The error is handled entirely within the streamed HTML. See [The HTTP contract](#the-http-contract) for more on this constraint.
+Como o código de status HTTP (`200 OK`) já foi enviado com o primeiro chunk, ele não pode ser alterado para `4xx` ou `5xx`. O erro é tratado inteiramente dentro do HTML enviado por streaming. Veja [O contrato HTTP](#the-http-contract) para mais sobre essa restrição.
 
-## Streaming data to the client
+## Enviando dados por streaming para o cliente \{#streaming-data-to-the-client}
 
-You can start a fetch in a [Server Component](/docs/app/glossary#server-component) and pass the unresolved promise as a prop to a [Client Component](/docs/app/glossary#client-component). The promise can be passed through as many layers as needed. Only the component that calls React's [`use`](https://react.dev/reference/react/use) API to read the value needs a `<Suspense>` boundary around it:
+Você pode iniciar uma busca em um [Server Component](/docs/app/glossary#server-component) e passar a promise não resolvida como prop para um [Client Component](/docs/app/glossary#client-component). A promise pode ser repassada por quantas camadas forem necessárias. Apenas o componente que chama a API [`use`](https://react.dev/reference/react/use) do React para ler o valor precisa de um limite `<Suspense>` ao seu redor:
 
 ```tsx filename="app/dashboard/page.tsx" switcher
 import { Suspense } from 'react'
@@ -469,11 +483,11 @@ export function StatsChart({ dataPromise }) {
 }
 ```
 
-The fallback is sent immediately with the static shell. When the promise resolves, React streams the completed HTML into the page.
+O fallback é enviado imediatamente com o shell estático. Quando a promise resolve, o React envia o HTML completo por streaming para a página.
 
-### Sharing a promise across the tree
+### Compartilhando uma promise na árvore \{#sharing-a-promise-across-the-tree}
 
-When multiple components need the same data, start the fetch once and pass the promise through a context provider so any component in the subtree can resolve it with `use()`:
+Quando vários componentes precisam dos mesmos dados, inicie a busca uma vez e passe a promise por um provider de contexto para que qualquer componente da subárvore possa resolvê-la com `use()`:
 
 ```tsx filename="app/layout.tsx"
 import { getUser } from '@/lib/data'
@@ -487,11 +501,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 }
 ```
 
-See [Using React's `use` within a Context Provider](/docs/app/guides/single-page-applications#using-reacts-use-within-a-context-provider) for the full pattern.
+Veja [Usando o `use` do React dentro de um Context Provider](/docs/app/guides/single-page-applications#using-reacts-use-within-a-context-provider) para o padrão completo.
 
-## Streaming in Route Handlers
+## Streaming em Route Handlers \{#streaming-in-route-handlers}
 
-The patterns above rely on React and Suspense to stream UI. Outside of React rendering, [Route Handlers](/docs/app/api-reference/file-conventions/route) can stream raw responses using the Web Streams API. This is useful for Server-Sent Events, large file generation, or any response where you want data to arrive progressively:
+Os padrões acima dependem do React e do Suspense para fazer streaming da UI. Fora da renderização do React, [Route Handlers](/docs/app/api-reference/file-conventions/route) podem enviar respostas brutas por streaming usando a Web Streams API. Isso é útil para Server-Sent Events, geração de arquivos grandes ou qualquer resposta em que você queira que os dados cheguem progressivamente:
 
 ```ts filename="app/api/stream/route.ts" switcher
 export async function GET() {
@@ -539,13 +553,13 @@ export async function GET() {
 }
 ```
 
-Visit this route directly in the browser or with `curl` to see chunks arrive one at a time:
+Acesse esta rota diretamente no navegador ou com `curl` para ver os chunks chegarem um a um:
 
 ```bash
 curl http://localhost:3000/api/stream
 ```
 
-You can also stream files without loading them entirely into memory. Use `FileHandle.readableWebStream()` to get a Web `ReadableStream` directly from a file:
+Você também pode enviar arquivos por streaming sem carregá-los inteiros na memória. Use `FileHandle.readableWebStream()` para obter um `ReadableStream` da Web diretamente de um arquivo:
 
 ```ts filename="app/api/download/route.ts" switcher
 import { open } from 'node:fs/promises'
@@ -577,58 +591,58 @@ export async function GET() {
 }
 ```
 
-See the [Route Handler API reference](/docs/app/api-reference/file-conventions/route) for more details on building streaming endpoints.
+Veja a [referência da API de Route Handler](/docs/app/api-reference/file-conventions/route) para mais detalhes sobre como criar endpoints com streaming.
 
-## Streaming and Web Vitals
+## Streaming e Web Vitals \{#streaming-and-web-vitals}
 
-[Web Vitals](https://web.dev/articles/vitals) are the metrics Google uses to measure user experience. Streaming directly affects several of them.
+[Web Vitals](https://web.dev/articles/vitals) são as métricas que o Google usa para medir a experiência do usuário. O streaming afeta diretamente várias delas.
 
-### TTFB and FCP
+### TTFB e FCP \{#ttfb-and-fcp}
 
-Without streaming, the server waits for all data before sending any HTML, so TTFB equals the slowest query. With streaming, the server sends the static shell as soon as it's ready. TTFB drops to the time it takes to render your layouts and fallbacks. The browser paints the static shell immediately, so FCP is decoupled from your data fetching time.
+Sem streaming, o servidor espera todos os dados antes de enviar qualquer HTML, então o TTFB é igual à consulta mais lenta. Com streaming, o servidor envia o shell estático assim que ele fica pronto. O TTFB cai para o tempo que leva para renderizar seus layouts e fallbacks. O navegador pinta o shell estático imediatamente, então o FCP fica desacoplado do tempo de busca dos dados.
 
-### LCP (Largest Contentful Paint)
+### LCP (Largest Contentful Paint) \{#lcp-largest-contentful-paint}
 
-If your LCP element (a hero image, a main heading, a product photo) is inside a Suspense boundary, it can't paint until that boundary's content is swapped in. The element then depends on the work the server does to render it, not on your initial server response time. Revealing it costs something on the client too, because React streams a small inline script alongside the boundary's HTML and the content only appears once that script runs.
+Se o seu elemento de LCP (uma imagem de destaque, um título principal, a foto de um produto) estiver dentro de um limite Suspense, ele não pode ser pintado até que o conteúdo desse limite seja trocado na página. O elemento então depende do trabalho que o servidor faz para renderizá-lo, e não do tempo de resposta inicial do servidor. Revelá-lo também tem custo no cliente, porque o React envia um pequeno script inline junto com o HTML do limite, e o conteúdo só aparece depois que esse script roda.
 
-Data fetching is not the only reason a boundary delays your LCP element. React also holds back a large boundary, because sending its HTML takes time. See [what activates a Suspense boundary](https://react.dev/reference/react/Suspense#what-activates-a-suspense-boundary).
+A busca de dados não é o único motivo para um limite atrasar o seu elemento de LCP. Em uma página com muito HTML, um fallback também pode [aparecer ao redor de conteúdo estático](#when-a-fallback-shows-around-static-content). Veja [o que ativa um limite Suspense](https://react.dev/reference/react/Suspense#what-activates-a-suspense-boundary) na documentação do React.
 
-> **Good to know:** As a rule of thumb, if there's a Suspense boundary, React might use it. Under a slow network or a busy CPU, concurrent rendering can fall back to it even when you didn't expect it. Adding a boundary means accepting that, so don't add one you don't need.
+> **Bom saber:** Como regra geral, se existe um limite Suspense, o React pode usá-lo. Em uma rede lenta ou com a CPU ocupada, a renderização concorrente pode cair nele mesmo quando você não esperava. Adicionar um limite significa aceitar isso, então não adicione um de que você não precisa.
 
-To keep LCP fast:
+Para manter o LCP rápido:
 
-- Keep LCP elements **outside** or **above** Suspense boundaries so they render as part of the static shell.
-- Use the [`preload`](/docs/app/api-reference/components/image#preload) prop on `next/image` for a known LCP image that needs to start loading before the browser discovers its `<img>` element. See the [Image loading guidance](/docs/app/api-reference/components/image#preload) to choose between preloading, eager loading, and fetch priority. Preloading controls when the image is fetched, not when it paints. An image inside a boundary still waits for the swap.
-- For non-image LCP elements (text, headings), render them outside Suspense boundaries.
+- Mantenha os elementos de LCP **fora** ou **acima** dos limites Suspense para que sejam renderizados como parte do shell estático.
+- Use a prop [`preload`](/docs/app/api-reference/components/image#preload) do `next/image` para uma imagem de LCP conhecida que precisa começar a carregar antes de o navegador descobrir o seu elemento `<img>`. Veja [a orientação de carregamento de imagens](/docs/app/api-reference/components/image#preload) para escolher entre preload, carregamento eager e prioridade de fetch. O preload controla quando a imagem é buscada, não quando ela é pintada. Uma imagem dentro de um limite ainda espera a troca.
+- Para elementos de LCP que não são imagens (texto, títulos), renderize-os fora dos limites Suspense.
 
-### CLS (Cumulative Layout Shift)
+### CLS (Cumulative Layout Shift) \{#cls-cumulative-layout-shift}
 
-When a Suspense fallback is replaced by the resolved content, the browser reflows the page. If the fallback and the resolved content are different sizes, the surrounding layout shifts. To minimize CLS:
+Quando um fallback do Suspense é substituído pelo conteúdo resolvido, o navegador recalcula o layout da página. Se o fallback e o conteúdo resolvido tiverem tamanhos diferentes, o layout ao redor se desloca. Para minimizar o CLS:
 
-- Design skeleton fallbacks that **match the dimensions** of the content they represent. A skeleton with the same height and width as the final card grid prevents shifts.
-- Use fixed or min-height containers around Suspense boundaries so the space is reserved before content arrives.
+- Desenhe skeletons de fallback que **correspondam às dimensões** do conteúdo que representam. Um skeleton com a mesma altura e largura do grid final de cards evita deslocamentos.
+- Use contêineres com altura fixa ou min-height em volta dos limites Suspense para reservar o espaço antes de o conteúdo chegar.
 
-### INP (Interaction to Next Paint)
+### INP (Interaction to Next Paint) \{#inp-interaction-to-next-paint}
 
-Streaming enables [selective hydration](https://react.dev/reference/react-dom/client/hydrateRoot): React hydrates components independently as they stream in, and prioritizes hydrating whatever the user is interacting with. Each `<Suspense>` boundary is a hydration unit. Without them, React hydrates the entire page in one blocking pass. With them, hydration is broken into smaller tasks that yield to the browser, keeping the main thread responsive. The [companion demo](https://streaming-demo.labs.vercel.dev/hydration-single) lets you compare a single blocking hydration pass with [split hydration](https://streaming-demo.labs.vercel.dev/hydration-split) using Suspense boundaries.
+O streaming permite a [hydration seletiva](https://react.dev/reference/react-dom/client/hydrateRoot): o React faz a hydration dos componentes de forma independente conforme chegam por streaming, e prioriza a hydration do que o usuário está interagindo. Cada limite `<Suspense>` é uma unidade de hydration. Sem eles, o React faz a hydration da página inteira em uma única passada bloqueante. Com eles, a hydration é dividida em tarefas menores que cedem a vez ao navegador, mantendo a thread principal responsiva. O [demo que acompanha](https://streaming-demo.labs.vercel.dev/hydration-single) permite comparar uma única passada de hydration bloqueante com a [hydration dividida](https://streaming-demo.labs.vercel.dev/hydration-split) usando limites Suspense.
 
-### Early resource discovery
+### Descoberta antecipada de recursos \{#early-resource-discovery}
 
-The static shell includes `<link>` and `<script>` tags in the very first HTML chunk. The browser discovers and starts fetching CSS, JavaScript, and fonts immediately, while the server is still generating content. Resources are fetched during server think time rather than after it.
+O shell estático inclui tags `<link>` e `<script>` já no primeiro chunk de HTML. O navegador descobre e começa a buscar CSS, JavaScript e fontes imediatamente, enquanto o servidor ainda gera o conteúdo. Os recursos são buscados durante o tempo de processamento do servidor, em vez de depois dele.
 
-In the [dashboard example](#parallel-streaming-with-sibling-boundaries) above, the `<h1>` renders in the shell (good for LCP), each data section streams independently behind its own Suspense boundary (good for INP since hydration is split), and the skeleton fallbacks reserve space (good for CLS).
+No [exemplo do dashboard](#parallel-streaming-with-sibling-boundaries) acima, o `<h1>` é renderizado no shell (bom para o LCP), cada seção de dados chega por streaming atrás do seu próprio limite Suspense (bom para o INP, já que a hydration é dividida) e os skeletons de fallback reservam espaço (bom para o CLS).
 
-## The HTTP contract
+## O contrato HTTP \{#the-http-contract}
 
-Once streaming begins, the HTTP response headers (including the status code) have already been sent to the client. **You cannot change the status code or headers after streaming starts.** Everything in this section flows from this fundamental constraint.
+Quando o streaming começa, os headers da resposta HTTP (incluindo o código de status) já foram enviados ao cliente. **Não é possível alterar o código de status nem os headers depois que o streaming começa.** Tudo nesta seção decorre dessa restrição fundamental.
 
-### Status codes
+### Códigos de status \{#status-codes}
 
-When a `<Suspense>` fallback renders or a component suspends, the server must commit to `200 OK` to start sending the HTML stream. If a [`notFound()`](/docs/app/api-reference/functions/not-found) fires mid-stream, Next.js cannot go back and change the status to `404`. Instead, it injects `<meta name="robots" content="noindex">` into the streamed HTML so that search engines don't index the page. Similarly, a [`redirect()`](/docs/app/api-reference/functions/redirect) mid-stream becomes a client-side redirect rather than an HTTP redirect header.
+Quando um fallback de `<Suspense>` é renderizado ou um componente fica suspenso, o servidor precisa se comprometer com `200 OK` para começar a enviar o stream de HTML. Se um [`notFound()`](/docs/app/api-reference/functions/not-found) disparar no meio do stream, o Next.js não consegue voltar atrás e mudar o status para `404`. Em vez disso, ele injeta `<meta name="robots" content="noindex">` no HTML enviado por streaming para que os buscadores não indexem a página. Da mesma forma, um [`redirect()`](/docs/app/api-reference/functions/redirect) no meio do stream se torna um redirecionamento no cliente, e não um header de redirecionamento HTTP.
 
-### When does streaming start?
+### Quando o streaming começa? \{#when-does-streaming-start}
 
-The response body begins streaming when a Suspense fallback renders (for example, a `loading.tsx`) or when a component suspends under a `<Suspense>` boundary. To return a `404`, place `notFound()` before the boundary:
+O corpo da resposta começa a ser enviado por streaming quando um fallback de Suspense é renderizado (por exemplo, um `loading.tsx`) ou quando um componente fica suspenso sob um limite `<Suspense>`. Para retornar um `404`, coloque `notFound()` antes do limite:
 
 ```tsx filename="app/post/[slug]/page.tsx" switcher
 import { Suspense } from 'react'
@@ -680,29 +694,29 @@ export default async function PostPage({ params }) {
 }
 ```
 
-> **Good to know:** With [Cache Components](/docs/app/getting-started/caching), Next.js sends the prerendered shell and headers that preload CSS, fonts, and images while the request-time check runs. This starts a `200` response even when the shell has no visible UI or the route sets `instant = false`. A later `notFound()` still renders the not-found UI and adds `noindex`.
+> **Bom saber:** Com [Cache Components](/docs/app/getting-started/caching), o Next.js envia o shell prerenderizado e os headers que fazem preload de CSS, fontes e imagens enquanto a verificação de tempo de requisição roda. Isso inicia uma resposta `200` mesmo quando o shell não tem UI visível ou a rota define `instant = false`. Um `notFound()` posterior ainda renderiza a UI de não encontrado e adiciona `noindex`.
 >
-> To return a request-time `404`, use [Proxy](/docs/app/api-reference/file-conventions/proxy) before the page renders. Proxy can also redirect, rewrite, or return a response before rendering starts. Redirects configured in [`next.config.js`](/docs/app/api-reference/config/next-config-js/redirects) also run before the page renders.
+> Para retornar um `404` em tempo de requisição, use o [Proxy](/docs/app/api-reference/file-conventions/proxy) antes de a página renderizar. O Proxy também pode redirecionar, reescrever ou retornar uma resposta antes de a renderização começar. Redirecionamentos configurados no [`next.config.js`](/docs/app/api-reference/config/next-config-js/redirects) também rodam antes de a página renderizar.
 
-### Bots and crawlers
+### Bots e crawlers \{#bots-and-crawlers}
 
-HTML-limited bots and crawlers need metadata to be available in the `<head>` of the initial HTML. Next.js detects them by their user agent and waits for [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) to resolve before streaming the page content. Full browsers and DOM-capable crawlers can instead receive [streaming metadata](/docs/app/api-reference/functions/generate-metadata#streaming-metadata) alongside the page content.
+Bots e crawlers limitados a HTML precisam que os metadados estejam disponíveis no `<head>` do HTML inicial. O Next.js os identifica pelo user agent e espera o [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) resolver antes de enviar o conteúdo da página por streaming. Navegadores completos e crawlers com suporte a DOM podem receber, em vez disso, [metadados em streaming](/docs/app/api-reference/functions/generate-metadata#streaming-metadata) junto com o conteúdo da página.
 
-You can customize which bots receive blocking metadata with the [`htmlLimitedBots`](/docs/app/api-reference/config/next-config-js/htmlLimitedBots) configuration option. See the [`loading.js` SEO section](/docs/app/api-reference/file-conventions/loading#seo) for more details.
+Você pode personalizar quais bots recebem metadados bloqueantes com a opção de configuração [`htmlLimitedBots`](/docs/app/api-reference/config/next-config-js/htmlLimitedBots). Veja a [seção de SEO do `loading.js`](/docs/app/api-reference/file-conventions/loading#seo) para mais detalhes.
 
-#### Cache Components
+#### Cache Components \{#cache-components}
 
-With [Cache Components](/docs/app/getting-started/caching), visitors and DOM-capable crawlers receive the prerendered shell immediately, and dynamic content streams in as it resolves. HTML-limited bots skip the prerendered shell and render the page dynamically so metadata can be placed in the `<head>`. Once the metadata resolves, the remaining page content can still stream.
+Com [Cache Components](/docs/app/getting-started/caching), visitantes e crawlers com suporte a DOM recebem o shell prerenderizado imediatamente, e o conteúdo dinâmico chega por streaming conforme resolve. Bots limitados a HTML ignoram o shell prerenderizado e renderizam a página dinamicamente para que os metadados possam ser colocados no `<head>`. Quando os metadados resolvem, o restante do conteúdo da página ainda pode chegar por streaming.
 
-Keep this in mind when your prerendered shell depends on inputs that only exist while prerendering, such as build-time data or values that are not reachable in the request-time environment. Visitors and DOM-capable crawlers receive the shell without re-running that code, but an HTML-limited bot re-renders it dynamically, so a page that loads for a person can fail to render for a crawler. Make sure any data the shell relies on is also available at request time.
+Tenha isso em mente quando o seu shell prerenderizado depender de entradas que só existem durante a prerenderização, como dados de build ou valores que não são acessíveis no ambiente de tempo de requisição. Visitantes e crawlers com suporte a DOM recebem o shell sem executar esse código de novo, mas um bot limitado a HTML o renderiza dinamicamente, então uma página que carrega para uma pessoa pode falhar ao renderizar para um crawler. Garanta que todos os dados de que o shell depende também estejam disponíveis em tempo de requisição.
 
-## What can affect streaming
+## O que pode afetar o streaming \{#what-can-affect-streaming}
 
-Any layer between your server and the client that buffers the response can diminish the benefits of streaming. The HTML may be fully generated progressively on the server, but if a proxy, CDN, or even the client itself collects all the chunks before rendering them, the user sees a single delayed response instead of progressive rendering.
+Qualquer camada entre o seu servidor e o cliente que armazene a resposta em buffer pode diminuir os benefícios do streaming. O HTML pode ser gerado progressivamente no servidor, mas se um proxy, uma CDN ou o próprio cliente juntar todos os chunks antes de renderizá-los, o usuário vê uma única resposta atrasada em vez de uma renderização progressiva.
 
-### Reverse proxies
+### Proxies reversos \{#reverse-proxies}
 
-Nginx and similar reverse proxies buffer responses by default. Disable buffering by setting the `X-Accel-Buffering` header to `no`:
+Nginx e proxies reversos semelhantes fazem buffer das respostas por padrão. Desative o buffer definindo o header `X-Accel-Buffering` como `no`:
 
 ```js filename="next.config.js"
 module.exports = {
@@ -722,31 +736,31 @@ module.exports = {
 }
 ```
 
-### CDNs
+### CDNs \{#cdns}
 
-Content Delivery Networks may buffer entire responses before forwarding them to the client. Check your CDN provider's documentation for streaming support. Some require specific configuration or plan tiers to pass through chunked responses.
+Redes de entrega de conteúdo (CDNs) podem armazenar respostas inteiras em buffer antes de encaminhá-las ao cliente. Consulte a documentação do seu provedor de CDN sobre suporte a streaming. Alguns exigem configuração específica ou planos superiores para repassar respostas em chunks.
 
-### Serverless platforms
+### Plataformas serverless \{#serverless-platforms}
 
-Not all serverless environments support streaming. AWS Lambda, for example, requires [response streaming mode](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html) to be explicitly enabled (it is not the default). Vercel supports streaming natively.
+Nem todos os ambientes serverless têm suporte a streaming. O AWS Lambda, por exemplo, exige que o [modo de streaming de resposta](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html) esteja explicitamente habilitado (não é o padrão). A Vercel tem suporte nativo a streaming.
 
-### Compression
+### Compressão \{#compression}
 
-Gzip and Brotli compression can buffer chunks internally before flushing, as the compression algorithm needs enough data to compress efficiently. This can add latency to the first visible chunk. If you notice streaming delays, check whether your compression layer is flushing aggressively enough.
+Compressões Gzip e Brotli podem armazenar chunks em buffer internamente antes de enviá-los, já que o algoritmo de compressão precisa de dados suficientes para comprimir de forma eficiente. Isso pode adicionar latência ao primeiro chunk visível. Se notar atrasos no streaming, verifique se a camada de compressão está enviando (flush) os dados com agressividade suficiente.
 
-### Clients
+### Clientes \{#clients}
 
-Buffering also happens at the client. [Safari/WebKit](https://bugs.webkit.org/show_bug.cgi?id=252413) buffers streaming responses until 1024 bytes have been received, so very small responses paint all at once instead of progressively. Real applications easily exceed this threshold (layouts, styles, scripts), so it only affects minimal demos or tiny Route Handler responses.
+O buffer também acontece no cliente. O [Safari/WebKit](https://bugs.webkit.org/show_bug.cgi?id=252413) armazena respostas em streaming em buffer até receber 1024 bytes, então respostas muito pequenas são pintadas de uma vez em vez de progressivamente. Apps reais facilmente ultrapassam esse limite (layouts, estilos, scripts), então isso só afeta demos mínimas ou respostas pequenas de Route Handlers.
 
-Command-line tools like `curl` also buffer by default. The `-N` flag disables output buffering, but `curl` still relies on newline characters to flush lines to the terminal. A stream that sends chunks without newlines may appear to stall even with `-N`.
+Ferramentas de linha de comando como o `curl` também fazem buffer por padrão. A flag `-N` desativa o buffer de saída, mas o `curl` ainda depende de quebras de linha para exibir as linhas no terminal. Um stream que envia chunks sem quebras de linha pode parecer travado mesmo com `-N`.
 
-### Verifying that streaming works
+### Verificando que o streaming funciona \{#verifying-that-streaming-works}
 
-This section is about confirming the HTTP response is actually arriving in chunks through your infrastructure. For guidance on designing meaningful loading states and placing Suspense boundaries effectively, see [Granular streaming with `<Suspense>`](#granular-streaming-with-suspense) and the [Cache Components](/docs/app/getting-started/caching) guide.
+Esta seção trata de confirmar que a resposta HTTP está realmente chegando em chunks pela sua infraestrutura. Para orientações sobre como desenhar estados de carregamento significativos e posicionar limites Suspense de forma eficaz, veja [Streaming granular com `<Suspense>`](#granular-streaming-with-suspense) e o guia de [Cache Components](/docs/app/getting-started/caching).
 
-**Check the Network tab.** In Chrome DevTools, select the document request and look at the "Timing" breakdown. A long "Content Download" phase with an early "Time to First Byte" confirms the response is streaming rather than arriving all at once.
+**Verifique a aba Network.** No DevTools do Chrome, selecione a requisição do documento e observe o detalhamento de "Timing". Uma fase longa de "Content Download" com um "Time to First Byte" inicial confirma que a resposta está sendo enviada por streaming em vez de chegar de uma vez.
 
-**Observe raw chunks.** To see exactly what the server sends and when, use a small script that reads the response as a stream. This is more reliable than `curl` for observing timed chunks, since `curl` has its own buffering behavior:
+**Observe os chunks brutos.** Para ver exatamente o que o servidor envia e quando, use um pequeno script que lê a resposta como um stream. Isso é mais confiável que o `curl` para observar o tempo de chegada dos chunks, já que o `curl` tem seu próprio comportamento de buffer:
 
 ```js filename="stream-observer.mjs"
 const res = await fetch(
@@ -769,7 +783,7 @@ while (true) {
 }
 ```
 
-Run with `node stream-observer.mjs`. For a page with two sibling Suspense boundaries (like the [companion demo's Suspense page](https://streaming-demo.labs.vercel.dev/suspense-demo)), you will see output similar to:
+Execute com `node stream-observer.mjs`. Para uma página com dois limites Suspense irmãos (como a [página de Suspense do demo](https://streaming-demo.labs.vercel.dev/suspense-demo)), você verá uma saída parecida com:
 
 ```text filename="Terminal"
 chunk 0 (+0ms)    # Static shell: <head>, CSS, nav, fallback skeletons,
@@ -780,41 +794,43 @@ chunk 2 (+1000ms) # Weather widget: payload + <div hidden id="S:0"> (swaps B:0)
 chunk 3 (+3000ms) # Analytics dashboard: payload + <div hidden id="S:1"> (swaps B:1)
 ```
 
-The `<template id="B:0">` markers are the Suspense fallback placeholders. When a boundary resolves, React streams a `<div hidden id="S:0">` containing the completed HTML and a script that swaps it into the page. The timestamps show each boundary resolving independently.
+Os marcadores `<template id="B:0">` são os placeholders de fallback do Suspense. Quando um limite resolve, o React envia um `<div hidden id="S:0">` contendo o HTML completo e um script que o troca na página. Os timestamps mostram cada limite resolvendo de forma independente.
 
-> **Good to know:** The `Accept-Encoding: identity` header disables compression so chunks are not buffered by the compression layer.
+> **Bom saber:** O header `Accept-Encoding: identity` desativa a compressão para que os chunks não sejam armazenados em buffer pela camada de compressão.
 
-**Compare a bot request.** Add a bot user agent to the same script with `headers: { 'User-Agent': 'Twitterbot/1.0', 'Accept-Encoding': 'identity' }`. Now `await fetch()` itself blocks until the full render completes (around 3 seconds for this page), because the server holds the response until it has the finished document. The body then arrives all at once, with none of the staggered `+1000ms` / `+3000ms` timestamps:
+**Compare uma requisição de bot.** Adicione um user agent de bot ao mesmo script com `headers: { 'User-Agent': 'Twitterbot/1.0', 'Accept-Encoding': 'identity' }`. Agora o próprio `await fetch()` fica bloqueado até a renderização completa terminar (cerca de 3 segundos nesta página), porque o servidor segura a resposta até ter o documento finalizado. O corpo então chega de uma vez, sem os timestamps escalonados de `+1000ms` / `+3000ms`:
 
 ```text filename="Terminal"
 chunk 0 (+0ms) # Entire document in a single burst, after fetch() already waited
 ```
 
-This is the [bots and crawlers](#bots-and-crawlers) behavior: the server waits for the full render and sends one fully formed HTML document instead of streaming.
+Este é o comportamento de [bots e crawlers](#bots-and-crawlers): o servidor espera a renderização completa e envia um único documento HTML totalmente formado em vez de fazer streaming.
 
-### Platform support
+### Suporte de plataforma \{#platform-support}
 
-| Deployment Option                                                   | Supported         |
+| Opção de deploy                                                     | Tem suporte       |
 | ------------------------------------------------------------------- | ----------------- |
-| [Node.js server](/docs/app/getting-started/deploying#nodejs-server) | Yes               |
-| [Docker container](/docs/app/getting-started/deploying#docker)      | Yes               |
-| [Static export](/docs/app/getting-started/deploying#static-export)  | No                |
-| [Adapters](/docs/app/getting-started/deploying#adapters)            | Platform-specific |
+| [Servidor Node.js](/docs/app/getting-started/deploying#nodejs-server) | Sim               |
+| [Contêiner Docker](/docs/app/getting-started/deploying#docker)      | Sim               |
+| [Exportação estática](/docs/app/getting-started/deploying#static-export) | Não          |
+| [Adapters](/docs/app/getting-started/deploying#adapters)            | Depende da plataforma |
 
-See the [Self-Hosting guide](/docs/app/guides/self-hosting#streaming-and-suspense) for detailed configuration instructions.
+Veja o [guia de Self-Hosting](/docs/app/guides/self-hosting#streaming-and-suspense) para instruções detalhadas de configuração.
 
-## Summary
+## Resumo \{#summary}
 
-The trigger is **your code**: async work, non-deterministic output, or runtime data. When the framework encounters these, it walks up the tree looking for a `<Suspense>` boundary to use as a fallback. Everything above those boundaries forms the [static shell](#the-static-shell), which is sent immediately. As each boundary resolves, React streams the result into the page.
+O gatilho é **o seu código**: trabalho assíncrono, saída não determinística ou dados de runtime. Quando o framework encontra isso, ele sobe pela árvore procurando um limite `<Suspense>` para usar como fallback. Tudo acima desses limites forma o [shell estático](#the-static-shell), que é enviado imediatamente. Conforme cada limite resolve, o React envia o resultado por streaming para a página.
 
-The key decisions are **what to cache** and **where to place Suspense boundaries**. Cache what you can with [`"use cache"`](/docs/app/api-reference/directives/use-cache) to grow the static shell. Push dynamic access down to the components that need it, and wrap those in `<Suspense>`. Everything else becomes part of the shell.
+As decisões principais são **o que armazenar em cache** e **onde posicionar os limites Suspense**. Armazene em cache o que puder com [`"use cache"`](/docs/app/api-reference/directives/use-cache) para aumentar o shell estático. Empurre o acesso dinâmico para os componentes que precisam dele e envolva-os em `<Suspense>`. Todo o resto passa a fazer parte do shell.
 
-For a step-by-step workflow that applies these patterns to an existing route, see [Optimizing the static shell](/docs/app/guides/optimizing-the-static-shell).
+Para um passo a passo que aplica esses padrões a uma rota existente, veja [Otimizando o shell estático](/docs/app/guides/optimizing-the-static-shell).
 
-## Further reading
+## Leitura complementar \{#further-reading}
 
-- [RSC Explorer](https://rscexplorer.dev/) - interactive tool to explore the component payload format and see how React reconstructs the tree from streamed chunks
-- [Streams API on web.dev](https://web.dev/articles/streams) - introduction to the Web Streams API that underpins streaming in Route Handlers
-- [Chunked transfer encoding (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding) - the HTTP/1.1 mechanism that enables streaming responses
-- [browser.engineering](https://browser.engineering/) - deep dive into how browsers handle network responses, rendering, and progressive display
-- [Preventing flash before hydration](/docs/app/guides/preventing-flash-before-hydration) - how to update server-rendered HTML with client-specific values (locale, theme, persisted state) before the browser paints
+- [RSC Explorer](https://rscexplorer.dev/) - ferramenta interativa para explorar o formato do payload do componente e ver como o React reconstrói a árvore a partir dos chunks recebidos por streaming
+- [Streams API no web.dev](https://web.dev/articles/streams) - introdução à Web Streams API, que sustenta o streaming em Route Handlers
+- [Chunked transfer encoding (MDN)](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Transfer-Encoding) - o mecanismo do HTTP/1.1 que possibilita respostas em streaming
+- [browser.engineering](https://browser.engineering/) - análise aprofundada de como os navegadores tratam respostas de rede, renderização e exibição progressiva
+- [Prevenindo o flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration) - como atualizar o HTML renderizado no servidor com valores específicos do cliente (locale, tema, estado persistido) antes de o navegador pintar
+
+{/* ia-translate: true */}

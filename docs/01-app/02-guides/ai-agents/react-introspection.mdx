@@ -1,0 +1,68 @@
+---
+title: Inspecionando componentes React com o agent-browser
+nav_title: Introspecção do React
+description: Depure um app Next.js em execução inspecionando componentes React, listando os limites do Suspense e registrando re-renderizações com o agent-browser.
+related:
+  links:
+    - app/guides/ai-agents
+    - app/guides/streaming
+---
+
+Use a introspecção do React quando o DOM mostrar o que mudou, mas você precisar encontrar o componente React que o renderizou. O [`agent-browser`](https://agent-browser.dev/react) consegue ler a árvore de componentes, listar os limites do Suspense e registrar quais componentes renderizam depois de uma interação.
+
+Com `--json`, esses comandos envolvem a saída formatada em uma resposta JSON. Leia o texto do relatório para valores como IDs de componentes e contagens de renderizações.
+
+## Abra a rota com a inspeção do React \{#open-the-route-with-react-inspection}
+
+Instale o [`agent-browser`](https://agent-browser.dev/) e abra uma rota no seu servidor de desenvolvimento do Next.js em execução, com a inspeção do React habilitada. Use a mesma sessão do navegador nos comandos seguintes.
+
+```bash filename="Terminal"
+export AGENT_BROWSER_SESSION=react-introspection
+agent-browser --enable react-devtools open http://localhost:3000
+```
+
+Se o seu agente estiver usando o [`next-dev-loop`](/docs/app/guides/ai-agents#next-dev-loop), reutilize a sessão do navegador que a skill abriu.
+
+## Encontre o componente por trás de um trecho da interface \{#find-the-component-behind-a-piece-of-ui}
+
+Liste a árvore atual de componentes do React para ver os nomes, os IDs e as relações de pai e filho:
+
+```bash filename="Terminal"
+agent-browser react tree --json
+```
+
+Escolha o componente que renderiza a parte da página que você está investigando. Substitua `42` pelo ID dele na árvore para inspecionar suas props, hooks, estado e localização no código-fonte, quando disponível:
+
+```bash filename="Terminal"
+agent-browser react inspect 42 --json
+```
+
+## Liste os limites do Suspense \{#list-suspense-boundaries}
+
+Se um fallback de carregamento estiver difícil de localizar, liste os limites do Suspense na página:
+
+```bash filename="Terminal"
+agent-browser react suspense --json
+```
+
+Use o relatório para descobrir qual fallback inspecionar no código-fonte. Adicione `--only-dynamic` para ocultar as entradas estáticas. Se um deslocamento de layout trouxe você até aqui, use a trilha de [Layout shifts no Chrome Performance](https://developer.chrome.com/docs/devtools/performance/reference#layout-shifts) para confirmar o que se moveu. A lista de limites ajuda a encontrar candidatos; ela não mede um deslocamento nem comprova qual limite o causou.
+
+## Veja o que renderizou após uma interação \{#see-what-rendered-after-an-interaction}
+
+Comece a gravar e, em seguida, reproduza a interação uma vez, como trocar um filtro ou abrir um menu:
+
+```bash filename="Terminal"
+agent-browser react renders start
+```
+
+Pare a gravação depois que a interface se estabilizar:
+
+```bash filename="Terminal"
+agent-browser react renders stop --json
+```
+
+Use os nomes dos componentes e as contagens de renderizações para decidir qual componente inspecionar em seguida. Depois de fazer uma alteração, repita a mesma interação e compare as gravações.
+
+Veja a [referência de comandos do React](https://agent-browser.dev/react#react-commands) para todas as opções, ou os [React Performance Tracks](https://react.dev/reference/dev-tools/react-performance-tracks) para inspecionar o trabalho do React junto com a atividade do navegador em uma gravação de performance.
+
+{/* ia-translate: true */}

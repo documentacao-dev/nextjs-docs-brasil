@@ -1,24 +1,29 @@
 ---
 title: Diagnosticando requisições lentas em desenvolvimento com Request Insights
 nav_title: Request Insights
-description: Descubra o que atrasa as respostas do servidor durante o desenvolvimento com Request Insights.
+description: Inspecione linhas do tempo de requisições e buscas do servidor para descobrir o que atrasa as respostas do App Router em desenvolvimento com Request Insights.
 version: experimental
 related:
   links:
     - app/api-reference/cli/next
+    - app/guides/open-telemetry
+    - app/guides/devtools
+    - app/guides/debugging
 ---
 
-Request Insights mostra onde o tempo é gasto conforme seu app Next.js processa requisições em desenvolvimento. Ele registra uma linha do tempo para cada requisição do App Router concluída, incluindo compilação, carregamento de módulos, busca de dados e renderização.
+Request Insights mostra onde o seu app Next.js gasta tempo ao processar requisições do App Router em desenvolvimento, registrando uma linha do tempo para compilação, carregamento de módulos, busca de dados e renderização. O dev server mantém até 500 requisições concluídas na memória até ser reiniciado.
 
-Este guia percorre um fluxo típico de auditoria de desempenho que você pode aplicar no seu próprio app.
+Você pode inspecionar essas linhas do tempo no overlay do Next.js DevTools ou consultá-las pelo terminal com a [CLI para scripts e agentes de código](#cli-for-scripts-and-coding-agents). Ative o Request Insights no `next.config.js` e reinicie o `next dev` para começar a registrar requisições.
+
+Quando o Next.js identifica uma rota do app, a linha da requisição mostra o padrão da rota, como `/products/[id]`. Em um rewrite, essa é a rota de destino correspondente, mesmo quando a resposta renderiza uma página de fallback. A URL da requisição continua identificando o caminho recebido.
 
 ## Exemplo \{#example}
 
-Suponha que uma requisição para `/reports` leve vários segundos. Vamos encontrá-la no overlay de desenvolvimento e inspecionar a linha do tempo.
+Como exemplo, vamos usar o painel Request Insights do Next.js DevTools para diagnosticar uma página `/reports` que leva mais de três segundos para carregar.
 
-### Passo 1: reproduza a requisição lenta \{#step-1-reproduce-the-slow-request}
+### Passo 1: ative o Request Insights e selecione a requisição lenta \{#step-1-enable-request-insights-and-select-the-slow-request}
 
-Ative o Request Insights no `next.config.ts` e depois inicie o dev server:
+Ative o Request Insights no `next.config.ts` ou no `next.config.js`:
 
 ```ts filename="next.config.ts" switcher
 import type { NextConfig } from 'next'
@@ -43,21 +48,13 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-Esta opção habilita tanto o painel **Request Insights** no overlay de desenvolvimento quanto a CLI `next experimental-request-insights`. Se o dev server já estiver rodando, reinicie-o antes de continuar.
+Reinicie o `next dev` se ele já estiver rodando. Suponha que `http://localhost:3000/reports` então leve `3.65s` para responder. Só pelo navegador, você não consegue saber se esse atraso vem da compilação da rota sob demanda ou de um trabalho lento no servidor dentro da própria rota.
 
-Abra `http://localhost:3000/reports` e reproduza a lentidão. O dev server mantém até 500 requisições concluídas na memória, incluindo as requisições de página RSC e HTML mais recentes, até ser reiniciado.
+Clique no botão do Next.js DevTools no canto do navegador e selecione **Request Insights**. A lista **Requests** mostra as requisições concluídas, da mais recente para a mais antiga, com a rota, o tipo (`Page load`, `RSC`, `API`), a duração e o status. Como carregar uma página pode disparar várias requisições, use essas colunas para encontrar e selecionar a linha `3.65s` `/reports` `Page load`.
 
-### Passo 2: encontre a requisição no overlay \{#step-2-find-the-request-in-the-overlay}
+### Passo 2: inspecione a linha do tempo da requisição \{#step-2-inspect-the-request-timeline}
 
-Abra as ferramentas de desenvolvimento do Next.js no navegador e selecione **Request Insights**. O painel lista as requisições concluídas com sua rota, duração, tipo e status.
-
-Selecione a requisição `/reports` que levou vários segundos. Use a rota, a duração, o tipo e o status para distingui-la das outras requisições feitas durante o carregamento da página.
-
-### Passo 3: inspecione a linha do tempo da requisição \{#step-3-inspect-the-request-timeline}
-
-Ao selecionar uma requisição, abrem-se a visão geral, o trace e as buscas registradas. O trace posiciona cada operação na linha do tempo da requisição e mostra sua duração. Os spans podem se sobrepor ou conter outros spans, então use a posição e o aninhamento deles para diferenciar trabalho aninhado de atrasos separados. Cada busca também mostra sua URL, o status do cache e a duração.
-
-Neste exemplo, `ResolveMetadata.generateMetadata` contém uma busca de `/metadata` de 3,53 segundos e ocupa 3,54 segundos dos 3,65 segundos da requisição. Compilação e renderização são concluídas em milissegundos, então não explicam a lentidão. O próximo passo é inspecionar o `generateMetadata` e os dados que ele aguarda.
+Ao selecionar a requisição `3.65s` `/reports`, abrem-se a visão geral, a linha do tempo **Trace** e a tabela **Fetches**:
 
 <Image
   alt="Request Insights destacando uma busca de metadata de 3,53 segundos"
@@ -67,35 +64,127 @@ Neste exemplo, `ResolveMetadata.generateMetadata` contém uma busca de `/metadat
   height="880"
 />
 
-### Passo 4: inspecione requisições pela linha de comando \{#step-4-inspect-requests-from-the-command-line}
+O trace posiciona cada operação do servidor na linha do tempo da requisição, aninhada sob o span pai que a iniciou. Neste exemplo, vemos:
 
-O Request Insights também oferece uma CLI para fluxos no terminal e automação. Liste as requisições de uma rota:
+- A compilação e o carregamento de módulos são concluídos em milissegundos no início da requisição, então a compilação a frio não causou o atraso.
+- A busca de `GET /reports` da página começa junto com a geração de metadata e termina em `120ms`.
+- `ResolveMetadata.generateMetadata` ocupa `3.54s` dos `3.65s` da requisição, e quase toda a barra é preenchida por uma busca de `GET /metadata` de `3.53s` (`cache: skip` na tabela **Fetches**).
 
-```bash
+Isso mostra que o `generateMetadata` bloqueou a resposta enquanto esperava por `/metadata`, então o próximo passo é inspecionar o `generateMetadata` e esse endpoint.
+
+Quando parte da barra de um span não é coberta por um span filho, esse tempo não atribuído pertence ao pai visível mais próximo. Ative **Verbose traces** no menu de configurações do Request Insights (o ícone de engrenagem) para mostrar os spans do framework que ficam ocultos por padrão.
+
+## Inclua consultas ao banco e outros spans do OpenTelemetry \{#include-database-queries-and-other-opentelemetry-spans}
+
+Por padrão, o Request Insights registra os spans do Next.js e as chamadas de `fetch`. Se uma requisição está lenta por causa de um trabalho que não usa `fetch`, como uma consulta ao banco, uma leitura no Redis ou lógica própria do app, essa espera aparece como uma lacuna sem atribuição no span pai.
+
+Se o seu app ou o cliente do banco emite spans do [OpenTelemetry](/docs/app/guides/open-telemetry), registre `createRequestInsightsSpanProcessor()`, de `next/experimental/request-insights`, no `instrumentation.ts` para enviar esses spans diretamente ao Request Insights durante o `next dev`:
+
+```ts filename="instrumentation.ts" switcher
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { NodeTracerProvider } = await import('@opentelemetry/sdk-trace-node')
+    const { createRequestInsightsSpanProcessor } = await import(
+      'next/experimental/request-insights'
+    )
+
+    new NodeTracerProvider({
+      spanProcessors: [createRequestInsightsSpanProcessor()],
+    }).register()
+  }
+}
+```
+
+```js filename="instrumentation.js" switcher
+export async function register() {
+  if (process.env.NEXT_RUNTIME === 'nodejs') {
+    const { NodeTracerProvider } = await import('@opentelemetry/sdk-trace-node')
+    const { createRequestInsightsSpanProcessor } = await import(
+      'next/experimental/request-insights'
+    )
+
+    new NodeTracerProvider({
+      spanProcessors: [createRequestInsightsSpanProcessor()],
+    }).register()
+  }
+}
+```
+
+Os spans das instrumentações de banco do OpenTelemetry ou de `@opentelemetry/api` passam a aparecer na linha do tempo do Request Insights, aninhados sob o span do Next.js que os iniciou, sem precisar de um coletor externo do OpenTelemetry. Clique em um span do OpenTelemetry no trace para inspecionar seus atributos (como `db.query.summary` ou `db.operation.name`), ou use o menu **Filter** para filtrar requisições pela atividade **OpenTelemetry**. Fora do `next dev`, o `createRequestInsightsSpanProcessor()` não faz nada.
+
+## CLI para scripts e agentes de código \{#cli-for-scripts-and-coding-agents}
+
+Para fluxos no terminal, scripts e agentes de código como o [`next-performance`](/docs/app/guides/ai-agents#next-performance), o `next experimental-request-insights` consulta o mesmo histórico em memória do servidor `next dev` em execução.
+
+Liste as requisições retidas de uma rota:
+
+```bash filename="Terminal"
 next experimental-request-insights list --route /reports
 ```
 
-Para inspecionar a concorrência em ordem cronológica, inclua os horários relativos de início e fim:
+```txt filename="Terminal"
+Showing 1 of 1 matching requests (newest first).
+/reports 3.65 s ok
+  kind request id UCnuZCvP page UCnuZCvP
+  fetch 120 ms 200 skip (cache: no-store) GET http://127.0.0.1:4318/reports
+  fetch 3.53 s 200 skip (cache: no-store) GET http://127.0.0.1:4318/metadata
+```
 
-```bash
+Cada entrada informa o seu `kind` (tipo da requisição):
+
+- `request` é trabalho de requisição do navegador ou do servidor, como um carregamento de página, uma navegação RSC no cliente ou uma requisição de API.
+- `instant-insights` é uma renderização em segundo plano que o Next.js executa em desenvolvimento, depois de uma requisição `parent`, para a validação da [Instant Navigation](/docs/app/guides/instant-navigation#validate-instant-navigation). As renderizações de validação rodam no mesmo dev server, então podem se sobrepor a requisições de página ou de API e deixá-las mais lentas.
+
+Para inspecionar a concorrência em ordem cronológica, ordene pelo horário de início para incluir os horários relativos de início e fim:
+
+```bash filename="Terminal"
 next experimental-request-insights list --sort start
+```
+
+```txt filename="Terminal"
+Showing 1 of 1 retained requests (most recent, by start time).
+/reports 3.65 s ok
+  kind request id UCnuZCvP page UCnuZCvP
+  timeline +0 ms to +3.65 s
+  fetch 120 ms 200 skip (cache: no-store) GET http://127.0.0.1:4318/reports
+  fetch 3.53 s 200 skip (cache: no-store) GET http://127.0.0.1:4318/metadata
 ```
 
 Depois, inspecione a requisição correspondente usando o ID completo ou um prefixo sem ambiguidade:
 
-```bash
-next experimental-request-insights get 4f83d912
+```bash filename="Terminal"
+next experimental-request-insights get UCnuZCvP
 ```
 
-Adicione `--json` ao `get` para obter a requisição completa com os atributos dos spans, ou ao `list` para resumos legíveis por máquina. Se a descoberta automática do servidor falhar, passe a origem ativa com `--url http://localhost:3000`.
+```txt filename="Terminal"
+/reports 3.65 s ok
+  request UCnuZCvPiW3e3fY9LzIAb
+  page UCnuZCvPiW3e3fY9LzIAb
+  Spans (relative to request start):
+    ...
+    +102 ms 3.55 s render route (app) /reports
+      span 0000000000000018 parent 0000000000000015
+    +112 ms 3.54 s generateMetadata /reports/page
+      span 000000000000001d parent 0000000000000018
+    +112 ms 3.53 s fetch GET http://127.0.0.1:4318/metadata
+      span 000000000000001e parent 000000000000001d
+  Fetches (relative to request start):
+    +110 ms 120 ms 200 skip (cache: no-store) GET http://127.0.0.1:4318/reports
+    +112 ms 3.53 s 200 skip (cache: no-store) GET http://127.0.0.1:4318/metadata
+```
+
+O `get` imprime os spans e as buscas da requisição relativos ao início dela, e lista as requisições concorrentes, incluindo as entradas `instant-insights`, em `Overlapping requests`, com o tempo compartilhado. Depois da requisição, o `get` imprime as entradas `instant-insights` que ela iniciou, se houver.
+
+Adicione `--json` ao `list` para resumos legíveis por máquina, ou ao `get` para a requisição completa com os atributos dos spans. Se a descoberta automática pelo lockfile não encontrar um dev server personalizado, passe a origem dele com `--url http://localhost:3000`.
 
 ## Próximos passos \{#next-steps}
 
-Agora você pode inspecionar uma requisição lenta de desenvolvimento no overlay e usar a CLI para fluxos no terminal ou automação.
+Agora você sabe encontrar uma requisição retida no Request Insights, ler o trace e as buscas para localizar o que atrasou a resposta e consultar as linhas do tempo das requisições pela CLI.
 
 Em seguida, aprenda a:
 
 - Usar as [opções da CLI `next experimental-request-insights`](/docs/app/api-reference/cli/next#next-experimental-request-insights-options).
+- Explorar o [Next.js DevTools](/docs/app/guides/devtools).
 - [Depurar um app Next.js](/docs/app/guides/debugging).
 
 {/* ia-translate: true */}

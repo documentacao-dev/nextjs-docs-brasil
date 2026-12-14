@@ -1,27 +1,27 @@
 ---
-title: How to build a Progressive Web Application (PWA) with Next.js
+title: Como criar um Progressive Web App (PWA) com Next.js
 nav_title: PWAs
-description: Learn how to build a Progressive Web Application (PWA) with Next.js.
+description: Aprenda a criar um Progressive Web App (PWA) com Next.js.
 related:
   links:
     - app/api-reference/file-conventions/metadata/manifest
 ---
 
-Progressive Web Applications (PWAs) offer the reach and accessibility of web applications combined with the features and user experience of native mobile apps. With Next.js, you can create PWAs that provide a seamless, app-like experience across all platforms without the need for multiple codebases or app store approvals.
+Progressive Web Apps (PWAs) oferecem o alcance e a acessibilidade dos apps web combinados com os recursos e a experiência de uso dos apps nativos para celular. Com o Next.js, você pode criar PWAs que oferecem uma experiência contínua, semelhante à de um app, em todas as plataformas, sem precisar de várias bases de código nem de aprovação em lojas de apps.
 
-PWAs allow you to:
+Os PWAs permitem que você:
 
-- Deploy updates instantly without waiting for app store approval
-- Create cross-platform applications with a single codebase
-- Provide native-like features such as home screen installation and push notifications
+- Faça deploy de atualizações instantaneamente, sem esperar a aprovação da loja de apps
+- Crie apps multiplataforma com uma única base de código
+- Ofereça recursos semelhantes aos nativos, como instalação na tela inicial e notificações push
 
-## Creating a PWA with Next.js
+## Criando um PWA com Next.js \{#creating-a-pwa-with-nextjs}
 
-### 1. Creating the Web App Manifest
+### 1. Criando o manifest do app web \{#1-creating-the-web-app-manifest}
 
-Next.js provides built-in support for creating a [web app manifest](/docs/app/api-reference/file-conventions/metadata/manifest) using the App Router. You can create either a static or dynamic manifest file:
+O Next.js tem suporte nativo para criar um [manifest do app web](/docs/app/api-reference/file-conventions/metadata/manifest) usando o App Router. Você pode criar um arquivo de manifest estático ou dinâmico:
 
-For example, create a `app/manifest.ts` or `app/manifest.json` file:
+Por exemplo, crie um arquivo `app/manifest.ts` ou `app/manifest.json`:
 
 ```tsx filename="app/manifest.ts" switcher
 import type { MetadataRoute } from 'next'
@@ -77,24 +77,24 @@ export default function manifest() {
 }
 ```
 
-This file should contain information about the name, icons, and how it should be displayed as an icon on the user's device. This will allow users to install your PWA on their home screen, providing a native app-like experience.
+Este arquivo deve conter informações sobre o nome, os ícones e como o app deve ser exibido como ícone no dispositivo do usuário. Isso permite que os usuários instalem seu PWA na tela inicial, proporcionando uma experiência semelhante à de um app nativo.
 
-You can use tools like [favicon generators](https://realfavicongenerator.net/) to create the different icon sets and place the generated files in your `public/` folder.
+Você pode usar ferramentas como os [geradores de favicon](https://realfavicongenerator.net/) para criar os diferentes conjuntos de ícones e colocar os arquivos gerados na pasta `public/`.
 
-### 2. Implementing Web Push Notifications
+### 2. Implementando notificações push na web \{#2-implementing-web-push-notifications}
 
-Web Push Notifications are supported with all modern browsers, including:
+As notificações push na web têm suporte em todos os navegadores modernos, incluindo:
 
-- iOS 16.4+ for applications installed to the home screen
-- Safari 16 for macOS 13 or later
-- Chromium based browsers
+- iOS 16.4+ para apps instalados na tela inicial
+- Safari 16 para macOS 13 ou posterior
+- Navegadores baseados em Chromium
 - Firefox
 
-This makes PWAs a viable alternative to native apps. Notably, you can trigger install prompts without needing offline support.
+Isso torna os PWAs uma alternativa viável aos apps nativos. Vale notar que você pode disparar os prompts de instalação sem precisar de suporte offline.
 
-Web Push Notifications allow you to re-engage users even when they're not actively using your app. Here's how to implement them in a Next.js application:
+As notificações push na web permitem reengajar os usuários mesmo quando eles não estão usando ativamente seu app. Veja como implementá-las em um app Next.js:
 
-First, let's create the main page component in `app/page.tsx`. We'll break it down into smaller parts for better understanding. First, we’ll add some of the imports and utilities we’ll need. It’s okay that the referenced Server Actions do not yet exist:
+Primeiro, vamos criar o componente principal da página em `app/page.tsx`. Vamos dividi-lo em partes menores para facilitar o entendimento. Primeiro, vamos adicionar alguns dos imports e utilitários de que precisaremos. Não tem problema se as Server Actions referenciadas ainda não existirem:
 
 ```tsx switcher
 'use client'
@@ -136,7 +136,7 @@ function urlBase64ToUint8Array(base64String) {
 }
 ```
 
-Let’s now add a component to manage subscribing, unsubscribing, and sending push notifications.
+Agora, vamos adicionar um componente para gerenciar a inscrição, o cancelamento da inscrição e o envio de notificações push.
 
 ```tsx switcher
 function PushNotificationManager() {
@@ -302,7 +302,7 @@ function PushNotificationManager() {
 }
 ```
 
-Finally, let’s create a component to show a message for iOS devices to instruct them to install to their home screen, and only show this if the app is not already installed.
+Por fim, vamos criar um componente que mostra uma mensagem para dispositivos iOS orientando a instalar o app na tela inicial, e que só aparece se o app ainda não estiver instalado.
 
 ```tsx switcher
 function InstallPrompt() {
@@ -402,11 +402,11 @@ export default function Page() {
 }
 ```
 
-Now, let’s create the Server Actions which this file calls.
+Agora, vamos criar as Server Actions que este arquivo chama.
 
-### 3. Implementing Server Actions
+### 3. Implementando Server Actions \{#3-implementing-server-actions}
 
-Create a new file to contain your actions at `app/actions.ts`. This file will handle creating subscriptions, deleting subscriptions, and sending notifications.
+Crie um novo arquivo para conter suas Server Actions em `app/actions.ts`. Esse arquivo vai cuidar da criação de inscrições, da exclusão de inscrições e do envio de notificações.
 
 ```tsx filename="app/actions.ts" switcher
 'use server'
@@ -506,15 +506,15 @@ export async function sendNotification(message) {
 }
 ```
 
-Sending a notification will be handled by our service worker, created in step 5.
+O envio de uma notificação será tratado pelo nosso service worker, criado na etapa 5.
 
-In a production environment, you would want to store the subscription in a database for persistence across server restarts and to manage multiple users' subscriptions.
+Em um ambiente de produção, o ideal é armazenar a inscrição em um banco de dados, para que ela persista entre reinicializações do servidor e para gerenciar as inscrições de vários usuários.
 
-### 4. Generating VAPID Keys
+### 4. Gerando chaves VAPID \{#4-generating-vapid-keys}
 
-To use the Web Push API, you need to generate [VAPID](https://vapidkeys.com/) keys. The simplest way is to use the web-push CLI directly:
+Para usar a Web Push API, você precisa gerar chaves [VAPID](https://vapidkeys.com/). A forma mais simples é usar diretamente a CLI do web-push:
 
-First, install web-push globally:
+Primeiro, instale o web-push globalmente:
 
 ```bash package="pnpm"
 pnpm add -g web-push
@@ -532,22 +532,22 @@ yarn global add web-push
 bun add -g web-push
 ```
 
-Generate the VAPID keys by running:
+Gere as chaves VAPID executando:
 
 ```bash filename="Terminal"
 web-push generate-vapid-keys
 ```
 
-Copy the output and paste the keys into your `.env` file:
+Copie a saída e cole as chaves no seu arquivo `.env`:
 
 ```
 NEXT_PUBLIC_VAPID_PUBLIC_KEY=your_public_key_here
 VAPID_PRIVATE_KEY=your_private_key_here
 ```
 
-### 5. Creating a Service Worker
+### 5. Criando um service worker \{#5-creating-a-service-worker}
 
-Create a `lib/service-worker.js` file for your service worker:
+Crie um arquivo `lib/service-worker.js` para o seu service worker:
 
 ```js filename="lib/service-worker.js"
 self.addEventListener('push', function (event) {
@@ -574,39 +574,39 @@ self.addEventListener('notificationclick', function (event) {
 })
 ```
 
-This service worker supports custom images and notifications. It handles incoming push events and notification clicks.
+Este service worker oferece suporte a imagens e notificações personalizadas. Ele trata os eventos push recebidos e os cliques nas notificações.
 
-- You can set custom icons for notifications using the `icon` and `badge` properties.
-- The `vibrate` pattern can be adjusted to create custom vibration alerts on supported devices.
-- Additional data can be attached to the notification using the `data` property.
+- Você pode definir ícones personalizados para as notificações usando as propriedades `icon` e `badge`.
+- O padrão `vibrate` pode ser ajustado para criar alertas de vibração personalizados em dispositivos compatíveis.
+- Dados adicionais podem ser anexados à notificação usando a propriedade `data`.
 
-Remember to test your service worker thoroughly to ensure it behaves as expected across different devices and browsers. Also, make sure to update the `'https://your-website.com'` link in the `notificationclick` event listener to the appropriate URL for your application.
+Lembre-se de testar seu service worker a fundo, para garantir que ele se comporte como esperado em diferentes dispositivos e navegadores. Além disso, atualize o link `'https://your-website.com'` no event listener `notificationclick` para a URL apropriada do seu app.
 
-### 6. Adding to Home Screen
+### 6. Adicionando à tela inicial \{#6-adding-to-home-screen}
 
-The `InstallPrompt` component defined in step 2 shows a message for iOS devices to instruct them to install to their home screen.
+O componente `InstallPrompt`, definido na etapa 2, mostra uma mensagem para dispositivos iOS orientando a instalação na tela inicial.
 
-To ensure your application can be installed to a mobile home screen, you must have:
+Para garantir que seu app possa ser instalado na tela inicial do celular, você precisa ter:
 
-1. A valid web app manifest (created in step 1)
-2. The website served over HTTPS
+1. Um manifest do app web válido (criado na etapa 1)
+2. O site servido via HTTPS
 
-Modern browsers will automatically show an installation prompt to users when these criteria are met. You can provide a custom installation button with [`beforeinstallprompt`](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event), however, we do not recommend this as it is not cross browser and platform (does not work on Safari iOS).
+Navegadores modernos mostram automaticamente um prompt de instalação para os usuários quando esses critérios são atendidos. Você pode fornecer um botão de instalação personalizado com o [`beforeinstallprompt`](https://developer.mozilla.org/en-US/docs/Web/API/Window/beforeinstallprompt_event), mas não recomendamos isso, pois essa API não funciona em todos os navegadores e plataformas (não funciona no Safari do iOS).
 
-### 7. Testing Locally
+### 7. Testando localmente \{#7-testing-locally}
 
-To ensure you can view notifications locally, ensure that:
+Para garantir que você consiga ver as notificações localmente, confira se:
 
-- You are [running locally with HTTPS](/docs/app/api-reference/cli/next#using-https-during-development)
-  - Use `next dev --experimental-https` for testing
-- Your browser (Chrome, Safari, Firefox) has notifications enabled
-  - When prompted locally, accept permissions to use notifications
-  - Ensure notifications are not disabled globally for the entire browser
-  - If you are still not seeing notifications, try using another browser to debug
+- Você está [rodando localmente com HTTPS](/docs/app/api-reference/cli/next#using-https-during-development)
+  - Use `next dev --experimental-https` para testar
+- Seu navegador (Chrome, Safari, Firefox) tem as notificações habilitadas
+  - Quando solicitado localmente, aceite as permissões para usar notificações
+  - Confira se as notificações não estão desativadas globalmente para o navegador inteiro
+  - Se ainda não aparecerem notificações, tente outro navegador para depurar
 
-### 8. Securing your application
+### 8. Protegendo seu app \{#8-securing-your-application}
 
-Security is a crucial aspect of any web application, especially for PWAs. Next.js allows you to configure security headers using the `next.config.js` file. For example:
+A segurança é um aspecto crucial de qualquer app web, especialmente de PWAs. O Next.js permite configurar cabeçalhos de segurança usando o arquivo `next.config.js`. Por exemplo:
 
 ```js filename="next.config.js"
 module.exports = {
@@ -651,23 +651,25 @@ module.exports = {
 }
 ```
 
-Let’s go over each of these options:
+Vamos ver cada uma dessas opções:
 
-1. Global Headers (applied to all routes):
-   1. `X-Content-Type-Options: nosniff`: Prevents MIME type sniffing, reducing the risk of malicious file uploads.
-   2. `X-Frame-Options: DENY`: Protects against clickjacking attacks by preventing your site from being embedded in iframes.
-   3. `Referrer-Policy: strict-origin-when-cross-origin`: Controls how much referrer information is included with requests, balancing security and functionality.
-2. Service Worker Specific Headers:
-   1. `Content-Type: application/javascript; charset=utf-8`: Ensures the service worker is interpreted correctly as JavaScript.
-   2. `Cache-Control: no-cache, no-store, must-revalidate`: Prevents caching of the service worker, ensuring users always get the latest version.
-   3. `Content-Security-Policy: default-src 'self'; script-src 'self'`: Implements a strict Content Security Policy for the service worker, only allowing scripts from the same origin.
+1. Cabeçalhos globais (aplicados a todas as rotas):
+   1. `X-Content-Type-Options: nosniff`: evita a detecção de tipo MIME (MIME sniffing), reduzindo o risco de uploads de arquivos maliciosos.
+   2. `X-Frame-Options: DENY`: protege contra ataques de clickjacking, impedindo que seu site seja incorporado em iframes.
+   3. `Referrer-Policy: strict-origin-when-cross-origin`: controla quantas informações de referrer são incluídas nas requisições, equilibrando segurança e funcionalidade.
+2. Cabeçalhos específicos do service worker:
+   1. `Content-Type: application/javascript; charset=utf-8`: garante que o service worker seja interpretado corretamente como JavaScript.
+   2. `Cache-Control: no-cache, no-store, must-revalidate`: impede o cache do service worker, garantindo que os usuários sempre recebam a versão mais recente.
+   3. `Content-Security-Policy: default-src 'self'; script-src 'self'`: implementa uma Content Security Policy rígida para o service worker, permitindo apenas scripts da mesma origem.
 
-Learn more about defining [Content Security Policies](/docs/app/guides/content-security-policy) with Next.js.
+Saiba mais sobre como definir [Content Security Policies](/docs/app/guides/content-security-policy) com o Next.js.
 
-## Extending your PWA
+## Expandindo seu PWA \{#extending-your-pwa}
 
-1. **Exploring PWA Capabilities**: PWAs can leverage various web APIs to provide advanced functionality. Consider exploring features like background sync, periodic background sync, or the File System Access API to enhance your application. For inspiration and up-to-date information on PWA capabilities, you can refer to resources like [What PWA Can Do Today](https://whatpwacando.today/).
-2. **Static Exports:** If your application requires not running a server, and instead using a static export of files, you can update the Next.js configuration to enable this change. Learn more in the [Next.js Static Export documentation](/docs/app/guides/static-exports). However, you will need to move from Server Actions to calling an external API, as well as moving your defined headers to your proxy.
-3. **Offline Support**: Next.js provides an experimental [`useOffline`](/docs/app/api-reference/functions/use-offline) hook and matching [`experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline) config for connectivity-aware UI and automatic retries of failed navigation and Server Action requests. For full service-worker-based offline caching, one option is [Serwist](https://github.com/serwist/serwist), which provides Next.js integration examples for both [Turbopack](https://github.com/serwist/serwist/tree/main/examples/next-turbo-basic) and [webpack](https://github.com/serwist/serwist/tree/main/examples/next-basic).
-4. **Security Considerations**: Ensure that your service worker is properly secured. This includes using HTTPS, validating the source of push messages, and implementing proper error handling.
-5. **User Experience**: Consider implementing progressive enhancement techniques to ensure your app works well even when certain PWA features are not supported by the user's browser.
+1. **Explorando os recursos de PWA**: Os PWAs podem usar várias APIs web para oferecer funcionalidades avançadas. Vale explorar recursos como background sync, periodic background sync ou a File System Access API para aprimorar seu app. Para inspiração e informações atualizadas sobre os recursos de PWA, você pode consultar materiais como o [What PWA Can Do Today](https://whatpwacando.today/).
+2. **Exportações estáticas:** se o seu app não precisa rodar um servidor e, em vez disso, usa uma exportação estática de arquivos, você pode atualizar a configuração do Next.js para habilitar essa mudança. Saiba mais na [documentação de Static Exports do Next.js](/docs/app/guides/static-exports). No entanto, você precisará migrar das Server Actions para chamar uma API externa, além de mover os cabeçalhos definidos para o seu proxy.
+3. **Suporte offline**: o Next.js oferece o hook experimental [`useOffline`](/docs/app/api-reference/functions/use-offline) e a configuração correspondente [`experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline) para uma UI que reage à conectividade e para novas tentativas automáticas de navegações e requisições de Server Actions que falharam. Para cache offline completo baseado em service worker, uma opção é o [Serwist](https://github.com/serwist/serwist), que traz exemplos de integração com o Next.js para [Turbopack](https://github.com/serwist/serwist/tree/main/examples/next-turbo-basic) e [webpack](https://github.com/serwist/serwist/tree/main/examples/next-basic).
+4. **Considerações de segurança**: garanta que seu service worker esteja devidamente protegido. Isso inclui usar HTTPS, validar a origem das mensagens push e implementar um tratamento de erros adequado.
+5. **Experiência do usuário**: considere implementar técnicas de aprimoramento progressivo para garantir que seu app funcione bem mesmo quando alguns recursos de PWA não tiverem suporte no navegador do usuário.
+
+{/* ia-translate: true */}

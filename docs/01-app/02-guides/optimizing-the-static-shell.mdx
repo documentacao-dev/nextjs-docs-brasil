@@ -1,10 +1,10 @@
 ---
-title: Optimizing the static shell
-description: Learn how to use Cache Components to keep layouts, navigation, and useful loading states available while request-time content streams.
-nav_title: Optimizing the static shell
+title: Otimizando o shell estático
+description: Aprenda a usar Cache Components para manter layouts, navegação e estados de carregamento úteis disponíveis enquanto o conteúdo em tempo de requisição é enviado por streaming.
+nav_title: Otimizando o shell estático
 related:
-  title: Learn more
-  description: Learn more about the APIs used in this guide.
+  title: Saiba mais
+  description: Saiba mais sobre as APIs usadas neste guia.
   links:
     - app/api-reference/directives/use-cache
     - app/api-reference/directives/use-cache-remote
@@ -12,35 +12,35 @@ related:
     - app/api-reference/file-conventions/loading
 ---
 
-[Cache Components](/docs/app/getting-started/caching) can prerender a static shell while request-time content streams in. The shell can keep the route's layout, navigation, headings, and focused loading states visible instead of replacing the page with one broad fallback.
+[Cache Components](/docs/app/getting-started/caching) pode fazer prerendering de um shell estático enquanto o conteúdo em tempo de requisição é enviado por streaming. O shell pode manter o layout, a navegação, os títulos e os estados de carregamento focados da rota visíveis, em vez de substituir a página inteira por um único fallback amplo.
 
-Apps written before Cache Components often await request data near the top of a layout or page. With Cache Components enabled, those routes may already have a small static shell, sometimes made up of one broad loading state.
+Apps escritos antes do Cache Components costumam aguardar dados da requisição perto do topo de um layout ou de uma página. Com Cache Components habilitado, essas rotas podem já ter um pequeno shell estático, às vezes formado por um único estado de carregamento amplo.
 
-In this guide, you'll learn how to expand the shell by tracing each data read to the UI that needs it, caching reusable work, and moving request-time work behind focused `<Suspense>` boundaries. These patterns keep important content available early and reserve space as the rest of the page streams in.
+Neste guia, você vai aprender a expandir o shell rastreando cada leitura de dados até a UI que precisa dela, fazendo cache de trabalho reutilizável e movendo o trabalho em tempo de requisição para limites `<Suspense>` focados. Esses padrões mantêm o conteúdo importante disponível cedo e reservam espaço enquanto o restante da página é enviado por streaming.
 
-> **Good to know:** This guide focuses on Cache Components, which enable the static shell and instant navigation validation described below. Many of the underlying patterns, such as moving data access closer to the UI that needs it, streaming with focused `<Suspense>` boundaries, avoiding waterfalls, and designing stable loading states, are also useful in other App Router applications. The cache directives and validation workflow require Cache Components.
+> **Bom saber:** Este guia foca em Cache Components, que habilitam o shell estático e a validação de navegação instantânea descrita abaixo. Muitos dos padrões por trás disso, como aproximar o acesso a dados da UI que precisa deles, fazer streaming com limites `<Suspense>` focados, evitar waterfalls e projetar estados de carregamento estáveis, também são úteis em outros apps do App Router. As diretivas de cache e o fluxo de validação exigem Cache Components.
 
-## Use the optimizer skill (recommended)
+## Usar a skill de otimização (recomendado) \{#use-the-optimizer-skill-recommended}
 
-The [`next-cache-components-optimizer`](/docs/app/guides/ai-agents#next-cache-components-optimizer) skill applies this guide with a coding agent. It uses the [`instant()` verification loop](#step-4-verify-the-instant-ui) below to capture the intended static shell, prove the current behavior, and keep the passing test as regression coverage.
+A skill [`next-cache-components-optimizer`](/docs/app/guides/ai-agents#next-cache-components-optimizer) aplica este guia com um agente de código. Ela usa o [fluxo de verificação com `instant()`](#step-4-verify-the-instant-ui) abaixo para capturar o shell estático pretendido, comprovar o comportamento atual e manter o teste que passa como cobertura de regressão.
 
-The skill can also target a client navigation whose destination UI does not commit immediately. It applies the same patterns to the destination segments that change, then verifies the named navigation through its real link. If the destination already has instant UI and you want to include additional URL-specific content before the click, use [Optimizing prefetching](/docs/app/guides/optimizing-prefetching) instead.
+A skill também pode ter como alvo uma navegação no cliente cuja UI de destino não é exibida imediatamente. Ela aplica os mesmos padrões aos segmentos de destino que mudam e, depois, verifica a navegação pelo link real. Se o destino já tem UI instantânea e você quer incluir conteúdo específico da URL antes do clique, use [Otimizando prefetching](/docs/app/guides/optimizing-prefetching).
 
-Install the skill:
+Instale a skill:
 
 ```bash filename="Terminal"
 npx skills add vercel/next.js --skill next-cache-components-optimizer
 ```
 
-Then give the agent the route and the UI that should be in its static shell:
+Depois, informe ao agente a rota e a UI que devem estar no shell estático:
 
 ```prompt
 Optimize the static shell for /[team]/settings using the next-cache-components-optimizer Skill. On an initial load, the settings frame and heading should be available immediately.
 ```
 
-## Prerequisites
+## Pré-requisitos \{#prerequisites}
 
-Enable [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) and resolve the route's blocking validation errors first. For the migration workflow, see [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components).
+Primeiro, habilite [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e resolva os erros de validação que bloqueiam a rota. Para o fluxo de migração, veja [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components).
 
 ```ts filename="next.config.ts" highlight={4}
 import type { NextConfig } from 'next'
@@ -52,21 +52,21 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-For client navigations, consider enabling [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) as well. With Partial Prefetching enabled, `<Link prefetch={true}>` can include cached URL-specific content before the click, making more UI available immediately on navigation. See [Optimizing prefetching](/docs/app/guides/optimizing-prefetching) to choose which content to prefetch.
+Para navegações do cliente, considere também habilitar o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching). Com ele habilitado, `<Link prefetch={true}>` pode incluir conteúdo em cache específico da URL antes do clique, deixando mais UI disponível de imediato na navegação. Veja [Otimizando prefetching](/docs/app/guides/optimizing-prefetching) para escolher qual conteúdo fazer prefetch.
 
-## Patterns
+## Padrões \{#patterns}
 
-The following patterns can make more useful UI available in the static shell:
+Os padrões a seguir podem deixar mais UI útil disponível no shell estático:
 
-| Pattern                                                     | Use it when                                            | Result                                              |
-| ----------------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------- |
-| [Keep static UI in the shell](#keep-static-ui-in-the-shell) | UI does not need data                                  | The UI can render in the static shell               |
-| [Stream request-time work](#stream-request-time-work)       | A region needs data that is only known at request time | Its nearest `<Suspense>` fallback can render first  |
-| [Cache reusable work](#cache-reusable-work)                 | A result can be reused across requests                 | The completed result can render in the static shell |
+| Padrão                                                      | Use quando                                                 | Resultado                                              |
+| ----------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------------ |
+| [Manter a UI estática no shell](#keep-static-ui-in-the-shell) | A UI não precisa de dados                                  | A UI pode ser renderizada no shell estático            |
+| [Enviar trabalho em tempo de requisição por streaming](#stream-request-time-work) | Uma região precisa de dados conhecidos só em tempo de requisição | O fallback do `<Suspense>` mais próximo pode ser renderizado primeiro |
+| [Fazer cache de trabalho reutilizável](#cache-reusable-work) | Um resultado pode ser reutilizado entre requisições        | O resultado concluído pode ser renderizado no shell estático |
 
-### Keep static UI in the shell
+### Manter a UI estática no shell \{#keep-static-ui-in-the-shell}
 
-A `<Suspense>` boundary controls which part of the UI its fallback replaces when a child suspends. Static UI can sit inside a boundary without a problem. However, if the same boundary also contains slow or request-time work, that fallback temporarily replaces the static UI too.
+Um limite `<Suspense>` controla qual parte da UI o fallback substitui quando um filho entra em suspense. A UI estática pode ficar dentro de um limite sem problema. No entanto, se o mesmo limite também contém trabalho lento ou em tempo de requisição, esse fallback substitui temporariamente a UI estática também.
 
 ```tsx filename="app/products/page.tsx"
 // Before: one loading state replaces the whole page
@@ -77,7 +77,7 @@ A `<Suspense>` boundary controls which part of the UI its fallback replaces when
 </Suspense>
 ```
 
-To keep headings, navigation, cached content, and other stable UI visible, take them out of any loading state they do not need to be part of. Then move the boundary down to the smaller region that can suspend:
+Para manter títulos, navegação, conteúdo em cache e outras UIs estáveis visíveis, tire-os de qualquer estado de carregamento do qual não precisem fazer parte. Depois, mova o limite para a região menor que pode entrar em suspense:
 
 ```tsx filename="app/products/page.tsx" highlight={3-4}
 // After: only inventory uses the loading state
@@ -90,17 +90,17 @@ To keep headings, navigation, cached content, and other stable UI visible, take 
 </main>
 ```
 
-When the primary heading or other [Largest Contentful Paint candidate](/docs/app/guides/streaming#lcp-largest-contentful-paint) depends on reusable data, [cache that data](#cache-reusable-work) so the completed content can render in the shell. If the data must wait for the request, keep its loading state focused so it does not hold back the rest of the page.
+Quando o título principal ou outro [candidato a Largest Contentful Paint](/docs/app/guides/streaming#lcp-largest-contentful-paint) depende de dados reutilizáveis, [faça cache desses dados](#cache-reusable-work) para que o conteúdo concluído possa ser renderizado no shell. Se os dados precisarem esperar pela requisição, mantenha o estado de carregamento focado para que ele não segure o restante da página.
 
-### Stream request-time work
+### Enviar trabalho em tempo de requisição por streaming \{#stream-request-time-work}
 
-Some data cannot be known until a request arrives, must be recomputed for every request, or has a cache lifetime too short for prerendering. If a layout or page awaits that work near the top, it can block the whole page from rendering. Split out the region that needs the result and let only that region suspend so the rest of the page can render first.
+Alguns dados só podem ser conhecidos quando uma requisição chega, precisam ser recalculados a cada requisição ou têm uma duração de cache curta demais para prerendering. Se um layout ou uma página aguarda esse trabalho perto do topo, ele pode impedir que a página inteira seja renderizada. Separe a região que precisa do resultado e deixe só essa região entrar em suspense, para que o restante da página possa ser renderizado primeiro.
 
-#### Push data access down
+#### Mover o acesso a dados para baixo \{#push-data-access-down}
 
-Resolve request-time data in the logical UI region that uses it. This can be a Server Component that awaits the data or a Client Component that unwraps a promise passed from the server.
+Resolva dados em tempo de requisição na região lógica da UI que os usa. Pode ser um Server Component que aguarda os dados ou um Client Component que desempacota uma promise passada pelo servidor.
 
-**Move data access into a Server Component.** When the page resolves request-time data itself, its heading and other independent UI cannot render until that work finishes:
+**Mova o acesso a dados para um Server Component.** Quando a página resolve os dados em tempo de requisição por conta própria, o título dela e outras UIs independentes não podem ser renderizados até esse trabalho terminar:
 
 ```tsx filename="app/products/[slug]/page.tsx"
 // Before: request-time work blocks the page
@@ -119,7 +119,7 @@ export default async function ProductPage({
 }
 ```
 
-Move `params`, `searchParams`, or another request-time data read into the Server Component that represents the relevant UI region. Place that component behind `<Suspense>` so its siblings can render while the work resolves:
+Mova `params`, `searchParams` ou outra leitura de dados em tempo de requisição para o Server Component que representa a região de UI relevante. Coloque esse componente dentro de `<Suspense>` para que os irmãos dele possam ser renderizados enquanto o trabalho é resolvido:
 
 ```tsx filename="app/products/[slug]/page.tsx"
 // After: only the product region waits
@@ -145,7 +145,7 @@ async function Product({
 }
 ```
 
-The heading and product fallback can render before the request-time product query finishes. Request APIs such as `cookies()` and `headers()` can also be moved into a focused component:
+O título e o fallback do produto podem ser renderizados antes de a consulta de produto em tempo de requisição terminar. APIs de requisição, como `cookies()` e `headers()`, também podem ser movidas para um componente focado:
 
 ```tsx filename="app/dashboard/layout.tsx"
 import { Suspense } from 'react'
@@ -170,9 +170,9 @@ async function UserMenu() {
 }
 ```
 
-The layout can return `DashboardShell` before `UserMenu` reads the incoming request.
+O layout pode retornar `DashboardShell` antes de `UserMenu` ler a requisição recebida.
 
-**Resolve a promise inline.** For a small region, you do not need to create another component only to await a promise. Resolve `params`, `searchParams`, or another promise inline with `.then()` inside the boundary:
+**Resolva uma promise em linha.** Para uma região pequena, você não precisa criar outro componente só para aguardar uma promise. Resolva `params`, `searchParams` ou outra promise em linha com `.then()` dentro do limite:
 
 ```tsx filename="app/products/page.tsx"
 <Suspense fallback={<ProductTabsSkeleton />}>
@@ -182,7 +182,7 @@ The layout can return `DashboardShell` before `UserMenu` reads the incoming requ
 </Suspense>
 ```
 
-**Pass a promise to a Client Component.** An interactive Client Component may need data fetched on the server. Awaiting that data in its parent would also hold back the parent's stable UI:
+**Passe uma promise para um Client Component.** Um Client Component interativo pode precisar de dados buscados no servidor. Aguardar esses dados no componente pai também seguraria a UI estável do pai:
 
 ```tsx filename="app/dashboard/page.tsx"
 // Before: the page waits for the chart data
@@ -198,7 +198,7 @@ export default async function DashboardPage() {
 }
 ```
 
-Start the request without awaiting it, then pass the promise to the Client Component behind `<Suspense>`:
+Inicie a requisição sem aguardá-la e, depois, passe a promise para o Client Component dentro de `<Suspense>`:
 
 ```tsx filename="app/dashboard/page.tsx"
 // After: the heading can render while the chart waits
@@ -217,7 +217,7 @@ export default function DashboardPage() {
 }
 ```
 
-The Client Component unwraps the promise with React's [`use()`](https://react.dev/reference/react/use):
+O Client Component desempacota a promise com o [`use()`](https://react.dev/reference/react/use) do React:
 
 ```tsx filename="app/dashboard/activity-chart.tsx"
 'use client'
@@ -237,15 +237,15 @@ export function ActivityChart({
 }
 ```
 
-For URL data, a Client Component can often call [`useParams()`](/docs/app/api-reference/functions/use-params) or [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) instead of receiving a promise. Both hooks resolve synchronously during a client navigation because the router already has the URL.
+Para dados da URL, um Client Component pode frequentemente chamar [`useParams()`](/docs/app/api-reference/functions/use-params) ou [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) em vez de receber uma promise. Os dois hooks são resolvidos de forma síncrona durante a navegação do cliente, porque o router já tem a URL.
 
-See [Push dynamic access down](/docs/app/guides/streaming#push-dynamic-access-down) for more examples of resolving request-time work closer to the UI that uses it.
+Veja [Empurre o acesso dinâmico para baixo](/docs/app/guides/streaming#push-dynamic-access-down) para mais exemplos de resolução de trabalho em tempo de requisição mais perto da UI que o usa.
 
-#### Design loading states
+#### Projetar estados de carregamento \{#design-loading-states}
 
-Before this refactor, a route might rely on one [`loading.tsx` file](/docs/app/api-reference/file-conventions/loading) for the whole segment. That is often enough while the page loads as one unit. As you push data access down to reveal more completed UI, use focused [`<Suspense>` boundaries](/docs/app/guides/streaming#granular-streaming-with-suspense) and choose their loading states more deliberately. The `loading.tsx` file can remain as an outer fallback, or be removed when the route no longer needs it.
+Antes dessa refatoração, uma rota podia depender de um [arquivo `loading.tsx`](/docs/app/api-reference/file-conventions/loading) para o segmento inteiro. Isso costuma bastar enquanto a página carrega como uma unidade só. Conforme você move o acesso a dados para baixo para revelar mais UI concluída, use [limites `<Suspense>`](/docs/app/guides/streaming#granular-streaming-with-suspense) focados e escolha os estados de carregamento com mais cuidado. O arquivo `loading.tsx` pode continuar como um fallback externo ou ser removido quando a rota não precisar mais dele.
 
-**Reveal independent regions separately.** Use sibling boundaries when each completed region has predictable dimensions and can appear on its own. Each fallback should reserve the space its completed region needs:
+**Revele regiões independentes separadamente.** Use limites irmãos quando cada região concluída tem dimensões previsíveis e pode aparecer sozinha. Cada fallback deve reservar o espaço que a região concluída precisa:
 
 ```tsx filename="app/account/page.tsx"
 <Suspense fallback={<AccountHeaderSkeleton />}>
@@ -256,7 +256,7 @@ Before this refactor, a route might rely on one [`loading.tsx` file](/docs/app/a
 </Suspense>
 ```
 
-**Reveal related regions in stages.** Nest boundaries when the group should first appear together and then reveal more detail, or when revealing a variable-height region by itself could shift the content below it:
+**Revele regiões relacionadas em etapas.** Aninhe limites quando o grupo deve aparecer junto primeiro e depois revelar mais detalhes, ou quando revelar sozinha uma região de altura variável poderia deslocar o conteúdo abaixo dela:
 
 ```tsx filename="app/account/page.tsx"
 <Suspense fallback={<AccountSkeleton />}>
@@ -267,13 +267,13 @@ Before this refactor, a route might rely on one [`loading.tsx` file](/docs/app/a
 </Suspense>
 ```
 
-React can still start independently reachable work during the same render. Nesting changes the reveal order. It does not make independent requests sequential.
+O React ainda pode iniciar trabalho alcançável de forma independente durante a mesma renderização. O aninhamento muda a ordem da revelação. Ele não transforma requisições independentes em sequenciais.
 
-For variable-length content, another option is to render a predictable collapsed state with a Show more or Load more control so content below can appear without shifting later.
+Para conteúdo de tamanho variável, outra opção é renderizar um estado recolhido previsível, com um controle "Mostrar mais" ou "Carregar mais", para que o conteúdo abaixo possa aparecer sem deslocar nada depois.
 
-When a route uses parallel slots, each slot can stream with its own loading state. See [Loading and Error UI with Parallel Routes](/docs/app/api-reference/file-conventions/parallel-routes#loading-and-error-ui).
+Quando uma rota usa slots paralelos, cada slot pode fazer streaming com o próprio estado de carregamento. Veja [UI de carregamento e de erro com Parallel Routes](/docs/app/api-reference/file-conventions/parallel-routes#loading-and-error-ui).
 
-**Use the same layout for loading and completed UI.** Fallbacks can drift away from the completed UI as components and responsive layouts change. Keep the container that owns the layout outside the boundary. In this example, the skeleton cards and completed product cards both use the same responsive grid:
+**Use o mesmo layout para a UI de carregamento e a UI concluída.** Os fallbacks podem se afastar da UI concluída conforme componentes e layouts responsivos mudam. Mantenha fora do limite o contêiner que define o layout. Neste exemplo, os cards de esqueleto e os cards de produto concluídos usam o mesmo grid responsivo:
 
 ```tsx filename="app/products/page.tsx"
 <ProductGrid>
@@ -283,18 +283,18 @@ When a route uses parallel slots, each slot can stream with its own loading stat
 </ProductGrid>
 ```
 
-> **Good to know:** As you refactor or update the UI, a skeleton might no longer match the completed component's size or responsive layout. Keeping the skeleton next to the component, or exporting it from the same file, makes it easier to update and reuse whenever that component needs to be wrapped in `<Suspense>`.
+> **Bom saber:** Ao refatorar ou atualizar a UI, um esqueleto pode deixar de corresponder ao tamanho ou ao layout responsivo do componente concluído. Manter o esqueleto ao lado do componente, ou exportá-lo do mesmo arquivo, facilita atualizá-lo e reutilizá-lo sempre que esse componente precisar ser envolvido por `<Suspense>`.
 
-Use an empty fallback only when the resolved component also has no visual footprint, such as an authorization gate that returns `null`. Otherwise, provide a fallback that reserves space for the completed UI.
+Use um fallback vazio apenas quando o componente resolvido também não ocupa espaço visual, como um gate de autorização que retorna `null`. Caso contrário, forneça um fallback que reserve espaço para a UI concluída.
 
-**Related data-fetching patterns.** After splitting work into streamed regions, these patterns can prevent the requests themselves from starting later than necessary:
+**Padrões relacionados de busca de dados.** Depois de dividir o trabalho em regiões com streaming, estes padrões podem impedir que as próprias requisições comecem mais tarde do que o necessário:
 
-- When multiple independent requests must stay in one region, use [parallel data fetching](/docs/app/getting-started/fetching-data#parallel-data-fetching) to start them together.
-- When React reaches a data dependency later in the render, use [preloading](/docs/app/getting-started/fetching-data#preloading-data) to start it sooner.
+- Quando várias requisições independentes precisam ficar em uma mesma região, use [busca de dados em paralelo](/docs/app/getting-started/fetching-data#parallel-data-fetching) para iniciá-las juntas.
+- Quando o React chega a uma dependência de dados mais tarde na renderização, use [preloading](/docs/app/getting-started/fetching-data#preloading-data) para iniciá-la mais cedo.
 
-### Cache reusable work
+### Fazer cache de trabalho reutilizável \{#cache-reusable-work}
 
-After isolating work that would block the page, consider whether each async subtree actually needs to be recomputed for every request. Caching a function or component does not cache its parents or siblings. When a result can be reused, cache the function or component so its completed UI can render in the static shell. Give the result a lifetime based on how fresh the data needs to be:
+Depois de isolar o trabalho que bloquearia a página, considere se cada subárvore assíncrona realmente precisa ser recalculada em cada requisição. Fazer cache de uma função ou de um componente não faz cache dos pais ou dos irmãos. Quando um resultado pode ser reutilizado, faça cache da função ou do componente para que a UI concluída dele possa ser renderizada no shell estático. Dê ao resultado uma duração com base em quão atualizados os dados precisam estar:
 
 ```tsx filename="app/products/product-list.tsx"
 // Before: the query runs for every request
@@ -317,26 +317,26 @@ export async function ProductList() {
 }
 ```
 
-If the application can change a cached result, connect the cached read to its writes with [on-demand revalidation](/docs/app/getting-started/revalidating).
+Se o app puder alterar um resultado em cache, conecte a leitura em cache às suas escritas com a [revalidação sob demanda](/docs/app/getting-started/revalidating).
 
-**Related caching patterns.** These patterns cover values derived from a request, reuse within one request, and dynamic routes:
+**Padrões relacionados de cache.** Estes padrões cobrem valores derivados de uma requisição, reutilização dentro de uma mesma requisição e rotas dinâmicas:
 
-- To cache a result using a value from `cookies()`, `headers()`, or another runtime API, [read the value outside the cached scope and pass it as an argument](/docs/app/getting-started/caching#passing-runtime-values-to-cached-functions).
-- To deduplicate matching calls during one server request without persisting the result across requests, use [React `cache()`](/docs/app/getting-started/fetching-data#reusing-data-with-reactcache).
-- To prerender known dynamic routes and generate others on demand, see [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
+- Para fazer cache de um resultado usando um valor de `cookies()`, `headers()` ou outra API de runtime, [leia o valor fora do escopo em cache e passe-o como argumento](/docs/app/getting-started/caching#passing-runtime-values-to-cached-functions).
+- Para deduplicar chamadas iguais durante uma única requisição ao servidor, sem persistir o resultado entre requisições, use o [`cache()` do React](/docs/app/getting-started/fetching-data#reusing-data-with-reactcache).
+- Para fazer prerendering de rotas dinâmicas conhecidas e gerar as outras sob demanda, veja [Regeneração estática incremental com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
 
-Learn more about cache scopes and lifetimes in [Caching](/docs/app/getting-started/caching#usage).
+Saiba mais sobre escopos e durações de cache em [Cache](/docs/app/getting-started/caching#usage).
 
-## Follow validation as you refactor
+## Acompanhe a validação durante a refatoração \{#follow-validation-as-you-refactor}
 
-With Cache Components enabled, [`next dev` validates whether each page load or client navigation has instant UI](/docs/app/guides/instant-navigation#validate-instant-navigation). A route may already have instant UI for one entry point but show an insight for another. For example, a fallback in a shared layout may cover a page load without covering a client navigation within that layout.
+Com Cache Components habilitado, [o `next dev` valida se cada carregamento de página ou navegação do cliente tem UI instantânea](/docs/app/guides/instant-navigation#validate-instant-navigation). Uma rota pode já ter UI instantânea para um ponto de entrada, mas mostrar um insight para outro. Por exemplo, um fallback em um layout compartilhado pode cobrir o carregamento de uma página sem cobrir uma navegação do cliente dentro desse layout.
 
-If an insight appears while you refactor, that specific page load or client navigation needs an immediate result or fallback. It is a useful target for the patterns above or the optimizer skill, even when another entry point to the same route is already instant. The suggested fixes map to the patterns above:
+Se um insight aparecer durante a refatoração, aquele carregamento de página ou aquela navegação do cliente específica precisa de um resultado ou fallback imediato. Ele é um bom alvo para os padrões acima ou para a skill de otimização, mesmo quando outro ponto de entrada para a mesma rota já é instantâneo. As correções sugeridas correspondem aos padrões acima:
 
 <FixCardGrid>
   <FixCard
     group="cache"
-    title="Cache the component or data"
+    title="Fazer cache do componente ou dos dados"
     href="/docs/messages/blocking-prerender-dynamic#cache-the-component-or-data"
     snippets={[
       { text: 'async function Posts() {' },
@@ -346,7 +346,7 @@ If an insight appears while you refactor, that specific page load or client navi
   />
   <FixCard
     group="stream"
-    title="Wrap in or move into Suspense"
+    title="Envolver ou mover para dentro de Suspense"
     href="/docs/messages/blocking-prerender-dynamic#wrap-in-or-move-into-suspense"
     snippets={[
       { text: '<Suspense fallback={…}>', highlight: true },
@@ -356,13 +356,13 @@ If an insight appears while you refactor, that specific page load or client navi
   />
 </FixCardGrid>
 
-Resolving the insight makes that entry point instant. It does not decide which UI should be available immediately. Use the [Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools) to inspect what appears and apply the patterns above to include more useful UI, or give the route and the intended instant UI to the [optimizer skill](#use-the-optimizer-skill-recommended).
+Resolver o insight torna aquele ponto de entrada instantâneo. Isso não decide qual UI deve estar disponível de imediato. Use o [Navigation Inspector](/docs/app/guides/instant-navigation#visualize-loading-states-with-the-nextjs-devtools) para inspecionar o que aparece e aplique os padrões acima para incluir mais UI útil, ou informe a rota e a UI instantânea pretendida à [skill de otimização](#use-the-optimizer-skill-recommended).
 
-## Example
+## Exemplo \{#example}
 
-Consider a team settings route that awaits request data near the top of both its layout and page. This structure may feel natural in an App Router application written before Cache Components. It can also carry over from the [Pages Router](/docs/app/guides/migrating/app-router-migration#step-6-migrating-data-fetching-methods), where a route-level function such as `getServerSideProps` loads data before rendering the page. In the App Router, the same structure leaves none of the settings UI in the static shell.
+Considere uma rota de configurações de equipe que aguarda dados da requisição perto do topo do layout e da página. Essa estrutura pode parecer natural em um app do App Router escrito antes do Cache Components. Ela também pode vir do [Pages Router](/docs/app/guides/migrating/app-router-migration#step-6-migrating-data-fetching-methods), onde uma função no nível da rota, como `getServerSideProps`, carrega os dados antes de renderizar a página. No App Router, a mesma estrutura não deixa nenhuma UI de configurações no shell estático.
 
-The example starts with one layout and one page:
+O exemplo começa com um layout e uma página:
 
 ```text filename="Folder structure"
 app/[team]/settings/
@@ -370,7 +370,7 @@ app/[team]/settings/
 └── page.tsx
 ```
 
-The layout resolves authentication before rendering the settings frame:
+O layout resolve a autenticação antes de renderizar a estrutura de configurações:
 
 ```tsx filename="app/[team]/settings/layout.tsx"
 import { cookies, headers } from 'next/headers'
@@ -387,7 +387,7 @@ export default async function SettingsLayout({ children }) {
 }
 ```
 
-The page then waits for its URL data, team settings, and reusable plan descriptions before rendering the heading:
+A página então aguarda os dados da URL, as configurações da equipe e as descrições reutilizáveis dos planos antes de renderizar o título:
 
 ```tsx filename="app/[team]/settings/page.tsx"
 export default async function SettingsPage({
@@ -412,11 +412,11 @@ export default async function SettingsPage({
 }
 ```
 
-The following steps keep the completed page and its authorization behavior while making more of it available in the static shell.
+As etapas a seguir mantêm a página concluída e o comportamento de autorização dela, e deixam mais UI disponível no shell estático.
 
-### Step 1: Move URL-dependent work behind Suspense
+### Etapa 1: mover o trabalho que depende da URL para dentro de Suspense \{#step-1-move-url-dependent-work-behind-suspense}
 
-The current page resolves both URL promises before rendering any UI:
+A página atual resolve as duas promises da URL antes de renderizar qualquer UI:
 
 ```tsx filename="app/[team]/settings/page.tsx"
 // Before: URL data blocks the page
@@ -438,9 +438,9 @@ export default async function SettingsPage({
 }
 ```
 
-The settings tabs are interactive, so they can read the URL directly with `useSearchParams()`. The server-rendered form receives the `params` and `searchParams` promises and resolves them where their values are needed.
+As abas de configurações são interativas, então podem ler a URL diretamente com `useSearchParams()`. O formulário renderizado no servidor recebe as promises `params` e `searchParams` e as resolve onde os valores são necessários.
 
-During prerendering, both regions depend on the URL, so an outer boundary provides one fallback for the group. Once the URL is available, the tabs can render. The form also waits for the settings query, so a nested boundary keeps its own loading state visible until the server work finishes:
+Durante o prerendering, as duas regiões dependem da URL, então um limite externo fornece um único fallback para o grupo. Quando a URL estiver disponível, as abas podem ser renderizadas. O formulário também aguarda a consulta de configurações, então um limite aninhado mantém o próprio estado de carregamento visível até o trabalho no servidor terminar:
 
 ```tsx filename="app/[team]/settings/page.tsx"
 // After: the heading renders before URL-dependent content
@@ -464,7 +464,7 @@ export default function SettingsPage({
 }
 ```
 
-The tabs read the active section from the URL:
+As abas leem a seção ativa a partir da URL:
 
 ```tsx filename="app/[team]/settings/settings-tabs.tsx"
 'use client'
@@ -478,7 +478,7 @@ export function SettingsTabs() {
 }
 ```
 
-The form awaits both URL promises before starting the query that depends on their values:
+O formulário aguarda as duas promises da URL antes de iniciar a consulta que depende dos valores delas:
 
 ```tsx filename="app/[team]/settings/team-settings.tsx"
 export async function TeamSettings({
@@ -495,9 +495,9 @@ export async function TeamSettings({
 }
 ```
 
-The prerendered shell shows `SettingsContentSkeleton`. Once the URL is available, the tabs replace that fallback while the nested form boundary stays in its loading state until the settings query finishes.
+O shell gerado no prerendering mostra `SettingsContentSkeleton`. Quando a URL estiver disponível, as abas substituem esse fallback, enquanto o limite aninhado do formulário permanece no estado de carregamento até a consulta de configurações terminar.
 
-The plan query does not depend on either URL value. Move it into a sibling component so React can start it while the URL-dependent branch is pending. It still runs for each request at this point, so keep a temporary boundary:
+A consulta de planos não depende de nenhum dos valores da URL. Mova-a para um componente irmão para que o React possa iniciá-la enquanto o ramo que depende da URL está pendente. Neste ponto ela ainda roda em cada requisição, então mantenha um limite temporário:
 
 ```tsx filename="app/[team]/settings/page.tsx"
 // After: the independent plan query starts with the page
@@ -531,11 +531,11 @@ export async function PlanOptions() {
 }
 ```
 
-The heading renders directly. `PlanOptions` and the URL-dependent settings branch can begin independently.
+O título é renderizado diretamente. `PlanOptions` e o ramo de configurações que depende da URL podem começar de forma independente.
 
-### Step 2: Move authentication behind Suspense
+### Etapa 2: mover a autenticação para dentro de Suspense \{#step-2-move-authentication-behind-suspense}
 
-The current layout resolves the request APIs before rendering the settings frame:
+O layout atual resolve as APIs de requisição antes de renderizar a estrutura de configurações:
 
 ```tsx filename="app/[team]/settings/layout.tsx"
 // Before: authentication blocks the layout
@@ -553,7 +553,7 @@ export default async function SettingsLayout({ children }) {
 }
 ```
 
-Instead, move the `cookies()` and `headers()` reads into an authentication gate behind `<Suspense>`. The layout can then render the settings frame without waiting for authentication:
+Em vez disso, mova as leituras de `cookies()` e `headers()` para um gate de autenticação dentro de `<Suspense>`. Assim, o layout pode renderizar a estrutura de configurações sem aguardar a autenticação:
 
 ```tsx filename="app/[team]/settings/layout.tsx"
 // After: only the authorization gate waits for the request
@@ -585,15 +585,15 @@ async function AuthGate() {
 }
 ```
 
-`AuthGate` is the only component that needs the request values, so it owns those reads. Its boundary lets the settings frame and page stay in the shell. An empty fallback fits this boundary because an authorized gate also returns `null`.
+`AuthGate` é o único componente que precisa dos valores da requisição, então ele é responsável por essas leituras. O limite dele permite que a estrutura de configurações e a página fiquem no shell. Um fallback vazio combina com esse limite, porque um gate autorizado também retorna `null`.
 
-> **Good to know:** If an authorization interrupt such as [`unauthorized()`](/docs/app/api-reference/functions/unauthorized) or [`forbidden()`](/docs/app/api-reference/functions/forbidden) runs after streaming starts, it can render its UI, but the response status remains `200`. If the HTTP `401` or `403` status matters, check access before streaming begins. See [Status codes](/docs/app/api-reference/file-conventions/loading#status-codes).
+> **Bom saber:** Se uma interrupção de autorização, como [`unauthorized()`](/docs/app/api-reference/functions/unauthorized) ou [`forbidden()`](/docs/app/api-reference/functions/forbidden), rodar depois que o streaming começa, ela pode renderizar a UI dela, mas o status da resposta continua `200`. Se o status HTTP `401` ou `403` importar, verifique o acesso antes de o streaming começar. Veja [Códigos de status](/docs/app/api-reference/file-conventions/loading#status-codes).
 
-A layout redirect does not protect a database query or Server Action by itself. Keep authorization checks in the data access functions used by the page, and include only safe UI in the shell before authentication completes. See [Authentication with Cache Components](/docs/app/guides/authentication-with-cache-components) for the complete pattern.
+Um redirect no layout não protege sozinho uma consulta ao banco de dados ou uma Server Action. Mantenha as verificações de autorização nas funções de acesso a dados usadas pela página e inclua no shell apenas UI segura antes de a autenticação ser concluída. Veja [Como implementar autenticação com Cache Components](/docs/app/guides/authentication-with-cache-components) para o padrão completo.
 
-### Step 3: Cache the reusable plan data
+### Etapa 3: fazer cache dos dados reutilizáveis de planos \{#step-3-cache-the-reusable-plan-data}
 
-The team settings must stay current and authorized for each request, so they continue as request-time work behind `<Suspense>`. Plan descriptions are shared across teams and change on a known schedule, so `PlanOptions` can cache them:
+As configurações da equipe precisam continuar atualizadas e autorizadas em cada requisição, então seguem como trabalho em tempo de requisição dentro de `<Suspense>`. As descrições dos planos são compartilhadas entre equipes e mudam em um cronograma conhecido, então `PlanOptions` pode fazer cache delas:
 
 ```tsx filename="app/[team]/settings/plan-options.tsx"
 // Before: the query runs for every request
@@ -616,9 +616,9 @@ export async function PlanOptions() {
 }
 ```
 
-`PlanOptions` has no request-time dependency, so Next.js can resolve it while generating the static shell. Its existing `<Suspense>` boundary does not prevent that. The fallback is not needed for this route, so the boundary may be removed. Keep a boundary when a cached component is first reached after request-time data so it can cover a cold cache.
+`PlanOptions` não tem dependência em tempo de requisição, então o Next.js pode resolvê-lo ao gerar o shell estático. O limite `<Suspense>` que ele já tinha não impede isso. O fallback não é necessário nesta rota, então o limite pode ser removido. Mantenha um limite quando um componente em cache for alcançado pela primeira vez depois de dados em tempo de requisição, para que ele possa cobrir um cache frio.
 
-If a write changes the plan descriptions, use [on-demand revalidation](/docs/app/getting-started/revalidating) from the corresponding mutation.
+Se uma escrita alterar as descrições dos planos, use a [revalidação sob demanda](/docs/app/getting-started/revalidating) a partir da mutação correspondente.
 
 ```tsx filename="app/[team]/settings/page.tsx" highlight={3}
 <main>
@@ -633,9 +633,9 @@ If a write changes the plan descriptions, use [on-demand revalidation](/docs/app
 </main>
 ```
 
-With the refactor complete, the route reveals in three stages:
+Com a refatoração concluída, a rota se revela em três etapas:
 
-1. **In the static shell.** The heading and cached plan options render while the URL-dependent region shows its fallback.
+1. **No shell estático.** O título e as opções de planos em cache são renderizados enquanto a região que depende da URL mostra o fallback.
 
    ```tsx
    <h1>Settings</h1>
@@ -643,7 +643,7 @@ With the refactor complete, the route reveals in three stages:
    <SettingsContentSkeleton />
    ```
 
-2. **Once the URL is available.** The tabs replace the content skeleton while the settings query continues behind its nested fallback.
+2. **Quando a URL estiver disponível.** As abas substituem o esqueleto de conteúdo enquanto a consulta de configurações continua atrás do fallback aninhado.
 
    ```tsx
    <h1>Settings</h1>
@@ -652,7 +652,7 @@ With the refactor complete, the route reveals in three stages:
    <SettingsFormSkeleton />
    ```
 
-3. **After the settings load.** The completed form replaces its skeleton.
+3. **Depois que as configurações carregam.** O formulário concluído substitui o esqueleto dele.
 
    ```tsx
    <h1>Settings</h1>
@@ -661,11 +661,11 @@ With the refactor complete, the route reveals in three stages:
    <TeamSettings />
    ```
 
-The page now renders useful UI immediately while request-specific content streams into focused fallbacks. The next step is to lock this contract in.
+Agora a página renderiza UI útil imediatamente, enquanto o conteúdo específico da requisição faz streaming para fallbacks focados. O próximo passo é garantir esse contrato.
 
-### Step 4: Verify the instant UI
+### Etapa 4: verificar a UI instantânea \{#step-4-verify-the-instant-ui}
 
-Use [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) to hold back request-time server content and assert which parts of the page are available immediately. See [initial page loads](/docs/app/guides/testing/playwright#initial-page-loads) for how hydration affects these assertions.
+Use [`instant()`](/docs/app/guides/testing/playwright#testing-instant-navigations) para segurar o conteúdo do servidor em tempo de requisição e verificar quais partes da página estão disponíveis de imediato. Veja [carregamentos iniciais de página](/docs/app/guides/testing/playwright#initial-page-loads) para entender como a hydration afeta essas verificações.
 
 ```ts filename="e2e/settings-navigation.test.ts" highlight={7-10,17,20-21,26-27}
 import { expect, test, type Page } from '@playwright/test'
@@ -698,16 +698,18 @@ test('shows settings UI before request-time work completes', async ({
 })
 ```
 
-Inside the callback, the heading and cached plan options stay visible. Hydration has already rendered the tabs from the browser URL, while `instant()` keeps the request-time form behind `SettingsFormSkeleton`. The final assertions confirm that the completed form replaces its loading state after the pause is released.
+Dentro do callback, o título e as opções de planos em cache continuam visíveis. A hydration já renderizou as abas a partir da URL do navegador, enquanto `instant()` mantém o formulário em tempo de requisição atrás de `SettingsFormSkeleton`. As verificações finais confirmam que o formulário concluído substitui o estado de carregamento depois que a pausa é liberada.
 
-For tests against `next start`, follow the [production setup](/docs/app/guides/testing/playwright#production-builds).
+Para testes contra `next start`, siga a [configuração de produção](/docs/app/guides/testing/playwright#production-builds).
 
-The completed route should have the same settings data, redirects, error states, and interactions as the original route.
+A rota concluída deve ter os mesmos dados de configurações, redirects, estados de erro e interações da rota original.
 
-### Step 5: Include URL-specific content in the instant UI
+### Etapa 5: incluir conteúdo específico da URL na UI instantânea \{#step-5-include-url-specific-content-in-the-instant-ui}
 
-The direct visit starts with the shared static shell and `SettingsContentSkeleton` because the route does not know `searchParams` during prerendering. Once the URL is available, the tabs replace that fallback.
+A visita direta começa com o shell estático compartilhado e `SettingsContentSkeleton`, porque a rota não conhece `searchParams` durante o prerendering. Quando a URL estiver disponível, as abas substituem esse fallback.
 
-During a client navigation, `SettingsTabs` can read the URL synchronously. Other server content that depends on the destination's `params` or `searchParams` is not part of the shared shell. If that work is cacheable, a per-link prefetch can resolve it before the click instead of streaming it afterward.
+Durante uma navegação do cliente, `SettingsTabs` pode ler a URL de forma síncrona. Outro conteúdo do servidor que depende de `params` ou `searchParams` do destino não faz parte do shell compartilhado. Se esse trabalho puder ser armazenado em cache, um prefetch por link pode resolvê-lo antes do clique, em vez de fazer streaming depois.
 
-Use [Optimizing prefetching](/docs/app/guides/optimizing-prefetching) when URL-specific content should be ready before a selected link is clicked. The guide also covers how to choose a prefetch policy based on the cost of the work.
+Use [Otimizando prefetching](/docs/app/guides/optimizing-prefetching) quando o conteúdo específico da URL deve estar pronto antes de um link selecionado ser clicado. O guia também cobre como escolher uma política de prefetch com base no custo do trabalho.
+
+{/* ia-translate: true */}

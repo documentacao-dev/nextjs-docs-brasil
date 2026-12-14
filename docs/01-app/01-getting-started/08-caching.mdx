@@ -73,7 +73,7 @@ export async function getUsers() {
 }
 ```
 
-Cache em nível de dados é útil quando os mesmos dados são usados em vários componentes, ou quando você quer armazenar os dados em cache independentemente da UI.
+Caching em nível de dados é útil quando os mesmos dados são usados em vários componentes, ou quando você quer armazenar os dados em cache independentemente da UI.
 
 ### Caching em nível de UI \{#ui-level-caching}
 
@@ -155,7 +155,7 @@ Sem um limite `<Suspense>` ao redor da leitura sem cache, o overlay de desenvolv
 {/* xref to the sync io section - that section should also emphasize that these are not random or timestamp sync invocations, in the referenced section */}
 `<Suspense>` oferece uma UI de fallback enquanto o trabalho assíncrono é concluído, mas não faz um componente entrar em Dynamic Rendering por conta própria. Se um componente faz apenas trabalho síncrono, ele será concluído durante o prerendering, esteja ou não envolvido em `<Suspense>`.
 
-## Trabalhando com APIs de runtime \{#working-with-runtime-apis}
+## Como trabalhar com APIs de runtime \{#working-with-runtime-apis}
 
 APIs de runtime precisam de informações disponíveis apenas quando o usuário faz uma requisição. Elas incluem:
 
@@ -207,7 +207,7 @@ Dados que dependem de runtime ainda podem receber um tempo de vida de cache com 
 
 A seção a seguir mostra uma alternativa ao `use cache: private`: extrair um valor de runtime e passá-lo para uma função em cache compartilhada.
 
-### Passando valores de runtime para funções em cache \{#passing-runtime-values-to-cached-functions}
+### Passar valores de runtime para funções em cache \{#passing-runtime-values-to-cached-functions}
 
 Você pode extrair valores de APIs de runtime e passá-los como argumentos para funções em cache:
 
@@ -324,7 +324,7 @@ Ler `cookies()` aqui não coloca a rota inteira em Dynamic Rendering, como acont
 
 Assim como `<Suspense>` contém acessos assíncronos, um **error boundary** contém falhas: coloque-o ao redor de uma subárvore que pode falhar durante a renderização. Use [`catchError`](/docs/app/api-reference/functions/catchError) para limites no nível de componente, ou a convenção de arquivo [`error.js`](/docs/app/api-reference/file-conventions/error) para limites no nível de rota.
 
-Ao construir, lembre-se de que dentro de [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata#with-cache-components) e [`generateViewport`](/docs/app/api-reference/functions/generate-viewport#with-cache-components), fetches sem cache ou acessos a dados de runtime exibem os mesmos insights e erros que na sua página, orientando você para a renderização pretendida. Para regeneração estática incremental com valores de parâmetros conhecidos e desconhecidos, veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
+Ao desenvolver, lembre-se de que, dentro de [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata#with-cache-components) e [`generateViewport`](/docs/app/api-reference/functions/generate-viewport#with-cache-components), buscas de dados sem cache ou acessos a dados de runtime exibem os mesmos insights e erros que na sua página, orientando você para a renderização pretendida. Para regeneração estática incremental com valores de parâmetros conhecidos e desconhecidos, veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
 
 ## Valores aleatórios e timestamps \{#random-values-and-timestamps}
 
@@ -332,14 +332,14 @@ Operações como `Math.random()`, `Date.now()` ou `crypto.randomUUID()` produzem
 
 > **Bom saber:** `performance.now()` é feito para telemetria, então o Next.js não o trata como valor a ser protegido. Use-o para medir tempo e passe o resultado para seu logger ou para métricas, em vez de renderizá-lo.
 
-**Para gerar valores únicos por requisição**, adie para o momento da requisição chamando [`connection()`](/docs/app/api-reference/functions/connection) antes dessas operações, e envolva o componente em `<Suspense>`:
+**Para gerar valores únicos por requisição**, adie para o momento da requisição chamando [`await io()`](/docs/app/api-reference/functions/io) antes dessas operações, e envolva o componente em `<Suspense>`:
 
 ```tsx filename="page.tsx" highlight={1,4-6}
-import { connection } from 'next/server'
+import { io } from 'next/cache'
 import { Suspense } from 'react'
 
 async function UniqueContent() {
-  await connection()
+  await io()
   const uuid = crypto.randomUUID()
   return <p>Request ID: {uuid}</p>
 }
@@ -352,6 +352,8 @@ export default function Page() {
   )
 }
 ```
+
+Se o código precisar esperar por uma requisição real do usuário, use [`connection()`](/docs/app/api-reference/functions/connection) no lugar. Veja [como `io()` difere de `connection()`](/docs/app/api-reference/functions/io#how-io-differs-from-connection).
 
 Como alternativa, você pode **armazenar o resultado em cache**, para que todos os usuários vejam o mesmo valor até a revalidação:
 
@@ -371,7 +373,7 @@ Você não precisa decorar quais operações se comportam assim. O overlay de de
     title="Gerar a cada requisição"
     href="/docs/messages/blocking-prerender-random#generate-on-every-request"
     snippets={[
-      { text: 'await connection()', highlight: true },
+      { text: 'await io()', highlight: true },
       { text: 'const id = Math.random()' },
       { text: 'return <Item id={id} />' },
     ]}
@@ -413,7 +415,7 @@ export default async function Page() {
 }
 ```
 
-> **Bom saber:** isso inclui consultas a bancos embutidos com APIs síncronas, como `better-sqlite3` ou o [`node:sqlite`](https://nodejs.org/api/sqlite.html) integrado do Node.js. Se você precisar de dados por requisição a partir de uma fonte síncrona, chame [`connection()`](/docs/app/api-reference/functions/connection) antes da consulta.
+> **Bom saber:** isso inclui consultas a bancos embutidos com APIs síncronas, como `better-sqlite3` ou o [`node:sqlite`](https://nodejs.org/api/sqlite.html) integrado do Node.js. Se você precisar de dados por requisição a partir de uma fonte síncrona, chame [`await io()`](/docs/app/api-reference/functions/io) antes da consulta, ou [`connection()`](/docs/app/api-reference/functions/connection) se a consulta precisar esperar por uma requisição real do usuário.
 
 Algumas APIs assíncronas leem recursos locais que não dependem da requisição recebida, como fontes ou arquivos de configuração. Quando esses recursos devem ser iguais em todas as requisições, leia-os uma vez no escopo do módulo, em vez de durante a renderização.
 
@@ -445,7 +447,7 @@ No momento do build, o Next.js renderiza a árvore de componentes da sua rota. C
 - [`use cache`](#usage): o resultado é armazenado em cache e incluído no shell estático, desde que seu tempo de vida [não seja curto demais](/docs/app/api-reference/functions/cacheLife#prerendering-behavior)
 - [`<Suspense>`](#streaming-uncached-data): a UI de fallback é incluída no shell estático enquanto o conteúdo chega por streaming no momento da requisição
 - [Valores previsíveis](#predictable-values): importações de módulos, `fs.readFileSync` e computações puras são concluídos durante o prerendering e entram no shell estático automaticamente
-- [Valores aleatórios e timestamps](#random-values-and-timestamps): use `connection()` + `<Suspense>` para obter um valor único por requisição, ou `use cache` para compartilhar um valor entre usuários
+- [Valores aleatórios e timestamps](#random-values-and-timestamps): use `io()` + `<Suspense>` para obter um valor único por requisição, ou `use cache` para compartilhar um valor entre usuários
 
 Isso gera um shell estático composto de HTML para carregamentos iniciais de página e de um [RSC Payload](/docs/app/getting-started/server-and-client-components#on-the-server) serializado para navegação no lado do cliente. Assim, o navegador recebe o conteúdo totalmente renderizado instantaneamente, seja quando o usuário acessa a URL diretamente, seja quando vem de outra página. Essa abordagem de renderização se chama **Partial Prerendering (PPR)**, o comportamento padrão com Cache Components.
 
@@ -463,8 +465,10 @@ O que acaba no shell estático de uma rota depende do que é conhecido no moment
 
 O Next.js exige que você trate explicitamente os componentes que não conseguem ser concluídos durante o prerendering. Ele exibe um insight de validação no overlay de desenvolvimento e no console do dev server, que nomeia a rota e aponta as correções (armazenar o acesso em cache, mover o acesso para dentro de um limite `<Suspense>` ou tirar a rota dessa validação). Essa validação garante que cada rota produza um shell estático, para que as visitas diretas continuem instantâneas.
 
+> **Bom saber:** o conteúdo com prerendering dentro de `<Suspense>` normalmente faz parte da primeira pintura (first paint). Em uma página com muito HTML, o fallback de um limite ainda pode aparecer brevemente em uma visita direta. Veja o [guia de streaming](/docs/app/guides/streaming#when-a-fallback-shows-around-static-content) para entender o motivo.
+
 <Image
-  alt="Diagrama mostrando página parcialmente renderizada no cliente, com UI de carregamento para os chunks que estão sendo transmitidos por streaming."
+  alt="Diagrama mostrando página parcialmente renderizada no cliente, com UI de carregamento para os chunks que chegam por streaming."
   srcLight="/docs/light/server-rendering-with-streaming.png"
   srcDark="/docs/dark/server-rendering-with-streaming.png"
   width="1600"

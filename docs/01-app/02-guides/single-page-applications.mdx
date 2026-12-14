@@ -220,7 +220,7 @@ Para decidir se o código de um componente deve carregar separadamente, veja [Es
 
 O React 19.3 inclui a API [`browser`](https://react.dev/reference/react-dom/browser). Use `use(browser())` apenas quando a primeira renderização de um Client Component no navegador não puder corresponder ao HTML renderizado no servidor. Um limite `<Suspense>` sozinho não desabilita o Server Rendering; `use(browser())` faz o componente suspender no servidor.
 
-Durante o prerendering, `use(browser())` suspende até o limite `<Suspense>` mais próximo. O fallback vira o HTML inicial do componente, então crawlers que não executam JavaScript veem o fallback no lugar do componente. Mantenha fora do limite somente do navegador o conteúdo que deve ser indexado. Se o valor específico do cliente precisar estar visível antes de o React carregar, veja [Evitando flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration).
+Se um Client Component precisar ler uma API do navegador como `window` ou `localStorage` durante a renderização, chame `use(browser())` antes dessa leitura. No servidor, o componente suspende nessa chamada, e o limite `<Suspense>` mais próximo renderiza o seu fallback. Durante o prerendering, o fallback vira o HTML inicial do componente, então crawlers que não executam JavaScript veem o fallback no lugar do componente. Mantenha fora do limite somente do navegador o conteúdo que deve ser indexado. Se o valor específico do cliente precisar estar visível antes de o React carregar, veja [Evitando flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration).
 
 Por exemplo, este editor lê um rascunho salvo do `localStorage`:
 
@@ -245,22 +245,29 @@ export default function BrowserOnlyEditor() {
 }
 ```
 
-Depois, envolva-o em um limite Suspense:
+Depois, envolva o editor em um limite Suspense. Em um layout, renderize `{children}` fora desse limite para que as rotas filhas ainda possam renderizar no servidor:
 
-```jsx filename="app/page.jsx"
+```jsx filename="app/editor/layout.jsx"
 import { Suspense } from 'react'
-import BrowserOnlyEditor from './browser-only-editor'
+import BrowserOnlyEditor from '../browser-only-editor'
 
-export default function Page() {
+export default function EditorLayout({ children }) {
   return (
-    <Suspense fallback={<p>Loading editor…</p>}>
-      <BrowserOnlyEditor />
-    </Suspense>
+    <>
+      <Suspense fallback={<p>Loading editor…</p>}>
+        <BrowserOnlyEditor />
+      </Suspense>
+      {children}
+    </>
   )
 }
 ```
 
 No navegador, `browser()` retorna `undefined`, e o editor renderiza com o rascunho salvo no lugar do fallback.
+
+A [validação de navegação instantânea](/docs/app/guides/instant-navigation) roda no servidor. Se um layout compartilhado envolve `{children}` em um componente que chama `use(browser())`, o servidor renderiza o fallback e nunca chega aos segmentos filhos. O Next.js reporta um [segmento não renderizado](/docs/messages/instant-unrendered-segment).
+
+Se você quer renderizar intencionalmente toda a subárvore somente no navegador, [desative a validação em cada segmento afetado](/docs/messages/instant-unrendered-segment#skip-validation-on-the-segment). Definir `instant = false` apenas no layout ainda permite que o Next.js valide navegações entre as suas páginas filhas.
 
 Chamar `use(browser())` protege a renderização do componente. O módulo do componente ainda é importado durante o prerendering, então código que lê `window` ou `document` no nível superior de um módulo, como algumas bibliotecas de terceiros fazem, lança erro antes de o componente renderizar.
 

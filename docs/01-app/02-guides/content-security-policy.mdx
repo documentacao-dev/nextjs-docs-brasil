@@ -1,7 +1,7 @@
 ---
-title: How to set a Content Security Policy (CSP) for your Next.js application
+title: Como definir uma Content Security Policy (CSP) para o seu app Next.js
 nav_title: Content Security Policy
-description: Learn how to set a Content Security Policy (CSP) for your Next.js application.
+description: Aprenda a definir uma Content Security Policy (CSP) para o seu app Next.js.
 related:
   links:
     - app/api-reference/file-conventions/proxy
@@ -10,36 +10,36 @@ related:
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-[Content Security Policy (CSP)](https://developer.mozilla.org/docs/Web/HTTP/CSP) is important to guard your Next.js application against various security threats such as cross-site scripting (XSS), clickjacking, and other code injection attacks.
+A [Content Security Policy (CSP)](https://developer.mozilla.org/docs/Web/HTTP/CSP) é importante para proteger seu app Next.js contra várias ameaças de segurança, como cross-site scripting (XSS), clickjacking e outros ataques de injeção de código.
 
-By using CSP, developers can specify which origins are permissible for content sources, scripts, stylesheets, images, fonts, objects, media (audio, video), iframes, and more.
+Com CSP, os desenvolvedores podem especificar quais origens são permitidas para fontes de conteúdo, scripts, folhas de estilo, imagens, fontes, objetos, mídia (áudio, vídeo), iframes e outros.
 
 <details>
-  <summary>Examples</summary>
+  <summary>Exemplos</summary>
 
-- [Strict CSP](https://github.com/vercel/next.js/tree/canary/examples/with-strict-csp)
+- [CSP estrito](https://github.com/vercel/next.js/tree/canary/examples/with-strict-csp)
 
 </details>
 
-## Nonces
+## Nonces \{#nonces}
 
-A [nonce](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/nonce) is a unique, random string of characters created for a one-time use. It is used in conjunction with CSP to selectively allow certain inline scripts or styles to execute, bypassing strict CSP directives.
+Um [nonce](https://developer.mozilla.org/docs/Web/HTML/Global_attributes/nonce) é uma string de caracteres única e aleatória, criada para uso único. Ele é usado em conjunto com CSP para permitir seletivamente que certos scripts ou estilos inline sejam executados, contornando diretivas CSP estritas.
 
-### Why use a nonce?
+### Por que usar um nonce? \{#why-use-a-nonce}
 
-CSP can block both inline and external scripts to prevent attacks. A nonce lets you safely allow specific scripts to run—only if they include the matching nonce value.
+CSP pode bloquear scripts inline e externos para prevenir ataques. Um nonce permite liberar com segurança scripts específicos, desde que eles incluam o valor de nonce correspondente.
 
-If an attacker wanted to load a script into your page, they'd need to guess the nonce value. That's why the nonce must be unpredictable and unique for every request.
+Se um atacante quisesse carregar um script na sua página, precisaria adivinhar o valor do nonce. Por isso, o nonce precisa ser imprevisível e único em cada requisição.
 
-### Adding a nonce with Proxy
+### Adicionando um nonce com Proxy \{#adding-a-nonce-with-proxy}
 
-[Proxy](/docs/app/api-reference/file-conventions/proxy) enables you to add headers and generate nonces before the page renders.
+O [Proxy](/docs/app/api-reference/file-conventions/proxy) permite adicionar headers e gerar nonces antes de a página ser renderizada.
 
-Every time a page is viewed, a fresh nonce should be generated. This means that you **must use [dynamic rendering](/docs/app/glossary#dynamic-rendering) to add nonces**.
+Sempre que uma página é acessada, um novo nonce deve ser gerado. Isso significa que você **precisa usar [Dynamic Rendering](/docs/app/glossary#dynamic-rendering) para adicionar nonces**.
 
-For example:
+Por exemplo:
 
-> **Good to know**: In development, `'unsafe-eval'` is required because React uses `eval` to provide enhanced debugging information, such as reconstructing server-side error stacks in the browser. `unsafe-eval` is not required for production. Neither React nor Next.js use `eval` in production by default.
+> **Bom saber**: em desenvolvimento, `'unsafe-eval'` é necessário porque o React usa `eval` para fornecer informações de depuração mais detalhadas, como reconstruir no navegador as stacks de erro do servidor. `unsafe-eval` não é necessário em produção. Por padrão, nem o React nem o Next.js usam `eval` em produção.
 
 ```ts filename="proxy.ts" switcher
 import { NextRequest, NextResponse } from 'next/server'
@@ -130,9 +130,9 @@ export function proxy(request) {
 }
 ```
 
-By default, Proxy runs on all requests. You can filter Proxy to run on specific paths using a [`matcher`](/docs/app/api-reference/file-conventions/proxy#matcher).
+Por padrão, o Proxy roda em todas as requisições. Você pode filtrar o Proxy para rodar apenas em caminhos específicos usando um [`matcher`](/docs/app/api-reference/file-conventions/proxy#matcher).
 
-We recommend ignoring matching prefetches (from `next/link`) and static assets that don't need the CSP header.
+Recomendamos ignorar os prefetches correspondentes (vindos do `next/link`) e os assets estáticos que não precisam do header CSP.
 
 ```ts filename="proxy.ts" switcher
 export const config = {
@@ -176,25 +176,25 @@ export const config = {
 }
 ```
 
-### How nonces work in Next.js
+### Como os nonces funcionam no Next.js \{#how-nonces-work-in-nextjs}
 
-To use a nonce, your page must be **dynamically rendered**. This is because Next.js applies nonces during **server-side rendering**, based on the CSP header present in the request. Static pages are generated at build time, when no request or response headers exist—so no nonce can be injected.
+Para usar um nonce, sua página precisa ser **renderizada com Dynamic Rendering**. Isso acontece porque o Next.js aplica os nonces durante o **Server Rendering**, com base no header CSP presente na requisição. Páginas estáticas são geradas no build, quando não existem headers de requisição ou de resposta, então nenhum nonce pode ser injetado.
 
-Here’s how nonce support works in a dynamically rendered page:
+Veja como o suporte a nonce funciona em uma página renderizada dinamicamente:
 
-1. **Proxy generates a nonce**: Your proxy creates a unique nonce for the request, adds it to your `Content-Security-Policy` header, and also sets it in a custom `x-nonce` header.
-2. **Next.js extracts the nonce**: During rendering, Next.js parses the `Content-Security-Policy` header and extracts the nonce using the `'nonce-{value}'` pattern.
-3. **Nonce is applied automatically**: Next.js attaches the nonce to:
-   - Framework scripts (React, Next.js runtime)
-   - Page-specific JavaScript bundles
-   - Inline styles and scripts generated by Next.js
-   - Any `<Script>` components using the `nonce` prop
+1. **O Proxy gera um nonce**: seu proxy cria um nonce único para a requisição, adiciona-o ao header `Content-Security-Policy` e também o define em um header personalizado `x-nonce`.
+2. **O Next.js extrai o nonce**: durante a renderização, o Next.js analisa o header `Content-Security-Policy` e extrai o nonce usando o padrão `'nonce-{value}'`.
+3. **O nonce é aplicado automaticamente**: o Next.js anexa o nonce a:
+   - Scripts do framework (React, runtime do Next.js)
+   - Bundles JavaScript específicos da página
+   - Estilos e scripts inline gerados pelo Next.js
+   - Qualquer componente `<Script>` que use a prop `nonce`
 
-Because of this automatic behavior, you don’t need to manually add a nonce to each tag.
+Por causa desse comportamento automático, você não precisa adicionar manualmente um nonce a cada tag.
 
-### Forcing dynamic rendering
+### Forçando o Dynamic Rendering \{#forcing-dynamic-rendering}
 
-If you're using nonces, you may need to explicitly opt pages into dynamic rendering:
+Se você estiver usando nonces, pode ser necessário optar explicitamente por Dynamic Rendering nas páginas:
 
 ```tsx filename="app/page.tsx" switcher
 import { connection } from 'next/server'
@@ -216,10 +216,10 @@ export default async function Page() {
 }
 ```
 
-### Reading the nonce
+### Lendo o nonce \{#reading-the-nonce}
 
 <PagesOnly>
-  You can provide the nonce to your page using
+  Você pode fornecer o nonce à sua página usando o
   [`getServerSideProps`](/docs/pages/building-your-application/data-fetching/get-server-side-props):
 
 ```tsx filename="pages/index.tsx" switcher
@@ -261,7 +261,7 @@ export async function getServerSideProps({ req }) {
 }
 ```
 
-You can also access the nonce in `_document.tsx` for Pages Router applications:
+Você também pode acessar o nonce em `_document.tsx` em apps do Pages Router:
 
 ```tsx filename="pages/_document.tsx" switcher
 import Document, {
@@ -344,7 +344,7 @@ export default MyDocument
 
 <AppOnly>
 
-You can read the nonce from a [Server Component](/docs/app/getting-started/server-and-client-components) using [`headers`](/docs/app/api-reference/functions/headers):
+Você pode ler o nonce em um [Server Component](/docs/app/getting-started/server-and-client-components) usando [`headers`](/docs/app/api-reference/functions/headers):
 
 ```tsx filename="app/page.tsx" switcher
 import { headers } from 'next/headers'
@@ -382,41 +382,41 @@ export default async function Page() {
 
 </AppOnly>
 
-## Static vs Dynamic Rendering with CSP
+## Static Rendering vs Dynamic Rendering com CSP \{#static-vs-dynamic-rendering-with-csp}
 
-Using nonces has important implications for how your Next.js application renders:
+Usar nonces tem implicações importantes na forma como seu app Next.js é renderizado:
 
-### Dynamic Rendering Requirement
+### Requisito de Dynamic Rendering \{#dynamic-rendering-requirement}
 
-When you use nonces in your CSP, **all pages must be dynamically rendered**. This means:
+Quando você usa nonces na sua CSP, **todas as páginas precisam ser renderizadas com Dynamic Rendering**. Isso significa que:
 
-- Pages will build successfully but may encounter runtime errors if not properly configured for dynamic rendering
-- Each request generates a fresh page with a new nonce
-- Static optimization and Incremental Static Regeneration (ISR) are disabled
-- Pages cannot be cached by CDNs without additional configuration
-- **Partial Prerendering (PPR) is incompatible** with nonce-based CSP since static shell scripts won't have access to the nonce
+- As páginas são geradas com sucesso no build, mas podem apresentar erros de runtime se não estiverem configuradas corretamente para Dynamic Rendering
+- Cada requisição gera uma página nova, com um novo nonce
+- A otimização estática e a Incremental Static Regeneration (ISR) são desabilitadas
+- Páginas não podem ser armazenadas em cache por CDNs sem configuração adicional
+- **O Partial Prerendering (PPR) é incompatível** com CSP baseada em nonce, já que os scripts do shell estático não terão acesso ao nonce
 
-### Performance Implications
+### Implicações de desempenho \{#performance-implications}
 
-The shift from static to dynamic rendering affects performance:
+A mudança de Static Rendering para Dynamic Rendering afeta o desempenho:
 
-- **Slower initial page loads**: Pages must be generated on each request
-- **Increased server load**: Every request requires server-side rendering
-- **No CDN caching**: Dynamic pages cannot be cached at the edge by default
-- **Higher hosting costs**: More server resources needed for dynamic rendering
+- **Carregamentos iniciais mais lentos**: as páginas precisam ser geradas a cada requisição
+- **Maior carga no servidor**: toda requisição exige Server Rendering
+- **Sem cache de CDN**: páginas dinâmicas não podem ser armazenadas em cache na borda por padrão
+- **Custos de hospedagem mais altos**: mais recursos de servidor são necessários para Dynamic Rendering
 
-### When to use nonces
+### Quando usar nonces \{#when-to-use-nonces}
 
-Consider nonces when:
+Considere usar nonces quando:
 
-- You have strict security requirements that prohibit `'unsafe-inline'`
-- Your application handles sensitive data
-- You need to allow specific inline scripts while blocking others
-- Compliance requirements mandate strict CSP
+- Você tem requisitos de segurança rígidos que proíbem `'unsafe-inline'`
+- Seu app lida com dados sensíveis
+- Você precisa liberar scripts inline específicos enquanto bloqueia outros
+- Requisitos de conformidade exigem uma CSP estrita
 
-## Without Nonces
+## Sem nonces \{#without-nonces}
 
-For applications that do not require nonces, you can set the CSP header directly in your [`next.config.js`](/docs/app/api-reference/config/next-config-js) file:
+Para apps que não exigem nonces, você pode definir o header CSP diretamente no arquivo [`next.config.js`](/docs/app/api-reference/config/next-config-js):
 
 ```js filename="next.config.js"
 const isDev = process.env.NODE_ENV === 'development'
@@ -453,19 +453,19 @@ module.exports = {
 
 <AppOnly>
 
-## Subresource Integrity (Experimental)
+## Subresource Integrity (experimental) \{#subresource-integrity-experimental}
 
-As an alternative to nonces, Next.js offers experimental support for hash-based CSP using Subresource Integrity (SRI). This approach allows you to maintain static generation while still having a strict CSP.
+Como alternativa aos nonces, o Next.js oferece, de forma experimental, uma CSP baseada em hash usando Subresource Integrity (SRI). Essa abordagem permite manter a geração estática e, ainda assim, ter uma CSP estrita.
 
-> **Good to know**: This feature is experimental and available in App Router applications.
+> **Bom saber**: este recurso é experimental e está disponível em apps do App Router.
 
-### How SRI works
+### Como o SRI funciona \{#how-sri-works}
 
-Instead of using nonces, SRI generates cryptographic hashes of your JavaScript files at build time. These hashes are added as `integrity` attributes to script tags, allowing browsers to verify that files haven't been modified during transit.
+Em vez de usar nonces, o SRI gera hashes criptográficos dos seus arquivos JavaScript no build. Esses hashes são adicionados como atributos `integrity` nas tags script, permitindo que os navegadores verifiquem se os arquivos não foram modificados durante a transmissão.
 
-### Enabling SRI
+### Habilitando o SRI \{#enabling-sri}
 
-Add the experimental SRI configuration to your `next.config.js`:
+Adicione a configuração experimental de SRI ao seu `next.config.js`:
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -480,11 +480,11 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-### CSP configuration with SRI
+### Configuração de CSP com SRI \{#csp-configuration-with-sri}
 
-When SRI is enabled, you can continue using your existing CSP policies. SRI works independently by adding `integrity` attributes to your assets:
+Com o SRI habilitado, você pode continuar usando suas políticas CSP existentes. O SRI funciona de forma independente, adicionando atributos `integrity` aos seus assets:
 
-> **Good to know**: For dynamic rendering scenarios, you can still generate nonces with proxy if needed, combining both SRI integrity attributes and nonce-based CSP approaches.
+> **Bom saber**: em cenários de Dynamic Rendering, você ainda pode gerar nonces com o proxy, se necessário, combinando os atributos `integrity` do SRI com abordagens de CSP baseadas em nonce.
 
 ```js filename="next.config.js"
 const isDev = process.env.NODE_ENV === 'development'
@@ -524,28 +524,28 @@ module.exports = {
 }
 ```
 
-### Benefits of SRI over nonces
+### Vantagens do SRI em relação aos nonces \{#benefits-of-sri-over-nonces}
 
-- **Static generation**: Pages can be statically generated and cached
-- **CDN compatibility**: Static pages work with CDN caching
-- **Better performance**: No server-side rendering required for each request
-- **Build-time security**: Hashes are generated at build time, ensuring integrity
+- **Geração estática**: páginas podem ser geradas estaticamente e armazenadas em cache
+- **Compatibilidade com CDN**: páginas estáticas funcionam com cache de CDN
+- **Melhor desempenho**: não é necessário Server Rendering em cada requisição
+- **Segurança no build**: os hashes são gerados no build, garantindo a integridade
 
-### Limitations of SRI
+### Limitações do SRI \{#limitations-of-sri}
 
-- **Experimental**: Feature may change or be removed
-- **App Router only**: Not supported in Pages Router
-- **Build-time only**: Cannot handle dynamically generated scripts
+- **Experimental**: o recurso pode mudar ou ser removido
+- **Somente App Router**: não tem suporte no Pages Router
+- **Somente no build**: não lida com scripts gerados dinamicamente
 
 </AppOnly>
 
-## Development vs Production Considerations
+## Considerações sobre desenvolvimento e produção \{#development-vs-production-considerations}
 
-CSP implementation differs between development and production environments:
+A implementação de CSP é diferente entre os ambientes de desenvolvimento e de produção:
 
-### Development Environment
+### Ambiente de desenvolvimento \{#development-environment}
 
-In development, you will need to enable `'unsafe-eval'` because React uses `eval` to provide enhanced debugging information, such as reconstructing server-side error stacks in the browser to show you where errors originated on the server:
+Em desenvolvimento, você precisará habilitar `'unsafe-eval'`, porque o React usa `eval` para fornecer informações de depuração mais detalhadas, como reconstruir no navegador as stacks de erro do servidor para mostrar onde os erros se originaram no servidor:
 
 ```ts filename="proxy.ts" switcher
 export function proxy(request: NextRequest) {
@@ -591,21 +591,21 @@ export function proxy(request) {
 }
 ```
 
-### Production Deployment
+### Deploy em produção \{#production-deployment}
 
-Common issues in production:
+Problemas comuns em produção:
 
-- **Nonce not applied**: Ensure your proxy runs on all necessary routes
-- **Static assets blocked**: Verify your CSP allows Next.js static assets
-- **Third-party scripts**: Add necessary domains to your CSP policy
+- **Nonce não aplicado**: garanta que seu proxy rode em todas as rotas necessárias
+- **Assets estáticos bloqueados**: confira se sua CSP permite os assets estáticos do Next.js
+- **Scripts de terceiros**: adicione os domínios necessários à sua política CSP
 
-## Troubleshooting
+## Solução de problemas \{#troubleshooting}
 
-### Third-party Scripts
+### Scripts de terceiros \{#third-party-scripts}
 
 <AppOnly>
 
-When using third-party scripts with CSP:
+Ao usar scripts de terceiros com CSP:
 
 ```tsx filename="app/layout.tsx" switcher
 import { GoogleTagManager } from '@next/third-parties/google'
@@ -651,7 +651,7 @@ export default async function RootLayout({ children }) {
 
 <PagesOnly>
 
-When using third-party scripts with CSP, ensure you add the necessary domains and pass the nonce:
+Ao usar scripts de terceiros com CSP, garanta que você adicione os domínios necessários e passe o nonce:
 
 ```tsx filename="pages/_app.tsx" switcher
 import type { AppProps } from 'next/app'
@@ -694,7 +694,7 @@ export default function App({ Component, pageProps }) {
 
 </PagesOnly>
 
-Update your CSP to allow third-party domains:
+Atualize sua CSP para permitir domínios de terceiros:
 
 ```ts filename="proxy.ts" switcher
 const cspHeader = `
@@ -714,17 +714,19 @@ const cspHeader = `
 `
 ```
 
-### Common CSP Violations
+### Violações comuns de CSP \{#common-csp-violations}
 
-1. **Inline styles**: Use CSS-in-JS libraries that support nonces or move styles to external files
-2. **Dynamic imports**: Ensure dynamic imports are allowed in your script-src policy
-3. **WebAssembly**: Add `'wasm-unsafe-eval'` if using WebAssembly
-4. **Service workers**: Add appropriate policies for service worker scripts
+1. **Estilos inline**: use bibliotecas de CSS-in-JS que aceitem nonces ou mova os estilos para arquivos externos
+2. **Imports dinâmicos**: garanta que os imports dinâmicos sejam permitidos na sua política script-src
+3. **WebAssembly**: adicione `'wasm-unsafe-eval'` se estiver usando WebAssembly
+4. **Service workers**: adicione as políticas adequadas para os scripts de service worker
 
-## Version History
+## Histórico de versões \{#version-history}
 
-| Version    | Changes                                                       |
+| Versão     | Mudanças                                                      |
 | ---------- | ------------------------------------------------------------- |
-| `v16.2.0`  | Experimental SRI support added for Turbopack                  |
-| `v14.0.0`  | Experimental SRI support added for hash-based CSP             |
-| `v13.4.20` | Recommended for proper nonce handling and CSP header parsing. |
+| `v16.2.0`  | SRI experimental adicionado para Turbopack                    |
+| `v14.0.0`  | SRI experimental adicionado para CSP baseada em hash          |
+| `v13.4.20` | Versão recomendada para o tratamento correto de nonces e a análise do header CSP. |
+
+{/* ia-translate: true */}

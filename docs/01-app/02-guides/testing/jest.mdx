@@ -228,16 +228,15 @@ module.exports = new Proxy(
 
 ## Opcional: tratando importações absolutas e aliases de caminho de módulo \{#optional-handling-absolute-imports-and-module-path-aliases}
 
-Se o seu projeto usa [Module Path Aliases](/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), você precisará configurar o Jest para resolver as importações, fazendo com que a opção paths do arquivo `jsconfig.json` corresponda à opção `moduleNameMapper` do arquivo `jest.config.js`. Por exemplo:
+Se o seu projeto usa [aliases de caminho de módulo](/docs/app/getting-started/installation#set-up-absolute-imports-and-module-path-aliases), você precisará configurar o Jest para resolver as importações, fazendo com que a opção paths do arquivo `jsconfig.json` corresponda à opção `moduleNameMapper` do arquivo `jest.config.js`. Por exemplo:
 
 ```json filename="tsconfig.json or jsconfig.json"
 {
   "compilerOptions": {
     "module": "esnext",
     "moduleResolution": "bundler",
-    "baseUrl": "./",
     "paths": {
-      "@/components/*": ["components/*"]
+      "@/components/*": ["./components/*"]
     }
   }
 }
