@@ -348,7 +348,7 @@ Veja a documentação do [Proxy](/docs/app/api-reference/file-conventions/proxy)
 
 ## Gerenciando redirecionamentos em escala (avançado) \{#managing-redirects-at-scale-advanced}
 
-Para gerenciar um grande número de redirecionamentos (1000+), você pode considerar criar uma solução personalizada usando o Proxy. Isso permite tratar redirecionamentos de forma programática, sem precisar fazer deploy de novo do seu app.
+Para gerenciar um grande número de redirecionamentos (1000+), considere criar uma solução personalizada usando o Proxy. Isso permite tratar redirecionamentos de forma programática, sem precisar fazer deploy de novo do seu app.
 
 Para isso, você precisará considerar:
 
@@ -426,7 +426,7 @@ export async function proxy(request) {
 Ler um grande conjunto de dados a cada requisição recebida pode ser lento e caro. Há duas formas de otimizar o desempenho da busca de dados:
 
 - Usar um banco de dados otimizado para leituras rápidas
-- Usar uma estratégia de busca de dados, como um [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter), para verificar com eficiência se um redirecionamento existe **antes** de ler o arquivo ou banco de dados de redirecionamentos, que costuma ser maior.
+- Usar uma estratégia de busca de dados, como um [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter), para verificar com eficiência se um redirecionamento existe **antes** de ler o arquivo ou banco de dados de redirecionamentos, que é o maior.
 
 Considerando o exemplo anterior, você pode importar um arquivo de Bloom filter gerado para dentro do Proxy e, então, verificar se o pathname da requisição recebida existe no Bloom filter.
 

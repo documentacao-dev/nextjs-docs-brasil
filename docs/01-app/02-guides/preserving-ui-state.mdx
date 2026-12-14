@@ -16,7 +16,7 @@ Antes do Cache Components, preservar o estado no nível da página entre navega�
 
 Em vez de desmontar as páginas durante a navegação, o Next.js as oculta usando o componente [`<Activity>`](https://react.dev/reference/react/Activity) do React. O Activity mantém o DOM no documento (oculto com `display: none`), então tanto o estado do React quanto o estado do DOM são preservados: rascunhos de formulários, posições de rolagem, elementos `<details>` expandidos, progresso de reprodução de vídeo e muito mais.
 
-O Next.js preserva até 3 rotas. Além disso, a rota mais antiga é removida e será renderizada novamente do zero.
+O Next.js preserva até 3 rotas. Além desse limite, a rota mais antiga é removida e será renderizada novamente do zero.
 
 > **Bom saber:** use [`useRouter().bfcacheId`](/docs/app/api-reference/functions/use-router#bfcacheid) como uma [`key` do React](https://react.dev/learn/preserving-and-resetting-state#option-2-resetting-state-with-a-key): um único `<Fragment key={bfcacheId}>` redefine uma subárvore inteira em navegações de push ou replace (incluindo cliques em `<Link>` e chamadas de `router.push` / `router.replace`), enquanto ainda restaura o estado ao voltar ou avançar pelo navegador. O `bfcacheId` é principalmente uma ferramenta de migração. Para código novo, prefira os resets específicos de cada padrão abaixo.
 
@@ -30,7 +30,7 @@ Quando o usuário navega para outra página e volta, o Activity preserva o estad
 
 **Quando manter:** uma sidebar com seções expandidas, um acordeão de FAQ ou um painel de filtros. O usuário configurou a visualização de propósito, e restaurá-la evita refazer esse trabalho.
 
-**Quando redefinir:** um menu dropdown ou popover acionado por um clique em botão. São interações transitórias, não estado persistente da visualização. Voltar para uma página com um dropdown já aberto não é amigável ao usuário.
+**Quando redefinir:** um menu dropdown ou popover acionado por um clique em botão. São interações transitórias, não estado persistente da visualização. Voltar para uma página com um dropdown já aberto prejudica a experiência do usuário.
 
 Quando o estado do React deve ser redefinido ao ocultar, atualize-o em uma limpeza de `useLayoutEffect`. Por exemplo, este dropdown fecha quando o Activity oculta o componente:
 
@@ -98,7 +98,7 @@ function SettingsPopover() {
 }
 ```
 
-Como as páginas ocultas permanecem no DOM, reutilizar um ID fixo no código entre páginas pode associar um botão ao popover errado. O [`useId`](https://react.dev/reference/react/useId) gera um ID único para cada instância do componente, mantendo o botão associado ao próprio popover. O mesmo vale para IDs usados por labels, `aria-describedby` e pelo atributo `form`. Para grupos de radio sem formulários separados, dê a cada instância o seu próprio nome de grupo.
+Como as páginas ocultas permanecem no DOM, reutilizar um ID fixo no código entre páginas pode associar um botão ao popover errado. O [`useId`](https://react.dev/reference/react/useId) gera um ID único para cada instância do componente, mantendo o botão associado ao próprio popover. O mesmo vale para IDs usados por labels, `aria-describedby` e pelo atributo `form`. Para grupos de radio sem formulários separados, dê a cada instância um nome de grupo próprio.
 
 ### Diálogo e lógica de inicialização \{#dialog-and-initialization-logic}
 
@@ -284,7 +284,7 @@ function ContactForm() {
 }
 ```
 
-O React executa a [limpeza do ref callback anterior](https://react.dev/reference/react-dom/components/common#ref-callback) quando o callback muda. Definir `resetOnHide` fora do componente o mantém estável, então uma nova renderização não redefine o formulário sem querer.
+O React executa a [limpeza do callback ref anterior](https://react.dev/reference/react-dom/components/common#ref-callback) quando o callback muda. Definir `resetOnHide` fora do componente o mantém estável, então uma nova renderização não redefine o formulário sem querer.
 
 `form.reset()` não redefine o estado do React. Para inputs controlados, redefina o estado passado para `value` ou `checked`, como nos exemplos acima.
 
@@ -294,7 +294,7 @@ O React executa a [limpeza do ref callback anterior](https://react.dev/reference
 
 O estado pode mudar enquanto o Activity mantém uma página oculta. Em desenvolvimento, o Strict Mode pode executar a limpeza de Effect novamente quando uma página oculta volta a ficar visível. Uma redefinição incondicional nessa limpeza pode descartar atualizações recebidas enquanto a página estava oculta. Veja [Rastreando se um Effect já foi executado](#tracking-whether-an-effect-has-run-before) para mais sobre o ciclo de vida dos Effects.
 
-Por exemplo, uma caixa de entrada usa a limpeza de Effect para limpar a notificação quando o usuário sai. Uma nova notificação chega enquanto a caixa de entrada está oculta. Se a limpeza rodar de novo ao voltar, ela apaga a nova notificação antes de o usuário vê-la.
+Por exemplo, uma caixa de entrada usa a limpeza de Effect para limpar a notificação quando o usuário sai. Uma nova notificação chega enquanto a caixa de entrada está oculta. Se a limpeza rodar de novo ao voltar, ela apaga a nova notificação antes de o usuário a ver.
 
 Em vez disso, limpe a notificação anterior no handler de navegação:
 

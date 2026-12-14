@@ -394,12 +394,12 @@ Isso mantém `ProductGrid` simples (ele recebe uma `string`, não uma `Promise`)
 
 ### Quando usar `loading.js` vs `<Suspense>` \{#when-to-use-loadingjs-vs-suspense}
 
-|                | `loading.js`                                  | `<Suspense>`                              |
-| -------------- | --------------------------------------------- | ----------------------------------------- |
-| **Escopo**     | Página inteira                                | Qualquer componente                       |
-| **Config**     | Adicione um arquivo                           | Envolva os componentes explicitamente     |
-| **Navegação**  | Feito prefetch como fallback instantâneo      | Não é feito prefetch por padrão           |
-| **Melhor para** | Páginas em que nada renderiza sem dados      | A maioria das páginas, para controle granular |
+|                  | `loading.js`                             | `<Suspense>`                                  |
+| ---------------- | ---------------------------------------- | --------------------------------------------- |
+| **Escopo**       | Página inteira                           | Qualquer componente                           |
+| **Configuração** | Adicione um arquivo                      | Envolva os componentes explicitamente         |
+| **Navegação**    | Feito prefetch como fallback instantâneo | Não é feito prefetch por padrão               |
+| **Melhor para**  | Páginas em que nada renderiza sem dados  | A maioria das páginas, para controle granular |
 
 Prefira limites `<Suspense>` explícitos próximos ao acesso dinâmico. Quando o prerenderizador encontra trabalho dinâmico, ele sobe pela árvore procurando o limite Suspense mais próximo. Se nenhum for encontrado, o build falha com um [erro de rota bloqueante](/docs/messages/blocking-prerender-dynamic). Um `loading.js` alto na árvore é um limite válido, então o framework o encontra e para ali, mas agora a página inteira cai para um skeleton de página inteira em vez de fazer streaming granular.
 
@@ -607,7 +607,7 @@ Se o seu elemento de LCP (uma imagem de destaque, um título principal, a foto d
 
 A busca de dados não é o único motivo para um limite atrasar o seu elemento de LCP. Em uma página com muito HTML, um fallback também pode [aparecer ao redor de conteúdo estático](#when-a-fallback-shows-around-static-content). Veja [o que ativa um limite Suspense](https://react.dev/reference/react/Suspense#what-activates-a-suspense-boundary) na documentação do React.
 
-> **Bom saber:** Como regra geral, se existe um limite Suspense, o React pode usá-lo. Em uma rede lenta ou com a CPU ocupada, a renderização concorrente pode cair nele mesmo quando você não esperava. Adicionar um limite significa aceitar isso, então não adicione um que você não precisa.
+> **Bom saber:** Como regra geral, se existe um limite Suspense, o React pode usá-lo. Em uma rede lenta ou com a CPU ocupada, a renderização concorrente pode cair nele mesmo quando você não esperava. Adicionar um limite significa aceitar isso, então não adicione um de que você não precisa.
 
 Para manter o LCP rápido:
 
@@ -624,7 +624,7 @@ Quando um fallback do Suspense é substituído pelo conteúdo resolvido, o naveg
 
 ### INP (Interaction to Next Paint) \{#inp-interaction-to-next-paint}
 
-O streaming habilita a [hydration seletiva](https://react.dev/reference/react-dom/client/hydrateRoot): o React faz a hydration dos componentes de forma independente conforme chegam por streaming, e prioriza a hydration do que o usuário está interagindo. Cada limite `<Suspense>` é uma unidade de hydration. Sem eles, o React faz a hydration da página inteira em uma única passada bloqueante. Com eles, a hydration é dividida em tarefas menores que devolvem o controle ao navegador, mantendo a thread principal responsiva. O [demo que acompanha](https://streaming-demo.labs.vercel.dev/hydration-single) permite comparar uma única passada de hydration bloqueante com a [hydration dividida](https://streaming-demo.labs.vercel.dev/hydration-split) usando limites Suspense.
+O streaming permite a [hydration seletiva](https://react.dev/reference/react-dom/client/hydrateRoot): o React faz a hydration dos componentes de forma independente conforme chegam por streaming, e prioriza a hydration do que o usuário está interagindo. Cada limite `<Suspense>` é uma unidade de hydration. Sem eles, o React faz a hydration da página inteira em uma única passada bloqueante. Com eles, a hydration é dividida em tarefas menores que cedem a vez ao navegador, mantendo a thread principal responsiva. O [demo que acompanha](https://streaming-demo.labs.vercel.dev/hydration-single) permite comparar uma única passada de hydration bloqueante com a [hydration dividida](https://streaming-demo.labs.vercel.dev/hydration-split) usando limites Suspense.
 
 ### Descoberta antecipada de recursos \{#early-resource-discovery}
 
@@ -742,17 +742,17 @@ Redes de entrega de conteúdo (CDNs) podem armazenar respostas inteiras em buffe
 
 ### Plataformas serverless \{#serverless-platforms}
 
-Nem todos os ambientes serverless suportam streaming. O AWS Lambda, por exemplo, exige que o [modo de streaming de resposta](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html) esteja explicitamente habilitado (não é o padrão). A Vercel tem suporte nativo a streaming.
+Nem todos os ambientes serverless têm suporte a streaming. O AWS Lambda, por exemplo, exige que o [modo de streaming de resposta](https://docs.aws.amazon.com/lambda/latest/dg/configuration-response-streaming.html) esteja explicitamente habilitado (não é o padrão). A Vercel tem suporte nativo a streaming.
 
 ### Compressão \{#compression}
 
-Compressões Gzip e Brotli podem armazenar chunks em buffer internamente antes de descarregá-los, já que o algoritmo de compressão precisa de dados suficientes para comprimir de forma eficiente. Isso pode adicionar latência ao primeiro chunk visível. Se notar atrasos no streaming, verifique se a camada de compressão está descarregando os dados com agressividade suficiente.
+Compressões Gzip e Brotli podem armazenar chunks em buffer internamente antes de enviá-los, já que o algoritmo de compressão precisa de dados suficientes para comprimir de forma eficiente. Isso pode adicionar latência ao primeiro chunk visível. Se notar atrasos no streaming, verifique se a camada de compressão está enviando (flush) os dados com agressividade suficiente.
 
 ### Clientes \{#clients}
 
 O buffer também acontece no cliente. O [Safari/WebKit](https://bugs.webkit.org/show_bug.cgi?id=252413) armazena respostas em streaming em buffer até receber 1024 bytes, então respostas muito pequenas são pintadas de uma vez em vez de progressivamente. Apps reais facilmente ultrapassam esse limite (layouts, estilos, scripts), então isso só afeta demos mínimas ou respostas pequenas de Route Handlers.
 
-Ferramentas de linha de comando como o `curl` também fazem buffer por padrão. A flag `-N` desativa o buffer de saída, mas o `curl` ainda depende de quebras de linha para descarregar as linhas no terminal. Um stream que envia chunks sem quebras de linha pode parecer travado mesmo com `-N`.
+Ferramentas de linha de comando como o `curl` também fazem buffer por padrão. A flag `-N` desativa o buffer de saída, mas o `curl` ainda depende de quebras de linha para exibir as linhas no terminal. Um stream que envia chunks sem quebras de linha pode parecer travado mesmo com `-N`.
 
 ### Verificando que o streaming funciona \{#verifying-that-streaming-works}
 
@@ -760,7 +760,7 @@ Esta seção trata de confirmar que a resposta HTTP está realmente chegando em 
 
 **Verifique a aba Network.** No DevTools do Chrome, selecione a requisição do documento e observe o detalhamento de "Timing". Uma fase longa de "Content Download" com um "Time to First Byte" inicial confirma que a resposta está sendo enviada por streaming em vez de chegar de uma vez.
 
-**Observe os chunks brutos.** Para ver exatamente o que o servidor envia e quando, use um pequeno script que lê a resposta como um stream. Isso é mais confiável que o `curl` para observar chunks com tempo, já que o `curl` tem seu próprio comportamento de buffer:
+**Observe os chunks brutos.** Para ver exatamente o que o servidor envia e quando, use um pequeno script que lê a resposta como um stream. Isso é mais confiável que o `curl` para observar o tempo de chegada dos chunks, já que o `curl` tem seu próprio comportamento de buffer:
 
 ```js filename="stream-observer.mjs"
 const res = await fetch(

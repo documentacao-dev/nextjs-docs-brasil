@@ -94,7 +94,7 @@ Isso torna os PWAs uma alternativa viável aos apps nativos. Vale notar que voc�
 
 As notificações push na web permitem reengajar os usuários mesmo quando eles não estão usando ativamente seu app. Veja como implementá-las em um app Next.js:
 
-Primeiro, vamos criar o componente principal da página em `app/page.tsx`. Vamos dividi-lo em partes menores para facilitar o entendimento. Antes disso, vamos adicionar alguns dos imports e utilitários de que precisaremos. Não tem problema se as Server Actions referenciadas ainda não existirem:
+Primeiro, vamos criar o componente principal da página em `app/page.tsx`. Vamos dividi-lo em partes menores para facilitar o entendimento. Primeiro, vamos adicionar alguns dos imports e utilitários de que precisaremos. Não tem problema se as Server Actions referenciadas ainda não existirem:
 
 ```tsx switcher
 'use client'
@@ -508,7 +508,7 @@ export async function sendNotification(message) {
 
 O envio de uma notificação será tratado pelo nosso service worker, criado na etapa 5.
 
-Em um ambiente de produção, você vai querer armazenar a inscrição em um banco de dados, para que ela persista entre reinicializações do servidor e para gerenciar as inscrições de vários usuários.
+Em um ambiente de produção, o ideal é armazenar a inscrição em um banco de dados, para que ela persista entre reinicializações do servidor e para gerenciar as inscrições de vários usuários.
 
 ### 4. Gerando chaves VAPID \{#4-generating-vapid-keys}
 
@@ -666,7 +666,7 @@ Saiba mais sobre como definir [Content Security Policies](/docs/app/guides/conte
 
 ## Expandindo seu PWA \{#extending-your-pwa}
 
-1. **Explorando os recursos de PWA**: PWAs podem usar várias APIs web para oferecer funcionalidades avançadas. Vale explorar recursos como background sync, periodic background sync ou a File System Access API para aprimorar seu app. Para inspiração e informações atualizadas sobre os recursos de PWA, você pode consultar materiais como o [What PWA Can Do Today](https://whatpwacando.today/).
+1. **Explorando os recursos de PWA**: Os PWAs podem usar várias APIs web para oferecer funcionalidades avançadas. Vale explorar recursos como background sync, periodic background sync ou a File System Access API para aprimorar seu app. Para inspiração e informações atualizadas sobre os recursos de PWA, você pode consultar materiais como o [What PWA Can Do Today](https://whatpwacando.today/).
 2. **Exportações estáticas:** se o seu app não precisa rodar um servidor e, em vez disso, usa uma exportação estática de arquivos, você pode atualizar a configuração do Next.js para habilitar essa mudança. Saiba mais na [documentação de Static Exports do Next.js](/docs/app/guides/static-exports). No entanto, você precisará migrar das Server Actions para chamar uma API externa, além de mover os cabeçalhos definidos para o seu proxy.
 3. **Suporte offline**: o Next.js oferece o hook experimental [`useOffline`](/docs/app/api-reference/functions/use-offline) e a configuração correspondente [`experimental.useOffline`](/docs/app/api-reference/config/next-config-js/useOffline) para uma UI que reage à conectividade e para novas tentativas automáticas de navegações e requisições de Server Actions que falharam. Para cache offline completo baseado em service worker, uma opção é o [Serwist](https://github.com/serwist/serwist), que traz exemplos de integração com o Next.js para [Turbopack](https://github.com/serwist/serwist/tree/main/examples/next-turbo-basic) e [webpack](https://github.com/serwist/serwist/tree/main/examples/next-basic).
 4. **Considerações de segurança**: garanta que seu service worker esteja devidamente protegido. Isso inclui usar HTTPS, validar a origem das mensagens push e implementar um tratamento de erros adequado.

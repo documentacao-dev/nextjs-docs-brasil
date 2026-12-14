@@ -282,7 +282,7 @@ export default function Page() {
 }
 ```
 
-O método `preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o erro chega ao [limite de erro](/docs/app/getting-started/error-handling) mais próximo, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
+O método `preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o erro chega ao [error boundary](/docs/app/getting-started/error-handling) mais próximo, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
 
 Um componente carregado antecipadamente ainda pode suspender na primeira vez em que renderiza. Se o componente define `loading` ou `ssr: false`, abra-o em uma transição, como no exemplo, para que o React o mostre sem o fallback assim que o código tiver carregado.
 
@@ -380,7 +380,7 @@ Um comentário em `new Worker()` se aplica apenas ao worker. O `new URL()` aninh
 
 ## `next/dynamic` \{#nextdynamic}
 
-A função `next/dynamic` faz lazy loading de um componente e renderiza o seu componente `loading`, se definido, enquanto o código carrega. Veja a [referência da API de `next/dynamic`](/docs/pages/api-reference/functions/next-dynamic) para conhecer as opções e o valor de retorno.
+A função `next/dynamic` faz lazy loading de um componente e renderiza o componente `loading`, se definido, enquanto o código carrega. Veja a [referência da API de `next/dynamic`](/docs/pages/api-reference/functions/next-dynamic) para conhecer as opções e o valor de retorno.
 
 No exemplo abaixo, ao usar `next/dynamic`, o componente de cabeçalho não será incluído no bundle JavaScript inicial da página. A página vai renderizar primeiro o componente `loading`, seguido do componente `Header` quando o código dele tiver carregado.
 
@@ -449,7 +449,7 @@ export default function Page() {
 }
 ```
 
-`preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o seu componente `loading` recebe o `error`, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
+`preload()` retorna uma `Promise<void>`, que falha com o erro do loader se o módulo não carregar. Chamá-lo de novo, ou renderizar o componente, reutiliza o mesmo carregamento, inclusive um que tenha falhado. Quando o componente renderiza depois de um carregamento com falha, o componente `loading` recebe o `error`, então trate ou registre o erro ali. Para um componente com `ssr: false`, o `preload()` resolve sem carregar o módulo no servidor.
 
 ### Sem SSR \{#with-no-ssr}
 

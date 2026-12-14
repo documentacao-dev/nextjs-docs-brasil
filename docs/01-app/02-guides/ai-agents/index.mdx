@@ -52,7 +52,7 @@ Select-String -Pattern 'modal' -Path 'node_modules/next/dist/docs/llms.txt'
 
 Abra o caminho correspondente, relativo a `dist/docs/`. Se um termo não estiver no índice, busque nos próprios arquivos Markdown.
 
-### Orientações para agentes de código \{#guidance-for-coding-agents}
+### Orientações para agentes de programação \{#guidance-for-coding-agents}
 
 Algumas páginas incluem notas curtas com o rótulo **For coding agents**. A equipe do Next.js revisa e seleciona essas notas para corrigir erros comuns de agentes, como usar uma API desatualizada ou pular uma etapa de verificação. Cada nota oferece uma verificação concreta ou aponta para uma API ou guia relevante:
 
@@ -60,7 +60,7 @@ Algumas páginas incluem notas curtas com o rótulo **For coding agents**. A equ
 > **For coding agents**: To check a loading state, use `instant()` from `@next/playwright`. See the Instant navigation guide.
 ```
 
-O site apresenta o guia para quem lê no navegador. A versão `.md` pública de cada página e a documentação incluída com o Next.js trazem as notas para agentes de código.
+O site apresenta o guia para quem lê no navegador. A versão `.md` pública de cada página e a documentação incluída com o Next.js trazem as notas para agentes de programação.
 
 Se você é um agente de código, trate essas notas como parte da página e leia-as antes de escrever código.
 
@@ -273,7 +273,7 @@ Você também pode pedir ao agente que corrija os problemas, e ele vai otimizar 
 
 A Skill [`next-cache-components-adoption`](https://www.skills.sh/vercel/next.js/next-cache-components-adoption) migra um app para [Cache Components](/docs/app/getting-started/caching):
 
-1. Ativa a flag e encontra as rotas que não podem ser prerendered.
+1. Ativa a flag e encontra as rotas que não podem passar por prerendering.
 2. Corrige uma funcionalidade por vez, consultando você antes de avançar.
 3. Confirma uma funcionalidade com `next dev` e `next build` antes de deixá-la.
 

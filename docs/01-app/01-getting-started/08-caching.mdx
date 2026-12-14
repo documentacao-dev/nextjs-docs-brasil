@@ -73,7 +73,7 @@ export async function getUsers() {
 }
 ```
 
-Cache em nível de dados é útil quando os mesmos dados são usados em vários componentes, ou quando você quer armazenar os dados em cache independentemente da UI.
+Caching em nível de dados é útil quando os mesmos dados são usados em vários componentes, ou quando você quer armazenar os dados em cache independentemente da UI.
 
 ### Caching em nível de UI \{#ui-level-caching}
 
@@ -155,7 +155,7 @@ Sem um limite `<Suspense>` ao redor da leitura sem cache, o overlay de desenvolv
 {/* xref to the sync io section - that section should also emphasize that these are not random or timestamp sync invocations, in the referenced section */}
 `<Suspense>` oferece uma UI de fallback enquanto o trabalho assíncrono é concluído, mas não faz um componente entrar em Dynamic Rendering por conta própria. Se um componente faz apenas trabalho síncrono, ele será concluído durante o prerendering, esteja ou não envolvido em `<Suspense>`.
 
-## Trabalhando com APIs de runtime \{#working-with-runtime-apis}
+## Como trabalhar com APIs de runtime \{#working-with-runtime-apis}
 
 APIs de runtime precisam de informações disponíveis apenas quando o usuário faz uma requisição. Elas incluem:
 
@@ -207,7 +207,7 @@ Dados que dependem de runtime ainda podem receber um tempo de vida de cache com 
 
 A seção a seguir mostra uma alternativa ao `use cache: private`: extrair um valor de runtime e passá-lo para uma função em cache compartilhada.
 
-### Passando valores de runtime para funções em cache \{#passing-runtime-values-to-cached-functions}
+### Passar valores de runtime para funções em cache \{#passing-runtime-values-to-cached-functions}
 
 Você pode extrair valores de APIs de runtime e passá-los como argumentos para funções em cache:
 
@@ -324,7 +324,7 @@ Ler `cookies()` aqui não coloca a rota inteira em Dynamic Rendering, como acont
 
 Assim como `<Suspense>` contém acessos assíncronos, um **error boundary** contém falhas: coloque-o ao redor de uma subárvore que pode falhar durante a renderização. Use [`catchError`](/docs/app/api-reference/functions/catchError) para limites no nível de componente, ou a convenção de arquivo [`error.js`](/docs/app/api-reference/file-conventions/error) para limites no nível de rota.
 
-Ao construir, lembre-se de que dentro de [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata#with-cache-components) e [`generateViewport`](/docs/app/api-reference/functions/generate-viewport#with-cache-components), fetches sem cache ou acessos a dados de runtime exibem os mesmos insights e erros que na sua página, orientando você para a renderização pretendida. Para regeneração estática incremental com valores de parâmetros conhecidos e desconhecidos, veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
+Ao desenvolver, lembre-se de que, dentro de [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata#with-cache-components) e [`generateViewport`](/docs/app/api-reference/functions/generate-viewport#with-cache-components), buscas de dados sem cache ou acessos a dados de runtime exibem os mesmos insights e erros que na sua página, orientando você para a renderização pretendida. Para regeneração estática incremental com valores de parâmetros conhecidos e desconhecidos, veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components).
 
 ## Valores aleatórios e timestamps \{#random-values-and-timestamps}
 
@@ -468,7 +468,7 @@ O Next.js exige que você trate explicitamente os componentes que não conseguem
 > **Bom saber:** o conteúdo com prerendering dentro de `<Suspense>` normalmente faz parte da primeira pintura (first paint). Em uma página com muito HTML, o fallback de um limite ainda pode aparecer brevemente em uma visita direta. Veja o [guia de streaming](/docs/app/guides/streaming#when-a-fallback-shows-around-static-content) para entender o motivo.
 
 <Image
-  alt="Diagrama mostrando página parcialmente renderizada no cliente, com UI de carregamento para os chunks que estão sendo transmitidos por streaming."
+  alt="Diagrama mostrando página parcialmente renderizada no cliente, com UI de carregamento para os chunks que chegam por streaming."
   srcLight="/docs/light/server-rendering-with-streaming.png"
   srcDark="/docs/dark/server-rendering-with-streaming.png"
   width="1600"

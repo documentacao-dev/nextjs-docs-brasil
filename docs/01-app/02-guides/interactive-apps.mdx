@@ -25,7 +25,7 @@ O [demo do Taskboard](https://async-react-demo.labs.vercel.dev) ([código-fonte]
 
 O app é organizado por funcionalidade. Tudo o que é do domínio de tarefas (consultas, Server Functions e componentes) fica em `features/task/`. Os primitivos de UI compartilhados ficam em `components/ui/`, e as páginas em `app/` compõem os componentes de funcionalidade. Os caminhos de arquivos ao longo do guia seguem essa estrutura.
 
-O ponto de partida é um app com Server Components que lê tarefas e comentários de um banco de dados, sem [`<Suspense>`](/docs/app/guides/streaming) e sem cache. Client Components chamam [Server Functions](/docs/app/getting-started/mutating-data) para mutar esses dados. Depois de cada mutação, a Server Function chama [`refresh()`](/docs/app/api-reference/functions/refresh) para que o servidor renderize novamente com dados atualizados:
+O ponto de partida é um app com Server Components que lê tarefas e comentários de um banco de dados, sem limites [`<Suspense>`](/docs/app/guides/streaming) e sem cache. Client Components chamam [Server Functions](/docs/app/getting-started/mutating-data) para modificar esses dados. Depois de cada mutação, a Server Function chama [`refresh()`](/docs/app/api-reference/functions/refresh) para que o servidor renderize novamente com dados atualizados:
 
 ```ts filename="features/task/task-actions.ts"
 'use server'
@@ -399,7 +399,7 @@ async function CommentSection({ taskId }) {
 }
 ```
 
-O input agora limpa ao enviar e um card de comentário esmaecido aparece no topo da lista. Quando o servidor confirma, o card esmaecido desaparece e o comentário real ocupa o lugar dele na lista renderizada pelo servidor.
+O input agora é limpo ao enviar e um card de comentário esmaecido aparece no topo da lista. Quando o servidor confirma, o card esmaecido desaparece e o comentário real ocupa o lugar dele na lista renderizada pelo servidor.
 
 ### Passo 5: Mova cards entre colunas \{#step-5-move-cards-between-columns}
 
@@ -471,7 +471,7 @@ export function Board({ tasksPromise }) {
 
 O reducer percorre a lista de tarefas e atualiza o status do card arrastado, deixando o restante inalterado. Se uma atualização em segundo plano chegar durante o arrasto, por exemplo por polling ou por uma mutação de outro usuário, o React executa o reducer de novo com os dados base atualizados, então a movimentação otimista fica por cima dos dados novos. A Server Function retorna um resultado de erro quando a tarefa não existe mais, e o cliente mostra isso em um toast.
 
-Esta etapa usa o `startTransition` independente em vez do `useTransition`, porque o `isPending` do hook dispararia o esmaecimento do quadro do Passo 3. A movimentação otimista já cobre o feedback visual, então nenhum indicador de pendência é necessário. Se a Server Function retornar um erro esperado, o card volta ao lugar. Erros inesperados são encaminhados para o [error boundary](/docs/app/getting-started/error-handling) mais próximo.
+Este passo usa o `startTransition` independente em vez do `useTransition`, porque o `isPending` do hook dispararia o esmaecimento do quadro do Passo 3. A movimentação otimista já cobre o feedback visual, então nenhum indicador de pendência é necessário. Se a Server Function retornar um erro esperado, o card volta ao lugar. Erros inesperados são encaminhados para o [error boundary](/docs/app/getting-started/error-handling) mais próximo.
 
 Um card arrastado de "Todo" para "In Progress" agora cai na coluna de destino no momento em que você solta.
 
@@ -520,7 +520,7 @@ export function CreateTaskModal() {
 
 Com esta versão, o handler de envio roda, mas dois `useState` separados gerenciam o estado pendente. O diálogo fecha antes de o quadro mostrar a nova tarefa, porque o `setIsOpen(false)` é disparado fora de uma transição.
 
-O `useActionState` cuida das três preocupações: `isPending` para o botão, o estado retornado para os campos e um wrap ao redor do fechamento do diálogo.
+O `useActionState` cuida das três preocupações: `isPending` para o botão, o estado retornado para os campos e um `startTransition` ao redor do fechamento do diálogo.
 
 Primeiro, mova a validação para a Server Function. Quando a validação falha, `createTask` retorna os erros de campo junto com o texto enviado:
 
@@ -554,7 +554,7 @@ export async function createTask(formData: FormData) {
 }
 ```
 
-Depois renderize o formulário no próprio componente dentro do diálogo e passe o que deve acontecer em caso de sucesso como prop `successAction`:
+Depois renderize o formulário em um componente separado dentro do diálogo e passe o que deve acontecer em caso de sucesso como prop `successAction`:
 
 ```tsx filename="features/task/components/create-task-modal.tsx"
 'use client'
@@ -620,7 +620,7 @@ Quando o diálogo desmonta `CreateTaskForm`, o React descarta o estado da action
 
 O `useActionState` executa a action como uma transição, então o diálogo continua aberto e `isPending` continua `true` enquanto o `createTask` roda. Atualizações de estado depois do `await` não fazem parte automaticamente dessa transição, por isso o `CreateTaskForm` chama `successAction` dentro de `startTransition`. Assim como o `changeAction` no [Passo 3](#handle-pending-feedback-internally), o sufixo `Action` indica que a prop roda dentro de uma transição.
 
-Com esse wrap no lugar, o React agrupa o fechamento do diálogo com a atualização do quadro que o `refresh()` dispara dentro do `createTask`, então a nova tarefa aparece no momento em que o diálogo fecha. Sem ele, o diálogo fecha primeiro e o quadro atualiza um frame depois.
+Com esse `startTransition` no lugar, o React agrupa o fechamento do diálogo com a atualização do quadro que o `refresh()` dispara dentro do `createTask`, então a nova tarefa aparece no momento em que o diálogo fecha. Sem ele, o diálogo fecha primeiro e o quadro atualiza um frame depois.
 
 > **Bom saber:** Esta limitação está documentada no React em [O React não trata minha atualização de estado depois de `await` como uma transição](https://react.dev/reference/react/useTransition#react-doesnt-treat-my-state-update-after-await-as-a-transition). Até ser corrigida, envolver atualizações de estado pós-`await` em `startTransition` é a solução recomendada.
 
@@ -636,7 +636,7 @@ Cada card de comentário tem um botão de excluir que remove o comentário no se
 
 Entre o clique e essa renderização, o card ainda mostra os dados antigos. A lista em si não consegue exibir a remoção pendente, então o sinal precisa vir do botão.
 
-Esta etapa reaproveita o hook CSS `data-pending` do Passo 3, mas o controla a partir de `useOptimistic(false)` em vez do `isPending` do `useTransition`.
+Este passo reaproveita o hook CSS `data-pending` do Passo 3, mas o controla a partir de `useOptimistic(false)` em vez do `isPending` do `useTransition`.
 
 Aqui a Server Function é chamada diretamente:
 
@@ -660,7 +660,7 @@ export function DeleteButton({ commentId }) {
 
 Com esta versão, o comentário continua totalmente visível até a próxima renderização do servidor.
 
-Envolva a ação em um `<form>`, acompanhe o estado pendente com `useOptimistic(false)` e exponha-o por um atributo `data-pending`. Aceite a ação como uma prop `deleteAction` para que o card de comentário pai possa reagir via CSS:
+Envolva a action em um `<form>`, acompanhe o estado pendente com `useOptimistic(false)` e exponha-o por um atributo `data-pending`. Aceite a action como uma prop `deleteAction` para que o card de comentário pai possa reagir via CSS:
 
 ```tsx filename="features/task/components/delete-button.tsx"
 'use client'
@@ -737,7 +737,7 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-Habilitar Cache Components aplica a validação de prerenderização em todas as rotas, não só nas deste passo. Uma rota que lê dados da requisição, como `cookies()`, `headers()` ou `searchParams`, fora de um [`<Suspense>`](https://react.dev/reference/react/Suspense) agora bloqueia a prerenderização e precisa do tratamento do Passo 1. Para ativar isso em um app existente, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components).
+Habilitar Cache Components aplica a validação de prerendering em todas as rotas, não só nas deste passo. Uma rota que lê dados da requisição, como `cookies()`, `headers()` ou `searchParams`, fora de um [`<Suspense>`](https://react.dev/reference/react/Suspense) agora bloqueia o prerendering e precisa do tratamento do Passo 1. Para ativar isso em um app existente, veja [Migrando para Cache Components](/docs/app/guides/migrating-to-cache-components).
 
 #### Armazene em cache leituras reutilizáveis \{#cache-reusable-reads}
 
@@ -794,7 +794,7 @@ Sob o [Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) (Next
 </Link>
 ```
 
-O prefetch por link é mais valioso quando o destino tem trabalho específico da URL que os usuários provavelmente vão precisar em seguida. Leituras em cache tornam a saída pré-buscada reutilizável e invalidável por tag no [Client Cache](/docs/app/glossary#client-cache); leituras dinâmicas ainda podem resolver antes do clique, mas cada prefetch pode fazer trabalho real no servidor. No app que acompanha o guia, os cards de tarefas fazem prefetch da página de detalhes conforme entram na tela, então ela aparece instantaneamente quando o usuário clica.
+O prefetch por link é mais valioso quando o destino tem trabalho específico da URL que os usuários provavelmente vão precisar em seguida. Leituras em cache tornam a saída com prefetch reutilizável e invalidável por tag no [Client Cache](/docs/app/glossary#client-cache); leituras dinâmicas ainda podem resolver antes do clique, mas cada prefetch pode fazer trabalho real no servidor. No app que acompanha o guia, os cards de tarefas fazem prefetch da página de detalhes conforme entram na tela, então ela aparece instantaneamente quando o usuário clica.
 
 ## Próximos passos \{#next-steps}
 
