@@ -1,8 +1,38 @@
 ---
 title: Como evitar flash antes da hydration
 nav_title: Evitando o flash
-description: Aprenda a evitar um flash de conteúdo sem estilo (FOUC) corrigindo o HTML renderizado no servidor, como um tema escuro, antes que o navegador pinte a tela.
+description: Aprenda a evitar um flash de conteúdo sem estilo (FOUC) no Next.js causado por folhas de estilo e estado exclusivo do cliente, como um tema escuro, e a reduzir as trocas de fontes.
 ---
+
+Um flash de conteúdo sem estilo (FOUC), também descrito como um piscar ao carregar a página, acontece quando o navegador pinta a página antes de algo de que ela depende ter chegado. A peça que falta pode ser uma folha de estilo ou um valor que só existe no navegador, como um tema, um locale ou uma preferência persistida. Uma fonte web que chega tarde causa um flash relacionado, em que o texto aparece em uma fonte de reserva e depois troca, conhecido como flash de texto sem estilo (FOUT).
+
+O Next.js evita o FOUC do [CSS](/docs/app/getting-started/css) que você importa e reduz o FOUT quando você carrega fontes com [`next/font`](/docs/app/getting-started/fonts). Este guia cobre os dois casos e, em seguida, mostra como evitar o FOUC causado por estado exclusivo do cliente com um script inline que roda antes da primeira pintura.
+
+## Folhas de estilo e fontes \{#stylesheets-and-fonts}
+
+### Folhas de estilo \{#stylesheets}
+
+Ao [importar CSS](/docs/app/getting-started/css), o Next.js adiciona uma tag `<link rel="stylesheet">` para ele no `<head>` do HTML renderizado no servidor. O navegador espera pelas folhas de estilo no `<head>` antes de pintar a tela, então a primeira pintura já sai estilizada. Em uma navegação no cliente, o React espera as folhas de estilo da nova rota carregarem antes de mostrar a rota.
+
+### CSS-in-JS \{#css-in-js}
+
+Bibliotecas que geram regras de CSS enquanto os seus componentes renderizam não têm um arquivo de folha de estilo que o Next.js possa linkar. Para incluir as regras no HTML renderizado no servidor, colete-as em um registro de estilos e insira-as com [`useServerInsertedHTML`](/docs/app/api-reference/functions/use-server-inserted-html). Sem um registro, as regras ficam fora do HTML e a página pode ser pintada sem estilo até a biblioteca rodar no navegador. Veja [CSS-in-JS](/docs/app/guides/css-in-js) para a configuração.
+
+### Fontes \{#fonts}
+
+Sem carregamento antecipado, uma fonte web começa a ser baixada depois da folha de estilo que a declara, então o texto pode aparecer primeiro em uma fonte de reserva e depois trocar. Por padrão, o módulo [`next/font`](/docs/app/api-reference/components/font) deixa essa troca menos visível:
+
+- Ele serve os arquivos de fonte junto com os outros assets estáticos, então o navegador não abre uma conexão com outra origem.
+- Ele [carrega antecipadamente](/docs/app/api-reference/components/font#preloading) os arquivos de fonte para as rotas que os usam.
+- Ele gera uma [fonte de reserva](/docs/app/api-reference/components/font#adjustfontfallback) com métricas ajustadas para coincidir com a fonte web, então o texto ocupa quase o mesmo espaço antes e depois da troca.
+
+O valor padrão de [`display`](/docs/app/api-reference/components/font#display) é `swap`, então o texto fica legível na fonte de reserva enquanto a fonte web carrega.
+
+Os arquivos de fonte são servidos de `/_next/static/` com o header `Cache-Control` `public, max-age=31536000, immutable`, então o navegador pode reutilizá-los em visitas futuras sem fazer uma requisição. Se você hospeda por conta própria atrás de um CDN ou proxy reverso, confira se ele repassa o header. Uma fonte que é pedida de novo a cada carregamento de página pode mostrar a fonte de reserva toda vez. Veja [cache de CDN](/docs/app/guides/cdn-caching#static-assets).
+
+Folhas de estilo e fontes são conhecidas quando o servidor renderiza o HTML. O estado exclusivo do cliente não é, e é isso que o resto deste guia trata.
+
+## Estado exclusivo do cliente \{#client-only-state}
 
 Preferências do usuário, configurações do navegador e armazenamento do lado do cliente não estão disponíveis durante a renderização no servidor. O servidor emite um padrão razoável, mas a UI que depende de estado exclusivo do cliente (locale, fuso horário, tema, interações persistidas) pode precisar ser atualizada no navegador. Corrigi-la depois que o navegador já pintou a tela pode produzir um flash de conteúdo sem estilo (FOUC).
 

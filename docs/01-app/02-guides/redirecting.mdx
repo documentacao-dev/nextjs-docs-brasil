@@ -1,7 +1,7 @@
 ---
-title: How to handle redirects in Next.js
-nav_title: Redirecting
-description: Learn the different ways to handle redirects in Next.js.
+title: Como lidar com redirecionamentos no Next.js
+nav_title: Redirecionamentos
+description: Conheça as diferentes formas de lidar com redirecionamentos no Next.js.
 related:
   links:
     - app/api-reference/functions/redirect
@@ -10,37 +10,37 @@ related:
     - app/api-reference/config/next-config-js/redirects
 ---
 
-There are a few ways you can handle redirects in Next.js. This page will go through each available option, use cases, and how to manage large numbers of redirects.
+Há algumas formas de lidar com redirecionamentos no Next.js. Esta página percorre cada opção disponível, os casos de uso e como gerenciar grandes quantidades de redirecionamentos.
 
 <AppOnly>
 
-| API                                                           | Purpose                                           | Where                                               | Status Code                            |
-| ------------------------------------------------------------- | ------------------------------------------------- | --------------------------------------------------- | -------------------------------------- |
-| [`redirect`](#redirect-function)                              | Redirect user after a mutation or event           | Server Components, Server Functions, Route Handlers | 307 (Temporary) or 303 (Server Action) |
-| [`permanentRedirect`](#permanentredirect-function)            | Redirect user after a mutation or event           | Server Components, Server Functions, Route Handlers | 308 (Permanent)                        |
-| [`useRouter`](#userouter-hook)                                | Perform a client-side navigation                  | Event Handlers in Client Components                 | N/A                                    |
-| [`redirects` in `next.config.js`](#redirects-in-nextconfigjs) | Redirect an incoming request based on a path      | `next.config.js` file                               | 307 (Temporary) or 308 (Permanent)     |
-| [`NextResponse.redirect`](#nextresponseredirect-in-proxy)     | Redirect an incoming request based on a condition | Proxy                                               | Any                                    |
+| API                                                           | Finalidade                                              | Onde                                                | Código de status                       |
+| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------- | -------------------------------------- |
+| [`redirect`](#redirect-function)                              | Redireciona o usuário após uma mutação ou evento        | Server Components, Server Functions, Route Handlers | 307 (temporário) ou 303 (Server Action) |
+| [`permanentRedirect`](#permanentredirect-function)            | Redireciona o usuário após uma mutação ou evento        | Server Components, Server Functions, Route Handlers | 308 (permanente)                       |
+| [`useRouter`](#userouter-hook)                                | Faz uma navegação no lado do cliente                    | Event handlers em Client Components                 | N/A                                    |
+| [`redirects` em `next.config.js`](#redirects-in-nextconfigjs) | Redireciona uma requisição recebida com base no caminho | Arquivo `next.config.js`                            | 307 (temporário) ou 308 (permanente)   |
+| [`NextResponse.redirect`](#nextresponseredirect-in-proxy)     | Redireciona uma requisição recebida com base em uma condição | Proxy                                          | Qualquer                               |
 
 </AppOnly>
 
 <PagesOnly>
 
-| API                                                           | Purpose                                           | Where                 | Status Code                        |
-| ------------------------------------------------------------- | ------------------------------------------------- | --------------------- | ---------------------------------- |
-| [`useRouter`](#userouter-hook)                                | Perform a client-side navigation                  | Components            | N/A                                |
-| [`redirects` in `next.config.js`](#redirects-in-nextconfigjs) | Redirect an incoming request based on a path      | `next.config.js` file | 307 (Temporary) or 308 (Permanent) |
-| [`NextResponse.redirect`](#nextresponseredirect-in-proxy)     | Redirect an incoming request based on a condition | Proxy                 | Any                                |
+| API                                                           | Finalidade                                              | Onde                  | Código de status                   |
+| ------------------------------------------------------------- | ------------------------------------------------------- | --------------------- | ---------------------------------- |
+| [`useRouter`](#userouter-hook)                                | Faz uma navegação no lado do cliente                    | Components            | N/A                                |
+| [`redirects` em `next.config.js`](#redirects-in-nextconfigjs) | Redireciona uma requisição recebida com base no caminho | Arquivo `next.config.js` | 307 (temporário) ou 308 (permanente) |
+| [`NextResponse.redirect`](#nextresponseredirect-in-proxy)     | Redireciona uma requisição recebida com base em uma condição | Proxy                 | Qualquer                           |
 
 </PagesOnly>
 
 <AppOnly>
 
-## `redirect` function
+## Função `redirect` \{#redirect-function}
 
-The `redirect` function allows you to redirect the user to another URL. You can call `redirect` in [Server Components](/docs/app/getting-started/server-and-client-components), [Route Handlers](/docs/app/api-reference/file-conventions/route), and [Server Functions](/docs/app/getting-started/mutating-data).
+A função `redirect` permite redirecionar o usuário para outra URL. Você pode chamar `redirect` em [Server Components](/docs/app/getting-started/server-and-client-components), [Route Handlers](/docs/app/api-reference/file-conventions/route) e [Server Functions](/docs/app/getting-started/mutating-data).
 
-`redirect` is often used after a mutation or event. For example, creating a post:
+`redirect` costuma ser usado após uma mutação ou evento. Por exemplo, ao criar um post:
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -78,21 +78,21 @@ export async function createPost(id) {
 }
 ```
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - In a Server Action, `redirect` performs a client-side navigation when JavaScript is available. Without JavaScript, the form submission uses a 303 (See Other). In other contexts, `redirect` uses a 307 (Temporary Redirect).
-> - `redirect` throws an error so it should be called **outside** the `try` block when using `try/catch` statements.
-> - `redirect` can be called in Client Components during the rendering process but not in event handlers. You can use the [`useRouter` hook](#userouter-hook) instead.
-> - `redirect` also accepts absolute URLs and can be used to redirect to external links.
-> - If you'd like to redirect before the render process, use [`next.config.js`](#redirects-in-nextconfigjs) or [Proxy](#nextresponseredirect-in-proxy).
+> - Em uma Server Action, `redirect` faz uma navegação no lado do cliente quando o JavaScript está disponível. Sem JavaScript, o envio do formulário usa 303 (See Other). Nos outros contextos, `redirect` usa 307 (Temporary Redirect).
+> - `redirect` lança um erro, então deve ser chamado **fora** do bloco `try` ao usar instruções `try/catch`.
+> - `redirect` pode ser chamado em Client Components durante o processo de renderização, mas não em event handlers. Nesse caso, você pode usar o [hook `useRouter`](#userouter-hook).
+> - `redirect` também aceita URLs absolutas e pode ser usado para redirecionar para links externos.
+> - Se quiser redirecionar antes do processo de renderização, use o [`next.config.js`](#redirects-in-nextconfigjs) ou o [Proxy](#nextresponseredirect-in-proxy).
 
-See the [`redirect` API reference](/docs/app/api-reference/functions/redirect) for more information.
+Veja a [referência da API `redirect`](/docs/app/api-reference/functions/redirect) para mais informações.
 
-## `permanentRedirect` function
+## Função `permanentRedirect` \{#permanentredirect-function}
 
-The `permanentRedirect` function allows you to **permanently** redirect the user to another URL. You can call `permanentRedirect` in [Server Components](/docs/app/getting-started/server-and-client-components), [Route Handlers](/docs/app/api-reference/file-conventions/route), and [Server Functions](/docs/app/getting-started/mutating-data).
+A função `permanentRedirect` permite redirecionar o usuário **permanentemente** para outra URL. Você pode chamar `permanentRedirect` em [Server Components](/docs/app/getting-started/server-and-client-components), [Route Handlers](/docs/app/api-reference/file-conventions/route) e [Server Functions](/docs/app/getting-started/mutating-data).
 
-`permanentRedirect` is often used after a mutation or event that changes an entity's canonical URL, such as updating a user's profile URL after they change their username:
+`permanentRedirect` costuma ser usado após uma mutação ou evento que altera a URL canônica de uma entidade, como atualizar a URL do perfil de um usuário depois que ele muda o nome de usuário:
 
 ```ts filename="app/actions.ts" switcher
 'use server'
@@ -130,21 +130,21 @@ export async function updateUsername(username, formData) {
 }
 ```
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - In a Server Action, `permanentRedirect` performs a client-side navigation when JavaScript is available. Without JavaScript, the form submission uses a 303 (See Other). In other contexts, `permanentRedirect` uses a 308 (Permanent Redirect).
-> - `permanentRedirect` also accepts absolute URLs and can be used to redirect to external links.
-> - If you'd like to redirect before the render process, use [`next.config.js`](#redirects-in-nextconfigjs) or [Proxy](#nextresponseredirect-in-proxy).
+> - Em uma Server Action, `permanentRedirect` faz uma navegação no lado do cliente quando o JavaScript está disponível. Sem JavaScript, o envio do formulário usa 303 (See Other). Nos outros contextos, `permanentRedirect` usa 308 (Permanent Redirect).
+> - `permanentRedirect` também aceita URLs absolutas e pode ser usado para redirecionar para links externos.
+> - Se quiser redirecionar antes do processo de renderização, use o [`next.config.js`](#redirects-in-nextconfigjs) ou o [Proxy](#nextresponseredirect-in-proxy).
 
-See the [`permanentRedirect` API reference](/docs/app/api-reference/functions/permanentRedirect) for more information.
+Veja a [referência da API `permanentRedirect`](/docs/app/api-reference/functions/permanentRedirect) para mais informações.
 
 </AppOnly>
 
-## `useRouter()` hook
+## Hook `useRouter()` \{#userouter-hook}
 
 <AppOnly>
 
-If you need to redirect inside an event handler in a Client Component, you can use the `push` method from the `useRouter` hook. For example:
+Se você precisar redirecionar dentro de um event handler em um Client Component, pode usar o método `push` do hook `useRouter`. Por exemplo:
 
 ```tsx filename="app/page.tsx" switcher
 'use client'
@@ -182,7 +182,7 @@ export default function Page() {
 
 <PagesOnly>
 
-If you need to redirect inside a component, you can use the `push` method from the `useRouter` hook. For example:
+Se você precisar redirecionar dentro de um componente, pode usar o método `push` do hook `useRouter`. Por exemplo:
 
 ```tsx filename="pages/index.tsx" switcher
 import { useRouter } from 'next/router'
@@ -214,29 +214,29 @@ export default function Page() {
 
 </PagesOnly>
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - If you don't need to programmatically navigate a user, you should use a [`<Link>`](/docs/app/api-reference/components/link) component.
+> - Se você não precisar navegar o usuário programaticamente, deve usar o componente [`<Link>`](/docs/app/api-reference/components/link).
 
 <AppOnly>
 
-See the [`useRouter` API reference](/docs/app/api-reference/functions/use-router) for more information.
+Veja a [referência da API `useRouter`](/docs/app/api-reference/functions/use-router) para mais informações.
 
 </AppOnly>
 
 <PagesOnly>
 
-See the [`useRouter` API reference](/docs/pages/api-reference/functions/use-router) for more information.
+Veja a [referência da API `useRouter`](/docs/pages/api-reference/functions/use-router) para mais informações.
 
 </PagesOnly>
 
-## `redirects` in `next.config.js`
+## `redirects` em `next.config.js` \{#redirects-in-nextconfigjs}
 
-The `redirects` option in the `next.config.js` file allows you to redirect an incoming request path to a different destination path. This is useful when you change the URL structure of pages or have a list of redirects that are known ahead of time.
+A opção `redirects` no arquivo `next.config.js` permite redirecionar um caminho de requisição recebida para um caminho de destino diferente. Isso é útil quando você muda a estrutura de URLs das páginas ou tem uma lista de redirecionamentos conhecida com antecedência.
 
-`redirects` supports [path](/docs/app/api-reference/config/next-config-js/redirects#path-matching), [header, cookie, and query matching](/docs/app/api-reference/config/next-config-js/redirects#header-cookie-and-query-matching), giving you the flexibility to redirect users based on an incoming request.
+`redirects` aceita correspondência por [caminho](/docs/app/api-reference/config/next-config-js/redirects#path-matching) e por [header, cookie e query](/docs/app/api-reference/config/next-config-js/redirects#header-cookie-and-query-matching), o que dá flexibilidade para redirecionar usuários com base em uma requisição recebida.
 
-To use `redirects`, add the option to your `next.config.js` file:
+Para usar `redirects`, adicione a opção ao seu arquivo `next.config.js`:
 
 ```ts filename="next.config.ts" switcher
 import type { NextConfig } from 'next'
@@ -284,19 +284,19 @@ module.exports = {
 }
 ```
 
-See the [`redirects` API reference](/docs/app/api-reference/config/next-config-js/redirects) for more information.
+Veja a [referência da API `redirects`](/docs/app/api-reference/config/next-config-js/redirects) para mais informações.
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - `redirects` can return a 307 (Temporary Redirect) or 308 (Permanent Redirect) status code with the `permanent` option.
-> - `redirects` may have a limit on platforms. For example, on Vercel, there's a limit of 1,024 redirects. To manage a large number of redirects (1000+), consider creating a custom solution using [Proxy](/docs/app/api-reference/file-conventions/proxy). See [managing redirects at scale](#managing-redirects-at-scale-advanced) for more.
-> - `redirects` runs **before** Proxy.
+> - `redirects` pode retornar o código de status 307 (Temporary Redirect) ou 308 (Permanent Redirect) com a opção `permanent`.
+> - `redirects` pode ter limites em algumas plataformas. Por exemplo, na Vercel há um limite de 1.024 redirecionamentos. Para gerenciar um grande número de redirecionamentos (1000+), considere criar uma solução personalizada usando o [Proxy](/docs/app/api-reference/file-conventions/proxy). Veja [gerenciando redirecionamentos em escala](#managing-redirects-at-scale-advanced) para mais detalhes.
+> - `redirects` roda **antes** do Proxy.
 
-## `NextResponse.redirect` in Proxy
+## `NextResponse.redirect` no Proxy \{#nextresponseredirect-in-proxy}
 
-Proxy allows you to run code before a request is completed. Then, based on the incoming request, redirect to a different URL using `NextResponse.redirect`. This is useful if you want to redirect users based on a condition (e.g. authentication, session management, etc) or have [a large number of redirects](#managing-redirects-at-scale-advanced).
+O Proxy permite executar código antes que uma requisição seja concluída. Então, com base na requisição recebida, redirecione para outra URL usando `NextResponse.redirect`. Isso é útil se você quiser redirecionar usuários com base em uma condição (por exemplo, autenticação, gerenciamento de sessão etc.) ou tiver [um grande número de redirecionamentos](#managing-redirects-at-scale-advanced).
 
-For example, to redirect the user to a `/login` page if they are not authenticated:
+Por exemplo, para redirecionar o usuário para a página `/login` caso ele não esteja autenticado:
 
 ```ts filename="proxy.ts" switcher
 import { NextResponse, NextRequest } from 'next/server'
@@ -340,28 +340,28 @@ export const config = {
 }
 ```
 
-> **Good to know**:
+> **Bom saber:**
 >
-> - Proxy runs **after** `redirects` in `next.config.js` and **before** rendering.
+> - O Proxy roda **depois** dos `redirects` em `next.config.js` e **antes** da renderização.
 
-See the [Proxy](/docs/app/api-reference/file-conventions/proxy) documentation for more information.
+Veja a documentação do [Proxy](/docs/app/api-reference/file-conventions/proxy) para mais informações.
 
-## Managing redirects at scale (advanced)
+## Gerenciando redirecionamentos em escala (avançado) \{#managing-redirects-at-scale-advanced}
 
-To manage a large number of redirects (1000+), you may consider creating a custom solution using Proxy. This allows you to handle redirects programmatically without having to redeploy your application.
+Para gerenciar um grande número de redirecionamentos (1000+), você pode considerar criar uma solução personalizada usando o Proxy. Isso permite tratar redirecionamentos de forma programática, sem precisar fazer deploy de novo do seu app.
 
-To do this, you'll need to consider:
+Para isso, você precisará considerar:
 
-1. Creating and storing a redirect map.
-2. Optimizing data lookup performance.
+1. Criar e armazenar um mapa de redirecionamentos.
+2. Otimizar o desempenho da busca de dados.
 
-> **Next.js Example**: See our [Proxy with Bloom filter](https://redirects-bloom-filter.vercel.app/) example for an implementation of the recommendations below.
+> **Exemplo do Next.js**: Veja o exemplo [Proxy com Bloom filter](https://redirects-bloom-filter.vercel.app/), com uma implementação das recomendações abaixo.
 
-### 1. Creating and storing a redirect map
+### 1. Criando e armazenando um mapa de redirecionamentos \{#1-creating-and-storing-a-redirect-map}
 
-A redirect map is a list of redirects that you can store in a database (usually a key-value store) or JSON file.
+Um mapa de redirecionamentos é uma lista de redirecionamentos que pode ser armazenada em um banco de dados (geralmente um key-value store) ou em um arquivo JSON.
 
-Consider the following data structure:
+Considere a seguinte estrutura de dados:
 
 ```json
 {
@@ -376,7 +376,7 @@ Consider the following data structure:
 }
 ```
 
-In [Proxy](/docs/app/api-reference/file-conventions/proxy), you can read from a database such as Vercel's [Global Config](https://vercel.com/docs/global-config/get-started) or [Redis](https://vercel.com/docs/redis), and redirect the user based on the incoming request:
+No [Proxy](/docs/app/api-reference/file-conventions/proxy), você pode ler de um banco de dados, como o [Global Config](https://vercel.com/docs/global-config/get-started) da Vercel ou o [Redis](https://vercel.com/docs/redis), e redirecionar o usuário com base na requisição recebida:
 
 ```ts filename="proxy.ts" switcher
 import { NextResponse, NextRequest } from 'next/server'
@@ -421,16 +421,16 @@ export async function proxy(request) {
 }
 ```
 
-### 2. Optimizing data lookup performance
+### 2. Otimizando o desempenho da busca de dados \{#2-optimizing-data-lookup-performance}
 
-Reading a large dataset for every incoming request can be slow and expensive. There are two ways you can optimize data lookup performance:
+Ler um grande conjunto de dados a cada requisição recebida pode ser lento e caro. Há duas formas de otimizar o desempenho da busca de dados:
 
-- Use a database that is optimized for fast reads
-- Use a data lookup strategy such as a [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) to efficiently check if a redirect exists **before** reading the larger redirects file or database.
+- Usar um banco de dados otimizado para leituras rápidas
+- Usar uma estratégia de busca de dados, como um [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter), para verificar com eficiência se um redirecionamento existe **antes** de ler o arquivo ou banco de dados de redirecionamentos, que costuma ser maior.
 
-Considering the previous example, you can import a generated bloom filter file into Proxy, then, check if the incoming request pathname exists in the bloom filter.
+Considerando o exemplo anterior, você pode importar um arquivo de Bloom filter gerado para dentro do Proxy e, então, verificar se o pathname da requisição recebida existe no Bloom filter.
 
-If it does, forward the request to a <AppOnly>[Route Handler](/docs/app/api-reference/file-conventions/route)</AppOnly> <PagesOnly>[API Routes](/docs/pages/building-your-application/routing/api-routes)</PagesOnly> which will check the actual file and redirect the user to the appropriate URL. This avoids importing a large redirects file into Proxy, which can slow down every incoming request.
+Se existir, encaminhe a requisição para um <AppOnly>[Route Handler](/docs/app/api-reference/file-conventions/route)</AppOnly> <PagesOnly>[API Routes](/docs/pages/building-your-application/routing/api-routes)</PagesOnly>, que vai verificar o arquivo de fato e redirecionar o usuário para a URL apropriada. Isso evita importar um arquivo grande de redirecionamentos no Proxy, o que pode deixar lenta cada requisição recebida.
 
 ```ts filename="proxy.ts" switcher
 import { NextResponse, NextRequest } from 'next/server'
@@ -530,7 +530,7 @@ export async function proxy(request) {
 
 <AppOnly>
 
-Then, in the Route Handler:
+Depois, no Route Handler:
 
 ```ts filename="app/api/redirects/route.ts" switcher
 import { NextRequest, NextResponse } from 'next/server'
@@ -587,7 +587,7 @@ export function GET(request) {
 
 <PagesOnly>
 
-Then, in the API Route:
+Depois, na API Route:
 
 ```ts filename="pages/api/redirects.ts" switcher
 import type { NextApiRequest, NextApiResponse } from 'next'
@@ -641,7 +641,9 @@ export default function handler(req, res) {
 
 </PagesOnly>
 
-> **Good to know:**
+> **Bom saber:**
 >
-> - To generate a bloom filter, you can use a library like [`bloom-filters`](https://www.npmjs.com/package/bloom-filters).
-> - You should validate requests made to your Route Handler to prevent malicious requests.
+> - Para gerar um Bloom filter, você pode usar uma biblioteca como o [`bloom-filters`](https://www.npmjs.com/package/bloom-filters).
+> - Você deve validar as requisições feitas ao seu Route Handler para evitar requisições maliciosas.
+
+{/* ia-translate: true */}

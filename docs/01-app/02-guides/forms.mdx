@@ -273,6 +273,8 @@ export function Signup() {
 }
 ```
 
+O React redefine os campos não controlados depois que a action é concluída. Para manter os valores enviados, retorne-os em `state` e passe-os para o `defaultValue` de cada campo, como mostrado na documentação do React para [`useActionState`](https://react.dev/reference/react/useActionState#displaying-validation-errors-and-preserving-form-values) e [`<form>`](https://react.dev/reference/react-dom/components/form#preserve-form-values-after-an-action). Para um exemplo maior, veja [Manage form lifecycle](/docs/app/guides/interactive-apps#step-6-manage-form-lifecycle) no guia Criando apps interativos.
+
 ## Estados pendentes \{#pending-states}
 
 O hook [`useActionState`](https://react.dev/reference/react/useActionState) expõe um booleano `pending` que pode ser usado para mostrar um indicador de carregamento ou desabilitar o botão de envio enquanto a action está sendo executada.

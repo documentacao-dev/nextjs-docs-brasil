@@ -1,38 +1,38 @@
 ---
-title: How Next.js preserves UI state with Activity
-nav_title: Preserving UI state
-description: Learn how React's Activity component preserves UI state across navigations in Next.js and how to control what resets.
+title: Como o Next.js preserva o estado da UI com o Activity
+nav_title: Preservando o estado da UI
+description: Saiba como o componente Activity do React preserva o estado da UI entre navegações no Next.js e como controlar o que é redefinido.
 related:
-  title: Related
-  description: Learn more about Cache Components and preserving UI state.
+  title: Relacionado
+  description: Saiba mais sobre Cache Components e a preservação do estado da UI.
   links:
     - app/getting-started/caching
     - app/guides/migrating-to-cache-components
 ---
 
-> **Good to know:** This guide assumes [Cache Components](/docs/app/getting-started/caching) is enabled. Enable it by setting [`cacheComponents: true`](/docs/app/api-reference/config/next-config-js/cacheComponents) in your Next config file.
+> **Bom saber:** este guia pressupõe que o [Cache Components](/docs/app/getting-started/caching) está habilitado. Habilite-o definindo [`cacheComponents: true`](/docs/app/api-reference/config/next-config-js/cacheComponents) no seu arquivo de configuração do Next.
 
-Before Cache Components, preserving page-level state across navigations required workarounds like hoisting state to a [shared layout](/docs/app/getting-started/layouts-and-pages#nesting-layouts) or using an external store. With Cache Components, Next.js preserves state and DOM out of the box.
+Antes do Cache Components, preservar o estado no nível da página entre navegações exigia soluções alternativas, como elevar o estado para um [layout compartilhado](/docs/app/getting-started/layouts-and-pages#nesting-layouts) ou usar um store externo. Com o Cache Components, o Next.js preserva o estado e o DOM por padrão.
 
-Instead of unmounting pages on navigation, Next.js hides them using React's [`<Activity>`](https://react.dev/reference/react/Activity) component. Activity keeps the DOM in the document (hidden with `display: none`), so both React state and DOM state are preserved: form drafts, scroll positions, expanded `<details>` elements, video playback progress, and more.
+Em vez de desmontar as páginas durante a navegação, o Next.js as oculta usando o componente [`<Activity>`](https://react.dev/reference/react/Activity) do React. O Activity mantém o DOM no documento (oculto com `display: none`), então tanto o estado do React quanto o estado do DOM são preservados: rascunhos de formulários, posições de rolagem, elementos `<details>` expandidos, progresso de reprodução de vídeo e muito mais.
 
-Next.js preserves up to 3 routes. Beyond that, the oldest route is evicted and will re-render fresh.
+O Next.js preserva até 3 rotas. Além disso, a rota mais antiga é removida e será renderizada novamente do zero.
 
-> **Good to know:** Use [`useRouter().bfcacheId`](/docs/app/api-reference/functions/use-router#bfcacheid) as a [React `key`](https://react.dev/learn/preserving-and-resetting-state#option-2-resetting-state-with-a-key): a single `<Fragment key={bfcacheId}>` resets an entire subtree on push or replace navigations (including `<Link>` clicks and `router.push` / `router.replace`) while still restoring state on browser back/forward. `bfcacheId` is mainly a migration tool. For new code, prefer the per-pattern resets below.
+> **Bom saber:** use [`useRouter().bfcacheId`](/docs/app/api-reference/functions/use-router#bfcacheid) como uma [`key` do React](https://react.dev/learn/preserving-and-resetting-state#option-2-resetting-state-with-a-key): um único `<Fragment key={bfcacheId}>` redefine uma subárvore inteira em navegações de push ou replace (incluindo cliques em `<Link>` e chamadas de `router.push` / `router.replace`), enquanto ainda restaura o estado ao voltar ou avançar pelo navegador. O `bfcacheId` é principalmente uma ferramenta de migração. Para código novo, prefira os resets específicos de cada padrão abaixo.
 
-## Choosing what to preserve
+## Escolhendo o que preservar \{#choosing-what-to-preserve}
 
-Activity preserves all component state and DOM state by default. Whether to preserve or reset a piece of state depends on how people use the UI. The examples below illustrate patterns you can apply to other components with the same state or cleanup needs.
+O Activity preserva todo o estado de componentes e do DOM por padrão. Preservar ou redefinir um trecho de estado depende de como as pessoas usam a interface. Os exemplos abaixo ilustram padrões que você pode aplicar a outros componentes com o mesmo tipo de estado ou a mesma necessidade de limpeza.
 
-### Expandable UI (dropdowns, accordions, panels)
+### Interfaces expansíveis (dropdowns, acordeões, painéis) \{#expandable-ui-dropdowns-accordions-panels}
 
-When a user navigates away and returns, Activity preserves the open/closed state of expandable elements.
+Quando o usuário navega para outra página e volta, o Activity preserva o estado aberto/fechado dos elementos expansíveis.
 
-**When to keep it:** A sidebar with expanded sections, a FAQ accordion, or a filters panel. The user set up their view intentionally, and restoring it avoids re-doing that work.
+**Quando manter:** uma sidebar com seções expandidas, um acordeão de FAQ ou um painel de filtros. O usuário configurou a visualização de propósito, e restaurá-la evita refazer esse trabalho.
 
-**When to reset it:** A dropdown menu or popover triggered by a button click. These are transient interactions, not persistent view state. Returning to a page with a dropdown already open is not user friendly.
+**Quando redefinir:** um menu dropdown ou popover acionado por um clique em botão. São interações transitórias, não estado persistente da visualização. Voltar para uma página com um dropdown já aberto não é amigável ao usuário.
 
-When React state should reset on hide, update it in a `useLayoutEffect` cleanup. For example, this dropdown closes when Activity hides the component:
+Quando o estado do React deve ser redefinido ao ocultar, atualize-o em uma limpeza de `useLayoutEffect`. Por exemplo, este dropdown fecha quando o Activity oculta o componente:
 
 ```tsx highlight={8-10}
 'use client'
@@ -64,13 +64,13 @@ function SettingsDropdown() {
 }
 ```
 
-The cleanup resets `isOpen` before Activity hides the component, so the dropdown is closed when the user returns.
+A limpeza redefine `isOpen` antes de o Activity ocultar o componente, então o dropdown está fechado quando o usuário volta.
 
-You can also use `Link`'s [`onNavigate`](/docs/app/api-reference/components/link#onnavigate) callback to close dropdowns immediately when a navigation link is clicked.
+Você também pode usar o callback [`onNavigate`](/docs/app/api-reference/components/link#onnavigate) do `Link` para fechar dropdowns imediatamente quando um link de navegação é clicado.
 
-#### Native popovers
+#### Popovers nativos \{#native-popovers}
 
-Native popovers keep their open state in the DOM. In this example, a `useLayoutEffect` cleanup calls [`hidePopover()`](https://developer.mozilla.org/docs/Web/API/HTMLElement/hidePopover) to close the popover when Activity hides the component.
+Popovers nativos mantêm o estado aberto no DOM. Neste exemplo, uma limpeza de `useLayoutEffect` chama [`hidePopover()`](https://developer.mozilla.org/docs/Web/API/HTMLElement/hidePopover) para fechar o popover quando o Activity oculta o componente.
 
 ```tsx highlight={9-12}
 'use client'
@@ -98,21 +98,21 @@ function SettingsPopover() {
 }
 ```
 
-Because hidden pages remain in the DOM, reusing a hard-coded ID across pages can associate a button with the wrong popover. [`useId`](https://react.dev/reference/react/useId) gives each component instance a unique ID, keeping the button associated with its own popover. The same applies to IDs used by labels, `aria-describedby`, and the `form` attribute. For radio groups without separate forms, give each instance its own group name.
+Como as páginas ocultas permanecem no DOM, reutilizar um ID fixo no código entre páginas pode associar um botão ao popover errado. O [`useId`](https://react.dev/reference/react/useId) gera um ID único para cada instância do componente, mantendo o botão associado ao próprio popover. O mesmo vale para IDs usados por labels, `aria-describedby` e pelo atributo `form`. Para grupos de radio sem formulários separados, dê a cada instância o seu próprio nome de grupo.
 
-### Dialog and initialization logic
+### Diálogo e lógica de inicialização \{#dialog-and-initialization-logic}
 
-Activity preserves a dialog's open/closed state. When Activity shows the component again, React re-runs its Effects, including initialization logic such as focusing an input.
+O Activity preserva o estado aberto/fechado de um diálogo. Quando o Activity mostra o componente novamente, o React executa de novo os seus Effects, incluindo a lógica de inicialização, como colocar o foco em um input.
 
-**When to keep it:** A multi-step wizard or a settings panel that the user was actively working in. Preserving the step and input state avoids losing progress.
+**Quando manter:** um wizard de várias etapas ou um painel de configurações em que o usuário estava trabalhando ativamente. Preservar a etapa e o estado dos inputs evita perder o progresso.
 
-**When to reset it:** A temporary edit dialog that should be closed when the user returns.
+**Quando redefinir:** um diálogo de edição temporário que deve ser fechado quando o usuário volta.
 
-To reset the open/closed state on hide, use a `useLayoutEffect` cleanup as in the [dropdown example](#expandable-ui-dropdowns-accordions-panels).
+Para redefinir o estado aberto/fechado ao ocultar, use uma limpeza de `useLayoutEffect`, como no [exemplo do dropdown](#expandable-ui-dropdowns-accordions-panels).
 
-For controlled dialogs rendered through a portal, reset the open state in the component that owns it, as in the dropdown example.
+Para diálogos controlados renderizados por meio de um portal, redefina o estado aberto no componente que o controla, como no exemplo do dropdown.
 
-For native dialogs opened with `showModal()`, use a ref to the `<dialog>` element and call [`close()`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/close) during cleanup. This closes the dialog when Activity hides the component.
+Para diálogos nativos abertos com `showModal()`, use uma ref para o elemento `<dialog>` e chame [`close()`](https://developer.mozilla.org/docs/Web/API/HTMLDialogElement/close) na limpeza. Isso fecha o diálogo quando o Activity oculta o componente.
 
 ```tsx highlight={3}
 useLayoutEffect(() => {
@@ -121,9 +121,9 @@ useLayoutEffect(() => {
 }, [])
 ```
 
-#### Controlling a dialog with the URL
+#### Controlando um diálogo pela URL \{#controlling-a-dialog-with-the-url}
 
-If a dialog should open when visiting a particular URL, derive its state from a search parameter. For example, this dialog opens when the URL includes `?edit=true`:
+Se um diálogo deve abrir ao visitar uma URL específica, derive o estado dele de um search parameter. Por exemplo, este diálogo abre quando a URL inclui `?edit=true`:
 
 ```tsx highlight={11,20-22,26-29,31,36}
 'use client'
@@ -169,21 +169,21 @@ function ProductDialog() {
 }
 ```
 
-Keeping the button outside the [`Suspense` boundary](/docs/app/api-reference/functions/use-search-params#prerendering) lets it prerender while the dialog reads search parameters. The [empty fallback](/docs/app/guides/streaming#choosing-a-fallback) avoids showing editor loading UI on URLs that don't open the dialog. If a parent already provides a suitable boundary, omit the boundary in this example.
+Manter o botão fora do [limite do `Suspense`](/docs/app/api-reference/functions/use-search-params#prerendering) permite que ele entre no prerendering enquanto o diálogo lê os search parameters. O [fallback vazio](/docs/app/guides/streaming#choosing-a-fallback) evita mostrar a interface de carregamento do editor em URLs que não abrem o diálogo. Se um componente pai já fornecer um limite adequado, omita o limite neste exemplo.
 
-Returning through a link without `?edit=true` closes the dialog. Browser back and forward navigation restore the URL for that history entry, so returning to a URL with `?edit=true` opens it again.
+Voltar por um link sem `?edit=true` fecha o diálogo. A navegação de voltar e avançar do navegador restaura a URL daquela entrada do histórico, então voltar para uma URL com `?edit=true` o abre novamente.
 
-### Forms, inputs, and state
+### Formulários, inputs e estado \{#forms-inputs-and-state}
 
-Activity preserves form input values (text fields, selected options, checkbox states), submission results, and status messages across navigations.
+O Activity preserva os valores dos inputs de formulários (campos de texto, opções selecionadas, estados de checkbox), os resultados de envio e as mensagens de status entre navegações.
 
-**When to keep it:** A search page with filters, a draft the user was composing, or a settings form with unsaved changes. Preserving input state is one of the biggest UX wins because the user doesn't lose work.
+**Quando manter:** uma página de busca com filtros, um rascunho que o usuário estava escrevendo ou um formulário de configurações com alterações não salvas. Preservar o estado dos inputs é um dos maiores ganhos de UX, porque o usuário não perde o trabalho.
 
-**When to reset it:** A "new transaction" flow where each visit should start fresh, or a form where stale success/error messages would be confusing in a new context.
+**Quando redefinir:** um fluxo de "nova transação" em que cada visita deve começar do zero, ou um formulário em que mensagens antigas de sucesso ou erro seriam confusas em um novo contexto.
 
-#### Resetting form state on submit
+#### Redefinindo o estado do formulário ao enviar \{#resetting-form-state-on-submit}
 
-Consider a page where the user creates a new item. After submitting, `router.push` navigates to the new record. Since Activity preserves the page, navigating back shows the previous name still in the form. Reset state in the event handler to keep the form fresh:
+Considere uma página em que o usuário cria um novo item. Depois do envio, o `router.push` navega para o novo registro. Como o Activity preserva a página, ao voltar aparece o nome anterior ainda no formulário. Redefina o estado no event handler para manter o formulário limpo:
 
 ```tsx filename="app/new/page.tsx" highlight={13}
 'use client'
@@ -211,13 +211,13 @@ export default function NewItemPage() {
 }
 ```
 
-#### Resetting stale status messages
+#### Redefinindo mensagens de status obsoletas \{#resetting-stale-status-messages}
 
-If after submitting you set a status into state to render a feedback message, there's often not a reliable user-initiated event to clear it.
+Se, depois do envio, você colocar um status no estado para renderizar uma mensagem de feedback, geralmente não há um evento confiável disparado pelo usuário para limpá-lo.
 
-The user might navigate via `next/link` elements out of your control, or via browser controls.
+O usuário pode navegar por elementos `next/link` fora do seu controle, ou pelos controles do navegador.
 
-Navigating back to the form shows a stale message. In this case, you may use a `useLayoutEffect` cleanup to reset the form and state:
+Ao voltar para o formulário, aparece uma mensagem obsoleta. Nesse caso, você pode usar uma limpeza de `useLayoutEffect` para redefinir o formulário e o estado:
 
 ```tsx highlight={17-26}
 'use client'
@@ -257,14 +257,14 @@ function ContactForm() {
 }
 ```
 
-The `shouldReset` ref ensures the cleanup only runs after a successful submission. If the user navigates away mid-draft without submitting, their input is preserved.
+O ref `shouldReset` garante que a limpeza só execute depois de um envio bem-sucedido. Se o usuário sair no meio de um rascunho sem enviar, o que ele digitou é preservado.
 
-If you use [`useActionState`](https://react.dev/reference/react/useActionState), the same approach applies. See [Reset state](https://react.dev/reference/react/useActionState#reset-state) in the React docs for how to add a `RESET` action to your reducer. For more on building responsive interactions with these hooks, see the [Building interactive apps](/docs/app/guides/interactive-apps) guide.
+Se você usar o [`useActionState`](https://react.dev/reference/react/useActionState), a mesma abordagem se aplica. Veja [Redefinir o estado](https://react.dev/reference/react/useActionState#reset-state) na documentação do React para saber como adicionar uma ação `RESET` ao seu reducer. Para mais sobre como criar interações responsivas com esses hooks, veja o guia [Criando apps interativos](/docs/app/guides/interactive-apps).
 
 <details>
-<summary>Resetting uncontrolled form fields with a callback ref</summary>
+<summary>Redefinindo campos de formulário não controlados com um callback ref</summary>
 
-For uncontrolled inputs, a callback ref can call [`form.reset()`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset) when Activity hides the component. This restores the inputs to their default values:
+Para inputs não controlados, um callback ref pode chamar [`form.reset()`](https://developer.mozilla.org/docs/Web/API/HTMLFormElement/reset) quando o Activity oculta o componente. Isso restaura os inputs aos valores padrão:
 
 ```tsx highlight={3-5}
 'use client'
@@ -284,19 +284,19 @@ function ContactForm() {
 }
 ```
 
-React runs the previous [ref callback’s cleanup](https://react.dev/reference/react-dom/components/common#ref-callback) when the callback changes. Defining `resetOnHide` outside the component keeps it stable, so a re-render does not unexpectedly reset the form.
+O React executa a [limpeza do ref callback anterior](https://react.dev/reference/react-dom/components/common#ref-callback) quando o callback muda. Definir `resetOnHide` fora do componente o mantém estável, então uma nova renderização não redefine o formulário sem querer.
 
-`form.reset()` does not reset React state. For controlled inputs, reset the state passed to `value` or `checked`, as in the examples above.
+`form.reset()` não redefine o estado do React. Para inputs controlados, redefina o estado passado para `value` ou `checked`, como nos exemplos acima.
 
 </details>
 
-### State updated while hidden
+### Estado atualizado enquanto oculto \{#state-updated-while-hidden}
 
-State can change while Activity keeps a page hidden. In development, Strict Mode can run Effect cleanup again when a hidden page becomes visible. An unconditional reset in that cleanup can discard updates received while hidden. See [Tracking whether an Effect has run before](#tracking-whether-an-effect-has-run-before) for more on the Effect lifecycle.
+O estado pode mudar enquanto o Activity mantém uma página oculta. Em desenvolvimento, o Strict Mode pode executar a limpeza de Effect novamente quando uma página oculta volta a ficar visível. Uma redefinição incondicional nessa limpeza pode descartar atualizações recebidas enquanto a página estava oculta. Veja [Rastreando se um Effect já foi executado](#tracking-whether-an-effect-has-run-before) para mais sobre o ciclo de vida dos Effects.
 
-For example, an inbox uses Effect cleanup to clear its notification when the user leaves. A new notification arrives while the inbox is hidden. If cleanup runs again on return, it clears the new notification before the user sees it.
+Por exemplo, uma caixa de entrada usa a limpeza de Effect para limpar a notificação quando o usuário sai. Uma nova notificação chega enquanto a caixa de entrada está oculta. Se a limpeza rodar de novo ao voltar, ela apaga a nova notificação antes de o usuário vê-la.
 
-Clear the previous notification from the navigation handler instead:
+Em vez disso, limpe a notificação anterior no handler de navegação:
 
 ```tsx filename="app/inbox/navigation.tsx" highlight={11}
 'use client'
@@ -316,15 +316,15 @@ export function InboxNavigation({
 }
 ```
 
-This clears the notification when navigating through this link. To cover browser controls and other links, [observe route changes from a shared layout](/docs/app/api-reference/functions/use-pathname#do-something-in-response-to-a-route-change) and clear the notification for the page being left.
+Isso limpa a notificação ao navegar por este link. Para cobrir os controles do navegador e os outros links, [observe as mudanças de rota em um layout compartilhado](/docs/app/api-reference/functions/use-pathname#do-something-in-response-to-a-route-change) e limpe a notificação da página que está sendo deixada.
 
-## State and authentication
+## Estado e autenticação \{#state-and-authentication}
 
-Activity preserves local component state (`useState`, DOM input values) across navigations, including authentication changes. This is standard React behavior: props changing (such as receiving a new user) triggers a re-render but does not reset existing state. A draft composed by one user shouldn't be visible to another.
+O Activity preserva o estado local dos componentes (`useState`, valores dos inputs no DOM) entre navegações, inclusive quando a autenticação muda. Esse é o comportamento padrão do React: quando as props mudam (como ao receber um novo usuário), há uma nova renderização, mas o estado existente não é redefinido. Um rascunho escrito por um usuário não deve ficar visível para outro.
 
-For logout flows, using `window.location.href` instead of `router.push` triggers a full page reload, clearing all client-side state.
+Em fluxos de logout, usar `window.location.href` em vez de `router.push` dispara um recarregamento completo da página, o que limpa todo o estado do lado do cliente.
 
-To reset a form when the user changes without a full reload, key it by user ID. React creates a new form for each identity, including when signing in or out.
+Para redefinir um formulário quando o usuário muda sem um recarregamento completo, use o ID do usuário como `key`. O React cria um novo formulário para cada identidade, inclusive ao entrar ou sair da conta.
 
 ```tsx
 'use client'
@@ -342,11 +342,11 @@ function DraftForm() {
 }
 ```
 
-## Global styles
+## Estilos globais \{#global-styles}
 
-Page-level styles (CSS variables, z-index, global classes) can affect visible pages when the originating component is hidden by Activity. You likely want to disable them when hidden: a hidden page's accent color or z-index overrides shouldn't leak into the visible page.
+Estilos no nível da página (variáveis CSS, z-index, classes globais) podem afetar as páginas visíveis quando o componente de origem está oculto pelo Activity. Normalmente você vai querer desativá-los quando estiverem ocultos: a cor de destaque ou o z-index de uma página oculta não devem vazar para a página visível.
 
-Use a callback ref to toggle the stylesheet's `media` attribute:
+Use um callback ref para alternar o atributo `media` da folha de estilos:
 
 ```tsx
 <style
@@ -361,7 +361,7 @@ Use a callback ref to toggle the stylesheet's `media` attribute:
 </style>
 ```
 
-Or use `useLayoutEffect` when managing multiple style elements or more complex cleanup:
+Ou use `useLayoutEffect` quando estiver gerenciando vários elementos de estilo ou uma limpeza mais complexa:
 
 ```tsx
 'use client'
@@ -382,13 +382,13 @@ function PageWithStyles() {
 }
 ```
 
-When Activity hides the component, the cleanup sets `media="not all"`, which disables the stylesheet. When visible again, the Effect re-runs and resets `media` to enable it.
+Quando o Activity oculta o componente, a limpeza define `media="not all"`, o que desativa a folha de estilos. Quando ela volta a ficar visível, o Effect executa de novo e redefine `media` para ativá-la.
 
-### The `:has` selector
+### O seletor `:has` \{#the-has-selector}
 
-A [`:root:has(...)`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has) rule applies styles based on its selector. Neither the selected element nor the matched element knows about the relationship. It's valid CSS, but it bypasses React's data flow and couples unrelated components.
+Uma regra [`:root:has(...)`](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has) aplica estilos com base no seletor dela. Nem o elemento selecionado nem o elemento encontrado sabem da relação. É CSS válido, mas contorna o fluxo de dados do React e acopla componentes sem relação entre si.
 
-For global state, prefer a `data-*` attribute that React owns:
+Para estado global, prefira um atributo `data-*` controlado pelo React:
 
 ```tsx
 <html data-modal-open={modalOpen ? "true" : undefined}>
@@ -400,7 +400,7 @@ html[data-modal-open='true'] {
 }
 ```
 
-Reserve `:has()` for local parent/child styling within a component:
+Reserve `:has()` para a estilização local de pai e filho dentro de um componente:
 
 ```css
 .card:has(img) {
@@ -408,21 +408,21 @@ Reserve `:has()` for local parent/child styling within a component:
 }
 ```
 
-This isn't only a React data-flow or Next.js concern. Broad `:has()` selectors are a real performance bottleneck. See [Performance considerations](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has#performance_considerations) on MDN.
+Isso não é apenas uma questão de fluxo de dados do React ou do Next.js. Seletores `:has()` amplos são um gargalo real de desempenho. Veja [Considerações de desempenho](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Selectors/:has#performance_considerations) no MDN.
 
-> **Good to know:** If the hidden component itself defines the global `:has` rule, the toggle from the section above disables it along with the component's other styles.
+> **Bom saber:** se o próprio componente oculto define a regra global `:has`, a alternância da seção acima a desativa junto com os demais estilos do componente.
 
-## Testing
+## Testes \{#testing}
 
-Hidden Activity content has `display: none` but remains in the document. This applies both to routes preserved by Cache Components and to content you hide with `<Activity>` directly. It affects end-to-end testing with tools like Playwright, Cypress, or Puppeteer:
+O conteúdo oculto do Activity tem `display: none`, mas continua no documento. Isso vale tanto para as rotas preservadas pelo Cache Components quanto para o conteúdo que você oculta diretamente com `<Activity>`. Isso afeta testes de ponta a ponta com ferramentas como Playwright, Cypress ou Puppeteer:
 
-- **DOM queries can find hidden elements.** Selectors may match elements regardless of visibility.
-- **Interactions with hidden elements fail or time out.** Most tools wait for an element to become visible before interacting, but waiting doesn't narrow a query that matches both a visible and a hidden element. Playwright reports this as a strict mode violation.
-- **Assertions may match hidden content.** Be explicit about visibility when asserting element presence.
+- **Consultas no DOM podem encontrar elementos ocultos.** Seletores podem corresponder a elementos independentemente da visibilidade.
+- **Interações com elementos ocultos falham ou expiram.** A maioria das ferramentas espera o elemento ficar visível antes de interagir, mas esperar não restringe uma consulta que corresponde tanto a um elemento visível quanto a um oculto. O Playwright reporta isso como uma violação do strict mode.
+- **Asserções podem corresponder a conteúdo oculto.** Seja explícito sobre a visibilidade ao verificar a presença de um elemento.
 
-### Use visibility-aware selectors
+### Use seletores que consideram a visibilidade \{#use-visibility-aware-selectors}
 
-Prefer locators that query the accessibility tree, which leaves out hidden elements, or filter matches by visibility before acting on them. In Playwright, `getByRole` queries exclude hidden elements by default:
+Prefira localizadores que consultam a árvore de acessibilidade, que deixa de fora os elementos ocultos, ou filtre as correspondências por visibilidade antes de agir sobre elas. No Playwright, as consultas `getByRole` excluem elementos ocultos por padrão:
 
 ```ts
 // Good - getByRole excludes hidden elements by default
@@ -430,7 +430,7 @@ await page.getByRole('button', { name: 'Submit' }).click()
 await page.getByRole('textbox', { name: 'Email' }).fill('test@example.com')
 ```
 
-Other locators, including `getByLabel`, `getByPlaceholder`, and `.locator()`, can match hidden elements. Filter them by visibility explicitly:
+Outros localizadores, incluindo `getByLabel`, `getByPlaceholder` e `.locator()`, podem corresponder a elementos ocultos. Filtre-os por visibilidade explicitamente:
 
 ```ts
 // Filter by visibility explicitly
@@ -450,17 +450,17 @@ await page.getByLabel('Email').fill('test@example.com')
 await page.locator('.product-card').first().click()
 ```
 
-`getByRole` is robust to Activity, tabbed navigation, accordions, and any other pattern that keeps hidden content in the DOM. It queries the accessibility tree, which excludes hidden elements. Which locators match hidden elements varies between testing tools and their versions, so check your tool's documentation for its locators and test helpers to confirm.
+O `getByRole` é robusto para o Activity, a navegação por abas, os acordeões e qualquer outro padrão que mantenha conteúdo oculto no DOM. Ele consulta a árvore de acessibilidade, que exclui elementos ocultos. Quais localizadores correspondem a elementos ocultos varia entre ferramentas de teste e suas versões, então confira a documentação da sua ferramenta sobre localizadores e auxiliares de teste para validar.
 
-## Using Activity in your components
+## Usando o Activity nos seus componentes \{#using-activity-in-your-components}
 
-Cache Components uses Activity automatically at the route level, but you can also use `<Activity>` directly in your own components. This is useful for tabs, expandable panels, or any UI where you want to hide content without unmounting it.
+O Cache Components usa o Activity automaticamente no nível da rota, mas você também pode usar o `<Activity>` diretamente nos seus próprios componentes. Isso é útil para abas, painéis expansíveis ou qualquer interface em que você queira ocultar conteúdo sem desmontá-lo.
 
-### Prerendering hidden content
+### Prerendering de conteúdo oculto \{#prerendering-hidden-content}
 
-Activity can prerender content the user hasn't seen yet. Hidden boundaries render at lower priority. Combined with Suspense, this lets you prefetch data for content the user is likely to view next.
+O Activity pode fazer o prerendering de conteúdo que o usuário ainda não viu. Limites ocultos são renderizados com prioridade menor. Combinado com o Suspense, isso permite fazer prefetch de dados para o conteúdo que o usuário provavelmente vai ver em seguida.
 
-A Server Component can start fetching data immediately and pass the promise to a client component. The client component uses Activity to hide the content until the user requests it, and `use()` to resolve the promise when rendering:
+Um Server Component pode começar a buscar dados imediatamente e passar a promise para um Client Component. O Client Component usa o Activity para ocultar o conteúdo até o usuário pedi-lo, e `use()` para resolver a promise na renderização:
 
 ```tsx filename="app/page.tsx"
 import { Suspense } from 'react'
@@ -533,11 +533,11 @@ function CommentsSkeleton() {
 }
 ```
 
-The Server Component starts fetching comments immediately and passes the promise to `ExpandableComments`. Activity renders the hidden content at lower priority. When the user clicks "Show Comments", the comments appear immediately if the data is ready. Otherwise, Suspense shows `CommentsSkeleton` until the request completes.
+O Server Component começa a buscar os comentários imediatamente e passa a promise para `ExpandableComments`. O Activity renderiza o conteúdo oculto com prioridade menor. Quando o usuário clica no botão "Show Comments", os comentários aparecem na hora se os dados já estiverem prontos. Caso contrário, o Suspense mostra `CommentsSkeleton` até a requisição terminar.
 
-### Effect and media cleanup
+### Limpeza de Effects e de mídia \{#effect-and-media-cleanup}
 
-When Activity hides content, React runs Effect cleanup functions as it does on unmount. This means timers, subscriptions, and media playback pause automatically if you have proper cleanup:
+Quando o Activity oculta o conteúdo, o React executa as funções de limpeza dos Effects, assim como faz ao desmontar. Isso significa que timers, assinaturas e a reprodução de mídia são pausados automaticamente se você tiver uma limpeza adequada:
 
 ```tsx
 'use client'
@@ -556,7 +556,7 @@ function LiveTimer() {
 }
 ```
 
-For media elements like `<video>` and `<audio>`, `display: none` does not stop playback. Add explicit cleanup with `useLayoutEffect`:
+Para elementos de mídia como `<video>` e `<audio>`, `display: none` não interrompe a reprodução. Adicione uma limpeza explícita com `useLayoutEffect`:
 
 ```tsx
 'use client'
@@ -577,9 +577,9 @@ function VideoPlayer({ src }: { src: string }) {
 }
 ```
 
-When the component becomes visible again, Effects re-run and playback position is preserved since the DOM node was never removed.
+Quando o componente volta a ficar visível, os Effects são executados de novo e a posição da reprodução é preservada, já que o nó do DOM nunca foi removido.
 
-If cleanup removes or changes a DOM property, restore it in the Effect's setup. For example, the following Effect releases the video's media resource while hidden and restores its source when shown. It replaces the Effect in `VideoPlayer` above.
+Se a limpeza remover ou alterar uma propriedade do DOM, restaure-a no setup do Effect. Por exemplo, o Effect a seguir libera o recurso de mídia do vídeo enquanto ele está oculto e restaura a origem quando ele volta a ser exibido. Ele substitui o Effect de `VideoPlayer` acima.
 
 ```tsx highlight={4,7-8}
 useLayoutEffect(() => {
@@ -594,11 +594,11 @@ useLayoutEffect(() => {
 }, [src])
 ```
 
-Releasing the source also resets playback position. If you only need to stop playback, use the earlier `pause()` example to preserve it.
+Liberar a origem também redefine a posição da reprodução. Se você só precisa parar a reprodução, use o exemplo anterior com `pause()` para preservá-la.
 
-### Tracking whether an Effect has run before
+### Rastreando se um Effect já foi executado \{#tracking-whether-an-effect-has-run-before}
 
-Effects run on every hide-to-visible transition, not just the initial mount. A ref can record whether an Effect has run before:
+Os Effects são executados a cada transição de oculto para visível, não apenas na montagem inicial. Um ref pode registrar se um Effect já foi executado antes:
 
 ```tsx
 'use client'
@@ -621,12 +621,14 @@ function TrackedComponent() {
 }
 ```
 
-The ref persists across hide/show cycles. In development, [Strict Mode runs an extra setup and cleanup cycle](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-effects-in-development), so the `else` branch can also run on initial mount. This records whether the Effect has run before, not whether navigation occurred. Make setup and cleanup safe to repeat.
+O ref persiste entre os ciclos de ocultar e exibir. Em desenvolvimento, o [Strict Mode executa um ciclo extra de setup e limpeza](https://react.dev/reference/react/StrictMode#fixing-bugs-found-by-re-running-effects-in-development), então o ramo `else` também pode ser executado na montagem inicial. Isso registra se o Effect já foi executado antes, e não se houve navegação. Torne o setup e a limpeza seguros para repetição.
 
-## Examples
+## Exemplos \{#examples}
 
-The [Activity Patterns Demo](https://react-activity-patterns.labs.vercel.dev) ([source](https://github.com/nextjs/react-activity-patterns)) is a Next.js app with Cache Components enabled and three routes. Navigate between them to see state preservation in action:
+O [Activity Patterns Demo](https://react-activity-patterns.labs.vercel.dev) ([código-fonte](https://github.com/nextjs/react-activity-patterns)) é um app Next.js com Cache Components habilitado e três rotas. Navegue entre elas para ver a preservação do estado em ação:
 
-- **Data** — sortable table and selectable list that keep their state across navigations, plus a reviews section that prerenders in the background
-- **Forms** — filter panel with DOM state (`<details>`, checkboxes, text inputs) that persists, and a newsletter form that resets after submission using `useLayoutEffect` cleanup
-- **Side Effects** — a live timer that pauses when you navigate away and resumes when you return, and a video player that auto-pauses with playback position preserved
+- **Dados:** tabela ordenável e lista selecionável que mantêm o estado entre navegações, além de uma seção de avaliações que faz prerendering em segundo plano
+- **Formulários:** painel de filtros com estado do DOM (`<details>`, checkboxes, inputs de texto) que persiste, e um formulário de newsletter que é redefinido após o envio usando a limpeza de `useLayoutEffect`
+- **Efeitos colaterais:** um timer ao vivo que pausa quando você navega para outra página e retoma quando você volta, e um player de vídeo que pausa automaticamente com a posição da reprodução preservada
+
+{/* ia-translate: true */}

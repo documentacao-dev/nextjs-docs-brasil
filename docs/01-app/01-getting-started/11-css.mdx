@@ -527,4 +527,10 @@ Para manter a ordem do CSS previsível:
 - O CSS continua sendo carregado em produção mesmo com o JavaScript desativado, mas em desenvolvimento o JavaScript é necessário para o Fast Refresh.
 - A ordem do CSS pode se comportar de forma diferente em desenvolvimento. Sempre confira o build (`next build`) para verificar a ordem final do CSS.
 
+<AppOnly>
+
+As folhas de estilo importadas são vinculadas no `<head>` do HTML renderizado no servidor, então o navegador as aplica antes da primeira pintura. Veja [Como evitar flash antes da hydration](/docs/app/guides/preventing-flash-before-hydration#stylesheets-and-fonts) para saber como o Next.js evita um flash de conteúdo sem estilo (FOUC).
+
+</AppOnly>
+
 {/* ia-translate: true */}

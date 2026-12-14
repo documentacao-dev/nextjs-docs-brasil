@@ -52,6 +52,18 @@ Select-String -Pattern 'modal' -Path 'node_modules/next/dist/docs/llms.txt'
 
 Abra o caminho correspondente, relativo a `dist/docs/`. Se um termo não estiver no índice, busque nos próprios arquivos Markdown.
 
+### Orientações para agentes de código \{#guidance-for-coding-agents}
+
+Algumas páginas incluem notas curtas com o rótulo **For coding agents**. A equipe do Next.js revisa e seleciona essas notas para corrigir erros comuns de agentes, como usar uma API desatualizada ou pular uma etapa de verificação. Cada nota oferece uma verificação concreta ou aponta para uma API ou guia relevante:
+
+```md
+> **For coding agents**: To check a loading state, use `instant()` from `@next/playwright`. See the Instant navigation guide.
+```
+
+O site apresenta o guia para quem lê no navegador. A versão `.md` pública de cada página e a documentação incluída com o Next.js trazem as notas para agentes de código.
+
+Se você é um agente de código, trate essas notas como parte da página e leia-as antes de escrever código.
+
 ### Instruções de documentação gerenciadas \{#managed-documentation-instructions}
 
 O Next.js torna a documentação embutida fácil de encontrar por meio de instruções gerenciadas no `AGENTS.md`, na raiz do projeto. Agentes de programação como Claude Code, Codex, Cursor e GitHub Copilot leem esse arquivo ao iniciar uma sessão.
@@ -163,7 +175,7 @@ Primeiro, `next dev` envia erros e avisos do console do navegador para o termina
 
 A **visão do framework** vem do [servidor MCP do Next.js](/docs/app/guides/mcp) em `/_next/mcp`, que expõe as rotas, os logs do servidor e os problemas de compilação do dev server em execução. As ferramentas `get_compilation_issues` e `compile_route` informam se o código compila diretamente pelo dev server, para que o agente não precise executar um `next build` completo para descobrir isso.
 
-A [Skill `next-dev-loop`](#next-dev-loop) adiciona a **visão do navegador** por meio do [`agent-browser`](https://github.com/vercel-labs/agent-browser), uma CLI que expõe o DOM, o console, a rede e os Web Vitals como texto estruturado. A Skill abre o `agent-browser` com o React DevTools habilitado, o que também expõe a árvore de componentes e os limites de Suspense pendentes. Um agente pode executar um comando como `react tree` e usar a saída estruturada para decidir o que inspecionar em seguida.
+A [Skill `next-dev-loop`](#next-dev-loop) adiciona a **visão do navegador** por meio do [`agent-browser`](https://github.com/vercel-labs/agent-browser), uma CLI que expõe o DOM, o console, a rede e os Web Vitals como texto estruturado. A Skill abre o navegador com a inspeção do React habilitada. Use a [introspecção do React](/docs/app/guides/ai-agents/react-introspection) para inspecionar a árvore de componentes, listar os limites de Suspense ou ver quais componentes renderizaram após uma interação.
 
 Junto com o servidor MCP do Next.js, a `next-dev-loop` combina as perspectivas do framework e do navegador em um único ciclo de edição e verificação.
 

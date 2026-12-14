@@ -332,14 +332,14 @@ Operações como `Math.random()`, `Date.now()` ou `crypto.randomUUID()` produzem
 
 > **Bom saber:** `performance.now()` é feito para telemetria, então o Next.js não o trata como valor a ser protegido. Use-o para medir tempo e passe o resultado para seu logger ou para métricas, em vez de renderizá-lo.
 
-**Para gerar valores únicos por requisição**, adie para o momento da requisição chamando [`connection()`](/docs/app/api-reference/functions/connection) antes dessas operações, e envolva o componente em `<Suspense>`:
+**Para gerar valores únicos por requisição**, adie para o momento da requisição chamando [`await io()`](/docs/app/api-reference/functions/io) antes dessas operações, e envolva o componente em `<Suspense>`:
 
 ```tsx filename="page.tsx" highlight={1,4-6}
-import { connection } from 'next/server'
+import { io } from 'next/cache'
 import { Suspense } from 'react'
 
 async function UniqueContent() {
-  await connection()
+  await io()
   const uuid = crypto.randomUUID()
   return <p>Request ID: {uuid}</p>
 }
@@ -352,6 +352,8 @@ export default function Page() {
   )
 }
 ```
+
+Se o código precisar esperar por uma requisição real do usuário, use [`connection()`](/docs/app/api-reference/functions/connection) no lugar. Veja [como `io()` difere de `connection()`](/docs/app/api-reference/functions/io#how-io-differs-from-connection).
 
 Como alternativa, você pode **armazenar o resultado em cache**, para que todos os usuários vejam o mesmo valor até a revalidação:
 
@@ -371,7 +373,7 @@ Você não precisa decorar quais operações se comportam assim. O overlay de de
     title="Gerar a cada requisição"
     href="/docs/messages/blocking-prerender-random#generate-on-every-request"
     snippets={[
-      { text: 'await connection()', highlight: true },
+      { text: 'await io()', highlight: true },
       { text: 'const id = Math.random()' },
       { text: 'return <Item id={id} />' },
     ]}
@@ -413,7 +415,7 @@ export default async function Page() {
 }
 ```
 
-> **Bom saber:** isso inclui consultas a bancos embutidos com APIs síncronas, como `better-sqlite3` ou o [`node:sqlite`](https://nodejs.org/api/sqlite.html) integrado do Node.js. Se você precisar de dados por requisição a partir de uma fonte síncrona, chame [`connection()`](/docs/app/api-reference/functions/connection) antes da consulta.
+> **Bom saber:** isso inclui consultas a bancos embutidos com APIs síncronas, como `better-sqlite3` ou o [`node:sqlite`](https://nodejs.org/api/sqlite.html) integrado do Node.js. Se você precisar de dados por requisição a partir de uma fonte síncrona, chame [`await io()`](/docs/app/api-reference/functions/io) antes da consulta, ou [`connection()`](/docs/app/api-reference/functions/connection) se a consulta precisar esperar por uma requisição real do usuário.
 
 Algumas APIs assíncronas leem recursos locais que não dependem da requisição recebida, como fontes ou arquivos de configuração. Quando esses recursos devem ser iguais em todas as requisições, leia-os uma vez no escopo do módulo, em vez de durante a renderização.
 
@@ -445,7 +447,7 @@ No momento do build, o Next.js renderiza a árvore de componentes da sua rota. C
 - [`use cache`](#usage): o resultado é armazenado em cache e incluído no shell estático, desde que seu tempo de vida [não seja curto demais](/docs/app/api-reference/functions/cacheLife#prerendering-behavior)
 - [`<Suspense>`](#streaming-uncached-data): a UI de fallback é incluída no shell estático enquanto o conteúdo chega por streaming no momento da requisição
 - [Valores previsíveis](#predictable-values): importações de módulos, `fs.readFileSync` e computações puras são concluídos durante o prerendering e entram no shell estático automaticamente
-- [Valores aleatórios e timestamps](#random-values-and-timestamps): use `connection()` + `<Suspense>` para obter um valor único por requisição, ou `use cache` para compartilhar um valor entre usuários
+- [Valores aleatórios e timestamps](#random-values-and-timestamps): use `io()` + `<Suspense>` para obter um valor único por requisição, ou `use cache` para compartilhar um valor entre usuários
 
 Isso gera um shell estático composto de HTML para carregamentos iniciais de página e de um [RSC Payload](/docs/app/getting-started/server-and-client-components#on-the-server) serializado para navegação no lado do cliente. Assim, o navegador recebe o conteúdo totalmente renderizado instantaneamente, seja quando o usuário acessa a URL diretamente, seja quando vem de outra página. Essa abordagem de renderização se chama **Partial Prerendering (PPR)**, o comportamento padrão com Cache Components.
 
@@ -462,6 +464,8 @@ Todo shell estático gerado pode ser servido diretamente de um CDN, sem passar p
 O que acaba no shell estático de uma rota depende do que é conhecido no momento do build. Quando os [parâmetros dinâmicos](/docs/app/api-reference/functions/generate-static-params) de uma rota são conhecidos, o shell contém esse conteúdo concreto, e qualquer dado sem cache ou de runtime restante continua chegando por streaming atrás do seu fallback de `<Suspense>`. Quando os parâmetros não são conhecidos, a versão reutilizável e independente da URL é o [**App Shell**](/docs/app/glossary#app-shell): o mesmo shell estático, com as partes específicas de parâmetros deixadas atrás dos fallbacks. A [Regeneração Estática Incremental](#incremental-static-regeneration) preenche as versões concretas após a primeira visita.
 
 O Next.js exige que você trate explicitamente os componentes que não conseguem ser concluídos durante o prerendering. Ele exibe um insight de validação no overlay de desenvolvimento e no console do dev server, que nomeia a rota e aponta as correções (armazenar o acesso em cache, mover o acesso para dentro de um limite `<Suspense>` ou tirar a rota dessa validação). Essa validação garante que cada rota produza um shell estático, para que as visitas diretas continuem instantâneas.
+
+> **Bom saber:** o conteúdo com prerendering dentro de `<Suspense>` normalmente faz parte da primeira pintura (first paint). Em uma página com muito HTML, o fallback de um limite ainda pode aparecer brevemente em uma visita direta. Veja o [guia de streaming](/docs/app/guides/streaming#when-a-fallback-shows-around-static-content) para entender o motivo.
 
 <Image
   alt="Diagrama mostrando página parcialmente renderizada no cliente, com UI de carregamento para os chunks que estão sendo transmitidos por streaming."
