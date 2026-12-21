@@ -6,7 +6,7 @@ description: Atualize seu app Next.js da versão 14 para a 15.
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-## Atualizando da 14 para a 15 \{#upgrading-from-14-to-15}
+## Atualizar da 14 para a 15 \{#upgrading-from-14-to-15}
 
 Para atualizar para o Next.js versão 15, você pode usar o codemod `upgrade`:
 
@@ -72,13 +72,13 @@ bun add next@latest react@latest react-dom@latest eslint-config-next@latest
 
 ## APIs de requisição assíncronas (mudança incompatível) \{#async-request-apis-breaking-change}
 
-Antes, APIs síncronas em tempo de requisição que dependem de informações da requisição agora são **assíncronas**:
+As APIs que antes eram síncronas e dependem de informações da requisição agora são **assíncronas**:
 
 - [`cookies`](/docs/app/api-reference/functions/cookies)
 - [`headers`](/docs/app/api-reference/functions/headers)
 - [`draftMode`](/docs/app/api-reference/functions/draft-mode)
-- `params` in [`layout.js`](/docs/app/api-reference/file-conventions/layout), [`page.js`](/docs/app/api-reference/file-conventions/page), [`route.js`](/docs/app/api-reference/file-conventions/route), [`default.js`](/docs/app/api-reference/file-conventions/default), [`opengraph-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`twitter-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`icon`](/docs/app/api-reference/file-conventions/metadata/app-icons), and [`apple-icon`](/docs/app/api-reference/file-conventions/metadata/app-icons).
-- `searchParams` in [`page.js`](/docs/app/api-reference/file-conventions/page)
+- `params` em [`layout.js`](/docs/app/api-reference/file-conventions/layout), [`page.js`](/docs/app/api-reference/file-conventions/page), [`route.js`](/docs/app/api-reference/file-conventions/route), [`default.js`](/docs/app/api-reference/file-conventions/default), [`opengraph-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`twitter-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`icon`](/docs/app/api-reference/file-conventions/metadata/app-icons) e [`apple-icon`](/docs/app/api-reference/file-conventions/metadata/app-icons).
+- `searchParams` em [`page.js`](/docs/app/api-reference/file-conventions/page)
 
 Para facilitar a migração, há um [codemod disponível](/docs/app/guides/upgrading/codemods#150) que automatiza o processo, e as APIs podem ser acessadas de forma síncrona temporariamente.
 
@@ -451,7 +451,7 @@ export default function Page(props) {
 
 ```
 
-#### Route Handlers \{#route-handlers}
+#### Route handlers \{#route-handlers}
 
 ```tsx filename="app/api/route.ts" switcher
 // Before
@@ -519,7 +519,7 @@ export default async function RootLayout() {
 }
 ```
 
-## Route Handlers \{#route-handlers-1}
+## Route handlers \{#route-handlers-1}
 
 As funções `GET` dos [Route Handlers](/docs/app/api-reference/file-conventions/route) não são mais armazenadas em cache por padrão. Para incluir os métodos `GET` no cache, você pode usar uma [opção de configuração de rota](/docs/app/api-reference/file-conventions/route-segment-config) como `export const dynamic = 'force-static'` no arquivo do seu Route Handler.
 
@@ -529,7 +529,7 @@ export const dynamic = 'force-static'
 export async function GET() {}
 ```
 
-## Cache do cliente \{#client-cache}
+## Client Cache \{#client-cache}
 
 Ao navegar entre páginas via `<Link>` ou `useRouter`, os segmentos de [page](/docs/app/api-reference/file-conventions/page) não são mais reaproveitados do [Client Cache](/docs/app/glossary#client-cache). No entanto, eles continuam sendo reaproveitados na navegação de voltar e avançar do navegador e em layouts compartilhados.
 
@@ -659,7 +659,7 @@ Depois de aplicar as mudanças relevantes para o seu app, revise estes itens ant
 - [ ] As configurações existentes de `bundlePagesExternals` e `serverComponentsExternalPackages` usam os nomes estáveis documentados, preservando a configuração dos pacotes.
 - [ ] Os consumidores de `geo` e `ip` do `NextRequest` usam uma fonte adequada para o provedor de hospedagem real.
 - [ ] Apps que dependiam da instrumentação automática do Speed Insights têm uma integração explícita, se ainda precisarem dela.
-- [ ] As verificações compatíveis do app e o comportamento de runtime afetado passam. Falhas obrigatórias restantes mantêm a migração incompleta.
+- [ ] As verificações oficiais do app e o comportamento de runtime afetado passam. Falhas obrigatórias restantes mantêm a migração incompleta.
 
 <AppOnly>
 

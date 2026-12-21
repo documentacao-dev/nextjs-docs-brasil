@@ -97,7 +97,7 @@ export default defineConfig({
 
 > **Bom saber:** `resolve.tsconfigPaths` ativa o recurso nativo do Vite para os aliases `paths` do seu `tsconfig.json`, disponível a partir do Vite 8. Se o seu projeto usa uma versão anterior do Vite, continue usando o plugin [`vite-tsconfig-paths`](https://github.com/aleclarson/vite-tsconfig-paths) compatível com a sua configuração. Veja a [documentação de `resolve.tsconfigPaths` do Vite](https://vite.dev/config/shared-options#resolve-tsconfigpaths) para mais detalhes.
 
-Em seguida, crie o arquivo `vitest.setup.ts|js` referenciado em `setupFiles` para desmontar os componentes renderizados após cada teste. O React Testing Library só faz isso automaticamente quando a opção `globals` do Vitest está ativada. Sem isso, os componentes renderizados em testes anteriores continuam no DOM, e as consultas dos testes seguintes podem encontrar elementos duplicados.
+Em seguida, crie o arquivo `vitest.setup.ts|js` referenciado em `setupFiles` para desmontar os componentes renderizados após cada teste. O React Testing Library só faz isso automaticamente quando os globals do Vitest estão ativados. Sem isso, os componentes renderizados em testes anteriores continuam no DOM, e as consultas dos testes seguintes podem encontrar elementos duplicados.
 
 ```ts filename="vitest.setup.ts" switcher
 import { afterEach } from 'vitest'

@@ -80,7 +80,7 @@ Na versão 13, esse novo comportamento passou a ser o padrão do `next/image`.
 Há dois codemods para ajudar você a migrar para o novo componente Image:
 
 - [**codemod `next-image-to-legacy-image`**](/docs/app/guides/upgrading/codemods#next-image-to-legacy-image): Renomeia com segurança e automaticamente as importações de `next/image` para `next/legacy/image`. Os componentes existentes mantêm o mesmo comportamento.
-- [**codemod `next-image-experimental`**](/docs/app/guides/upgrading/codemods#next-image-experimental): Adiciona estilos inline e remove props não utilizadas, de forma arriscada. Isso muda o comportamento dos componentes existentes para corresponder aos novos padrões. Para usar esse codemod, primeiro você precisa executar o codemod `next-image-to-legacy-image`.
+- [**codemod `next-image-experimental`**](/docs/app/guides/upgrading/codemods#next-image-experimental): Adiciona estilos inline e remove props não utilizadas, o que é arriscado. Isso muda o comportamento dos componentes existentes para corresponder aos novos padrões. Para usar esse codemod, primeiro você precisa executar o codemod `next-image-to-legacy-image`.
 
 ### Componente `<Link>` \{#link-component}
 
@@ -222,7 +222,7 @@ export const metadata = {
 
 #### Migrando `_document.js` e `_app.js` \{#migrating-_documentjs-and-_appjs}
 
-Se você tiver um arquivo `_app` ou `_document`, pode copiar o conteúdo (por exemplo, estilos globais) para o layout raiz (`app/layout.tsx`). Estilos em `app/layout.tsx` **não** serão aplicados a `pages/*`. Mantenha `_app`/`_document` durante a migração para evitar que as rotas `pages/*` quebrem. Depois de migrar tudo, você pode excluí-los com segurança.
+Se você tiver um arquivo `_app` ou `_document`, pode copiar o conteúdo (por exemplo, estilos globais) para o layout raiz (`app/layout.tsx`). Estilos em `app/layout.tsx` _não_ serão aplicados a `pages/*`. Mantenha `_app`/`_document` durante a migração para evitar que as rotas `pages/*` quebrem. Depois de migrar tudo, você pode excluí-los com segurança.
 
 Se você usa algum provider de Context do React, ele precisará ser movido para um [Client Component](/docs/app/getting-started/server-and-client-components).
 
@@ -509,7 +509,7 @@ Além disso, o novo hook `useRouter` tem as seguintes mudanças:
 - Os valores `locale`, `locales`, `defaultLocale` e `domainLocales` foram removidos porque os recursos de i18n nativos do Next.js não são mais necessários no diretório `app`. [Saiba mais sobre i18n](/docs/app/guides/internationalization).
 - `basePath` foi removido. A alternativa não fará parte do `useRouter`. Ela ainda não foi implementada.
 - `asPath` foi removido porque o conceito de `as` foi removido do novo roteador.
-- `isReady` foi removido porque não é mais necessário. Durante o [prerendering](/docs/app/glossary#prerendering), qualquer componente que use o hook [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) vai pular essa etapa e será renderizado no cliente, em tempo de execução.
+- `isReady` foi removido porque não é mais necessário. Durante o [prerendering](/docs/app/glossary#prerendering), qualquer componente que use o hook [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) vai pular essa etapa e será renderizado no cliente, em runtime.
 - `route` foi removido. `usePathname` ou `useSelectedLayoutSegments()` são alternativas.
 - `router.push()` e `router.replace()` não retornam mais uma Promise. Eles enfileiram a mudança de rota como uma Transition do React e retornam imediatamente. Para mostrar um estado pendente, chame-os dentro do `startTransition` retornado por [`useTransition`](https://react.dev/reference/react/useTransition) e leia `isPending`. Veja [Filtrar com feedback de pendência](/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback) para um exemplo.
 
@@ -713,7 +713,7 @@ export default async function Page() {
 
 #### Geração de site estático (`getStaticProps`) \{#static-site-generation-getstaticprops}
 
-No diretório `pages`, a função `getStaticProps` é usada para fazer prerendering de uma página em tempo de build. Essa função pode buscar dados de uma API externa ou diretamente de um banco de dados, e passá-los para a página inteira enquanto ela é gerada durante o build.
+No diretório `pages`, a função `getStaticProps` é usada para fazer prerendering de uma página no build. Essa função pode buscar dados de uma API externa ou diretamente de um banco de dados, e passá-los para a página inteira enquanto ela é gerada durante o build.
 
 ```jsx filename="pages/index.js"
 // `pages` directory
@@ -752,7 +752,7 @@ export default async function Index() {
 
 #### Caminhos dinâmicos (`getStaticPaths`) \{#dynamic-paths-getstaticpaths}
 
-No diretório `pages`, a função `getStaticPaths` é usada para definir os caminhos dinâmicos que devem passar por prerendering em tempo de build.
+No diretório `pages`, a função `getStaticPaths` é usada para definir os caminhos dinâmicos que devem passar por prerendering no build.
 
 ```jsx filename="pages/posts/[id].js"
 // `pages` directory
@@ -808,7 +808,7 @@ Usar o nome `generateStaticParams` é mais adequado do que `getStaticPaths` para
 
 #### Substituindo `fallback` \{#replacing-fallback}
 
-No diretório `pages`, a propriedade `fallback` retornada por `getStaticPaths` define o comportamento de uma página que não passou por prerendering em tempo de build. Essa propriedade pode ser `true` para mostrar uma página de fallback enquanto a página é gerada, `false` para mostrar uma página 404, ou `blocking` para gerar a página no momento da requisição.
+No diretório `pages`, a propriedade `fallback` retornada por `getStaticPaths` define o comportamento de uma página que não passou por prerendering no build. Essa propriedade pode ser `true` para mostrar uma página de fallback enquanto a página é gerada, `false` para mostrar uma página 404, ou `blocking` para gerar a página no momento da requisição.
 
 ```jsx filename="pages/posts/[id].js"
 // `pages` directory
@@ -903,7 +903,7 @@ export default async function PostList() {
 }
 ```
 
-#### Rotas de API \{#api-routes}
+#### API Routes \{#api-routes}
 
 As API Routes continuam funcionando no diretório `pages/api` sem nenhuma mudança. No entanto, elas foram substituídas pelos [Route Handlers](/docs/app/api-reference/file-conventions/route) no diretório `app`.
 
@@ -966,7 +966,7 @@ Saiba mais sobre [estilização com Tailwind CSS](/docs/app/getting-started/css#
 
 ## Usando o App Router junto com o Pages Router \{#using-app-router-together-with-pages-router}
 
-Ao navegar entre rotas servidas pelos diferentes roteadores do Next.js, haverá uma navegação completa (hard navigation). O prefetch automático de links com `next/link` não faz prefetch entre roteadores.
+Ao navegar entre rotas servidas pelos diferentes roteadores do Next.js, haverá uma hard navigation. O prefetch automático de links com `next/link` não faz prefetch entre roteadores.
 
 Em vez disso, você pode [otimizar as navegações](https://vercel.com/guides/optimizing-hard-navigations) entre o App Router e o Pages Router para manter o prefetch e as transições rápidas de página. [Saiba mais](https://vercel.com/guides/optimizing-hard-navigations).
 

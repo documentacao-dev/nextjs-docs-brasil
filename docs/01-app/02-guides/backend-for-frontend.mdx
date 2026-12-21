@@ -13,7 +13,7 @@ related:
 
 O Next.js permite usar o padrão "Backend for Frontend". Com ele, você cria endpoints públicos para processar requisições HTTP e retornar qualquer tipo de conteúdo, não apenas HTML. Você também pode acessar fontes de dados e executar efeitos colaterais, como atualizar dados remotos.
 
-Se você está começando um projeto novo, usar o `create-next-app` com a flag `--api` inclui automaticamente um `route.ts` de exemplo na pasta `app/` do seu projeto, mostrando como criar um endpoint de API.
+Se você está começando um projeto novo, usar o `create-next-app` com a flag `--api` inclui automaticamente um `route.ts` de exemplo na pasta `app/` do seu projeto, que mostra como criar um endpoint de API.
 
 ```bash package="pnpm"
 pnpm create next-app --api
@@ -105,7 +105,7 @@ O Next.js usa convenções de arquivo para endpoints comuns:
 
 - [`sitemap.xml`](/docs/app/api-reference/file-conventions/metadata/sitemap)
 - [`opengraph-image.jpg`, `twitter-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image)
-- [favicon, app icon, and apple-icon](/docs/app/api-reference/file-conventions/metadata/app-icons)
+- [favicon, ícone do app e apple-icon](/docs/app/api-reference/file-conventions/metadata/app-icons)
 - [`manifest.json`](/docs/app/api-reference/file-conventions/metadata/manifest)
 - [`robots.txt`](/docs/app/api-reference/file-conventions/metadata/robots)
 
@@ -1027,7 +1027,7 @@ Esses exemplos incluem trabalhar com [Cookies](/docs/app/api-reference/file-conv
 
 Busque dados em Server Components diretamente da fonte, e não por meio de Route Handlers.
 
-Para Server Components pré-renderizados no momento do build (prerendering), usar Route Handlers fará a etapa de build falhar. Isso acontece porque, durante o build, não há nenhum servidor escutando essas requisições.
+Para Server Components que passam por prerendering no build, usar Route Handlers fará a etapa de build falhar. Isso acontece porque, durante o build, não há nenhum servidor escutando essas requisições.
 
 Para Server Components renderizados sob demanda, buscar dados por meio de Route Handlers é mais lento por causa da ida e volta HTTP extra entre o handler e o processo de renderização.
 

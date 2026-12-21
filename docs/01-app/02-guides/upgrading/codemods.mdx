@@ -81,7 +81,7 @@ npx @next/codemod upgrade canary --yes
 npx @next/codemod@canary cache-components-instant-false ./app
 ```
 
-Este codemod adiciona `export const instant = false` a todo arquivo `{page,layout,default}` do diretório do app que ainda não exporta `instant`, para que você possa ativar o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e depois remover as exclusões rota por rota. Ele pula Client Components (`"use client"`) e arquivos que já declaram `instant`. O comentário `@next-codemod-ignore` gerado marca a exclusão intencional sem bloquear a compilação.
+Este codemod adiciona `export const instant = false` a todo arquivo `{page,layout,default}` do diretório do app que ainda não exporta `instant`, para que você possa ativar o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e depois remover as exclusões rota por rota. Ele pula Client Components (`"use client"`) e arquivos que já declaram `instant`. O comentário `@next-codemod-ignore` gerado marca a exclusão intencional sem bloquear o build.
 
 > **Bom saber**: passe `./src/app` em um projeto com `src/`. Um caminho errado informa `0 ok` em vez de falhar, então confira a quantidade de arquivos.
 
@@ -168,7 +168,7 @@ npx @next/codemod@latest middleware-to-proxy .
 
 Este codemod migra projetos da convenção `middleware`, descontinuada, para a convenção `proxy`. Ele:
 
-- Renomeia `middleware.<extensão>` para `proxy.<extensão>` (ex.: `middleware.ts` para `proxy.ts`)
+- Renomeia `middleware.<extension>` para `proxy.<extension>` (ex.: `middleware.ts` para `proxy.ts`)
 - Renomeia o export nomeado `middleware` para `proxy`
 - Renomeia a propriedade de configuração do Next.js `experimental.middlewarePrefetch` para `experimental.proxyPrefetch`
 - Renomeia a propriedade de configuração do Next.js `experimental.middlewareClientMaxBodySize` para `experimental.proxyClientMaxBodySize`
@@ -203,7 +203,7 @@ export function proxy() {
 npx @next/codemod@canary next-lint-to-eslint-cli .
 ```
 
-Este codemod migra projetos do `next lint` para o CLI do ESLint, usando a sua configuração local do ESLint. Ele:
+Este codemod migra projetos do `next lint` para o CLI do ESLint, usando a configuração local do ESLint. Ele:
 
 - Cria um arquivo `eslint.config.mjs` com as configurações recomendadas do Next.js
 - Atualiza os scripts do `package.json` para usar `eslint .` em vez de `next lint`
@@ -502,7 +502,7 @@ export const viewport = {
 
 ### 13.2 \{#132}
 
-#### Usar a fonte integrada \{#use-built-in-font}
+#### Usar o `next/font` integrado \{#use-built-in-font}
 
 ##### `built-in-next-font` \{#built-in-next-font}
 
