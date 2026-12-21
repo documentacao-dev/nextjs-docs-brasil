@@ -224,7 +224,7 @@ function remarkRouter({ router }) {
   const fora = router === 'app' ? 'PagesOnly' : 'AppOnly';
   return (tree) => {
     visit(tree, (node, i, pai) => {
-      if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && node.name === fora && pai) {
+      if ((node.type === 'mdxJsxFlowElement' || node.type === 'mdxJsxTextElement') && (node.name === fora || node.name === 'AgentsOnly') && pai) {
         pai.children.splice(i, 1);
         return [SKIP, i];
       }
@@ -373,6 +373,7 @@ const COMPONENTES = {
   FixCard,
   FixCardGrid,
   AppOnly: passa,
+  AgentsOnly: () => null,
   PagesOnly: passa,
   a: ({ href, children, ...props }) => {
     const r = resolverHref(href);

@@ -1,10 +1,10 @@
 ---
-title: Migrating to Cache Components
-nav_title: Migrating to Cache Components
-description: Learn how to migrate from route segment configs to Cache Components in Next.js.
+title: Migrando para o Cache Components
+nav_title: Migrando para o Cache Components
+description: Saiba como migrar das configurações de segmento de rota para o Cache Components no Next.js.
 related:
-  title: Next Steps
-  description: Learn about other behavior changes when Cache Components is enabled.
+  title: Próximos passos
+  description: Saiba sobre outras mudanças de comportamento quando o Cache Components está ativado.
   links:
     - app/guides/optimizing-the-static-shell
     - app/guides/instant-navigation
@@ -13,51 +13,51 @@ related:
     - app/getting-started/caching
 ---
 
-When [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) is enabled, route segment configs like `dynamic`, `revalidate`, and `fetchCache` are replaced by [`use cache`](/docs/app/api-reference/directives/use-cache) and [`cacheLife`](/docs/app/api-reference/functions/cacheLife).
+Quando o [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents) está ativado, as configurações de segmento de rota como `dynamic`, `revalidate` e `fetchCache` são substituídas por [`use cache`](/docs/app/api-reference/directives/use-cache) e [`cacheLife`](/docs/app/api-reference/functions/cacheLife).
 
-The migration is driven by **instant navigation validation**. With Cache Components enabled, Next.js validates in development whether navigating into each route renders instantly, and surfaces the code that would block it as an error or insight.
+A migração é guiada pela **validação de navegação instantânea**. Com o Cache Components ativado, o Next.js valida em desenvolvimento se a navegação para cada rota é renderizada instantaneamente, e exibe o código que a bloquearia como erro ou insight.
 
-## Use the adoption skill (recommended)
+## Use a skill de adoção (recomendado) \{#use-the-adoption-skill-recommended}
 
-The [`next-cache-components-adoption`](/docs/app/guides/ai-agents#next-cache-components-adoption) skill drives this migration with a coding agent, one feature at a time, checking in at every feature boundary. It supports two modes:
+A [skill `next-cache-components-adoption`](/docs/app/guides/ai-agents#next-cache-components-adoption) conduz essa migração com um agente de código, uma funcionalidade por vez, pedindo sua confirmação em cada fronteira de funcionalidade. Ela tem dois modos:
 
-- **Incremental.** Opens a single mechanical PR that opts every route out of validation, then ships each feature as a follow-up PR. This automates the [Adopting incrementally](#adopting-incrementally) flow below.
-- **Direct.** Adopts every route in place on one branch.
+- **Incremental.** Abre um único PR mecânico que tira todas as rotas da validação e, em seguida, envia cada funcionalidade em PRs separados. Isso automatiza o fluxo [Adotando de forma incremental](#adopting-incrementally) abaixo.
+- **Direto.** Adota todas as rotas no lugar, em uma única branch.
 
-Install the skill:
+Instale a skill:
 
 ```bash filename="Terminal"
 npx skills add vercel/next.js --skill next-cache-components-adoption
 ```
 
-Then give the agent this prompt:
+Depois, dê ao agente este prompt:
 
 ```prompt
 Adopt Cache Components in this project using the next-cache-components-adoption skill.
 ```
 
-## Or migrate by hand
+## Ou migre manualmente \{#or-migrate-by-hand}
 
-Migrating an existing app by hand follows a few steps, in order:
+Migrar um app existente manualmente segue alguns passos, nesta ordem:
 
-1. [Enable Cache Components](#enable-cache-components) in `next.config.ts`.
-2. Decide your approach: convert every route now, or [adopt incrementally](#adopting-incrementally) by [opting routes out of validation](#opting-out-of-validation) first and converting one at a time.
-3. [Follow the validation errors and insights](#following-validation) it surfaces, replacing each route segment config with its Cache Components equivalent and caching uncached data with [`use cache`](/docs/app/api-reference/directives/use-cache) or wrapping runtime data in [`<Suspense>`](https://react.dev/reference/react/Suspense). The per-key sections below cover each config and API.
+1. [Ative o Cache Components](#enable-cache-components) no `next.config.ts`.
+2. Decida sua abordagem: converter todas as rotas agora, ou [adotar de forma incremental](#adopting-incrementally), [desativando a validação](#opting-out-of-validation) das rotas primeiro e convertendo uma por vez.
+3. [Siga os erros e insights de validação](#following-validation) que ela exibir, substituindo cada configuração de segmento de rota pelo equivalente do Cache Components e colocando em cache os dados sem cache com [`use cache`](/docs/app/api-reference/directives/use-cache) ou envolvendo os dados de tempo de execução em [`<Suspense>`](https://react.dev/reference/react/Suspense). As seções por chave abaixo cobrem cada configuração e API.
 
-Your existing `fetch` and `unstable_cache` caching keeps working. Migrating `unstable_cache` is optional and can happen later.
+Seu `fetch` e o cache com `unstable_cache` existentes continuam funcionando. Migrar o `unstable_cache` é opcional e pode ser feito depois.
 
-Some surfaces have their own steps:
+Algumas superfícies têm passos próprios:
 
-- For routes with dynamic params, follow the [`generateStaticParams`](#generatestaticparams-and-dynamicparams) guidance.
-- For metadata, follow the [`generateMetadata` and `generateViewport`](#generatemetadata-and-generateviewport) guidance.
+- Para rotas com parâmetros dinâmicos, siga a orientação sobre [`generateStaticParams`](#generatestaticparams-and-dynamicparams).
+- Para metadados, siga a orientação sobre [`generateMetadata` e `generateViewport`](#generatemetadata-and-generateviewport).
 
-The sections below cover each config and API and what to do with it under Cache Components.
+As seções abaixo cobrem cada configuração e API e o que fazer com elas no Cache Components.
 
-## Enable Cache Components
+## Ativar Cache Components \{#enable-cache-components}
 
-Cache Components requires Next.js 16. If you're on Next.js 15 or earlier, upgrade first by following the [version 16 upgrade guide](/docs/app/guides/upgrading/version-16). Coming from an older version, work through the [upgrade guides](/docs/app/guides/upgrading) to reach 16 before continuing.
+O Cache Components exige o Next.js 16. Se você está na versão 15 ou anterior, atualize primeiro seguindo o [guia de upgrade para a versão 16](/docs/app/guides/upgrading/version-16). Se vem de uma versão mais antiga, percorra os [guias de upgrade](/docs/app/guides/upgrading) até chegar à 16 antes de continuar.
 
-Then enable the [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) flag in `next.config.ts`:
+Depois, ative a flag [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) em `next.config.ts`:
 
 ```ts filename="next.config.ts"
 import type { NextConfig } from 'next'
@@ -69,47 +69,47 @@ const nextConfig: NextConfig = {
 export default nextConfig
 ```
 
-> **Good to know:** If you were using `experimental.dynamicIO` or `experimental.useCache`, `cacheComponents` replaces them. See the [version 16 upgrade guide](/docs/app/guides/upgrading/version-16#experimentaldynamicio-and-experimentalusecache).
+> **Bom saber:** Se você usava `experimental.dynamicIO` ou `experimental.useCache`, o `cacheComponents` os substitui. Veja o [guia de upgrade para a versão 16](/docs/app/guides/upgrading/version-16#experimentaldynamicio-and-experimentalusecache).
 
-After enabling the flag, route segments that still export `dynamic`, `revalidate`, or `fetchCache` will error. Start by replacing those configs. The sections below explain what to do for each one.
+Depois de ativar a flag, os segmentos de rota que ainda exportam `dynamic`, `revalidate` ou `fetchCache` vão gerar erro. Comece substituindo essas configurações. As seções abaixo explicam o que fazer com cada uma.
 
-## Opting out of validation
+## Desativando a validação \{#opting-out-of-validation}
 
-A validation insight or error tells you a route won't render instantly. Resolve it by following the recommendation: cache the data with [`use cache`](/docs/app/api-reference/directives/use-cache) or wrap it in [`<Suspense>`](https://react.dev/reference/react/Suspense). If you're not ready to address it yet, set the [`instant`](/docs/app/api-reference/file-conventions/route-segment-config/instant) config to `false` on the segment that raised it (a layout, page, or parallel slot), then come back to it later.
+Um insight ou erro de validação indica que uma rota não vai renderizar instantaneamente. Resolva seguindo a recomendação: coloque os dados em cache com [`use cache`](/docs/app/api-reference/directives/use-cache) ou envolva-os em [`<Suspense>`](https://react.dev/reference/react/Suspense). Se você ainda não está pronto para resolver, defina a configuração [`instant`](/docs/app/api-reference/file-conventions/route-segment-config/instant) como `false` no segmento que gerou o erro (um layout, uma página ou um slot paralelo), e volte a ele depois.
 
 ```tsx filename="app/dashboard/layout.tsx"
 export const instant = false
 ```
 
-> **Good to know**: `instant = false` marks a segment as _allowed to block_. It does not force the route to be dynamic, so a genuinely prerenderable route still ships a static shell. It also does not clear synchronous IO build errors: calls like `new Date()`, `Math.random()`, and `crypto.randomUUID()` still fail the prerender. See [Adopting incrementally](#adopting-incrementally).
+> **Bom saber**: `instant = false` marca um segmento como _autorizado a bloquear_. Isso não força a rota a ser dinâmica, então uma rota realmente pré-renderizável ainda entrega um shell estático. Também não limpa erros de build por IO síncrono: chamadas como `new Date()`, `Math.random()` e `crypto.randomUUID()` continuam falhando na pré-renderização. Veja [Adotando de forma incremental](#adopting-incrementally).
 
-## Adopting incrementally
+## Adotando de forma incremental \{#adopting-incrementally}
 
-You don't have to migrate every route at once. `instant = false` lets you get the whole app building and running first, then convert routes one at a time:
+Você não precisa migrar todas as rotas de uma vez. `instant = false` permite colocar o app inteiro para compilar e rodar primeiro, e depois converter as rotas uma por vez:
 
-1. **Enable the flag and migrate each route segment config.** Follow the relevant sections below for [`dynamic = "force-dynamic"`](#dynamic--force-dynamic), [`dynamic = "force-static"`](#dynamic--force-static), [`dynamic = "error"`](#dynamic--error), [`revalidate`](#revalidate), and [`fetchCache`](#fetchcache). For routes with dynamic params, also follow the [`generateStaticParams`](#generatestaticparams-and-dynamicparams) guidance. Routes that still render instantly need no further work.
-2. **Opt out the routes that aren't ready.** Where an insight or error appears, set `instant = false` on the segment that raised it. To do this in one pass across the whole app, run the [`cache-components-instant-false`](/docs/app/guides/upgrading/codemods#cache-components-instant-false) codemod, which adds the opt-out to every `page`, `layout`, and `default` that doesn't already declare `instant`:
+1. **Ative a flag e migre cada configuração de segmento de rota.** Siga as seções relevantes abaixo para [`dynamic = "force-dynamic"`](#dynamic--force-dynamic), [`dynamic = "force-static"`](#dynamic--force-static), [`dynamic = "error"`](#dynamic--error), [`revalidate`](#revalidate) e [`fetchCache`](#fetchcache). Para rotas com parâmetros dinâmicos, siga também a orientação sobre [`generateStaticParams`](#generatestaticparams-and-dynamicparams). Rotas que ainda renderizam instantaneamente não precisam de mais nada.
+2. **Desative as rotas que não estão prontas.** Quando um insight ou erro aparecer, defina `instant = false` no segmento que o gerou. Para fazer isso de uma vez em todo o app, execute o codemod [`cache-components-instant-false`](/docs/app/guides/upgrading/codemods#cache-components-instant-false), que adiciona a desativação a cada `page`, `layout` e `default` que ainda não declara `instant`:
 
    ```bash filename="Terminal"
    npx @next/codemod@canary cache-components-instant-false ./app
    ```
 
-   > **Good to know**: Pass `./src/app` in a `src/` project. A wrong path reports `0 ok` instead of failing, so check the file count.
+   > **Bom saber**: Passe `./src/app` em um projeto com `src/`. Um caminho errado mostra `0 ok` em vez de falhar, então confira a contagem de arquivos.
 
-   The app keeps building and serving, now with validation deferred for the opted-out routes.
+   O app continua compilando e servindo, agora com a validação adiada nas rotas desativadas.
 
-3. **Fix synchronous IO errors.** Setting `instant = false` does not clear prerender errors for [`Date.now()` or `new Date()`](/docs/messages/blocking-prerender-current-time), [`Math.random()`](/docs/messages/blocking-prerender-random), or [crypto APIs](/docs/messages/blocking-prerender-crypto). For a fresh value in a Server Component, wrap the component in `<Suspense>` and [await `io()`](/docs/app/api-reference/functions/io) before the read. Cache the value instead if it can be shared. If a Client Component reads the value during render, [wrap it in Suspense](/docs/messages/blocking-prerender-current-time-client#wrap-in-or-move-into-suspense).
+3. **Corrija os erros de IO síncrono.** Definir `instant = false` não limpa os erros de pré-renderização de [`Date.now()` ou `new Date()`](/docs/messages/blocking-prerender-current-time), [`Math.random()`](/docs/messages/blocking-prerender-random) ou [APIs de criptografia](/docs/messages/blocking-prerender-crypto). Para um valor novo em um Server Component, envolva o componente em `<Suspense>` e [aguarde `io()`](/docs/app/api-reference/functions/io) antes da leitura. Coloque o valor em cache se ele puder ser compartilhado. Se um Client Component lê o valor durante a renderização, [envolva-o em Suspense](/docs/messages/blocking-prerender-current-time-client#wrap-in-or-move-into-suspense).
 
-4. **Convert one route at a time.** Remove `instant = false` from a route, then resolve its insights by caching data with [`use cache`](/docs/app/api-reference/directives/use-cache) or wrapping runtime data in [`<Suspense>`](https://react.dev/reference/react/Suspense). Repeat until no routes opt out.
+4. **Converta uma rota por vez.** Remova `instant = false` de uma rota e depois resolva seus insights colocando os dados em cache com [`use cache`](/docs/app/api-reference/directives/use-cache) ou envolvendo os dados de tempo de execução em [`<Suspense>`](https://react.dev/reference/react/Suspense). Repita até que nenhuma rota esteja desativada.
 
-## Following validation
+## Seguindo a validação \{#following-validation}
 
-Cache Components validates your routes in development and surfaces errors and insights in the dev overlay. Some look like this, naming the affected component and pointing at a fix:
+O Cache Components valida suas rotas em desenvolvimento e exibe erros e insights no overlay de desenvolvimento. Alguns têm esta aparência, apontando o componente afetado e uma correção:
 
 <FixCardGrid>
   <FixCard
     group="cache"
-    title="Cache the component or data"
+    title="Coloque em cache o componente ou os dados"
     href="/docs/messages/blocking-prerender-dynamic#cache-the-component-or-data"
     snippets={[
       { text: 'async function Posts() {' },
@@ -120,7 +120,7 @@ Cache Components validates your routes in development and surfaces errors and in
   />
   <FixCard
     group="stream"
-    title="Wrap in or move into Suspense"
+    title="Envolva em Suspense ou mova para dentro dele"
     href="/docs/messages/blocking-prerender-dynamic#wrap-in-or-move-into-suspense"
     snippets={[
       { text: '<Suspense fallback={…}>', highlight: true },
@@ -130,15 +130,15 @@ Cache Components validates your routes in development and surfaces errors and in
   />
 </FixCardGrid>
 
-Each card is clickable and opens a page with patterns, code samples, and trade-offs. Work through the insights and errors until they're gone. For the full validation workflow, the DevTools, and CI testing, see the [instant navigation guide](/docs/app/guides/instant-navigation).
+Cada card é clicável e abre uma página com padrões, exemplos de código e trade-offs. Resolva os insights e erros até que desapareçam. Para o fluxo completo de validação, as DevTools e os testes em CI, veja o [guia de navegação instantânea](/docs/app/guides/instant-navigation).
 
-Insights don't show up in the HTTP response. An offending route still returns `200` with rendered HTML in dev. The insight only appears in the dev overlay, the dev-server log, or the [MCP `get_errors` tool](/docs/app/guides/mcp). To see them, read the overlay (or query the MCP).
+Insights não aparecem na resposta HTTP. Uma rota com problema ainda retorna `200` com HTML renderizado em desenvolvimento. O insight só aparece no overlay de desenvolvimento, no log do dev server ou na ferramenta MCP [`get_errors`](/docs/app/guides/mcp). Para vê-los, leia o overlay (ou consulte o MCP).
 
-## `dynamic = "force-dynamic"`
+## `dynamic = "force-dynamic"` \{#dynamic--force-dynamic}
 
-**Remove the config.** Without Cache Components, `dynamic = 'force-dynamic'` rendered the entire route for every request and made its `fetch` requests uncached. With Cache Components, uncached data and [Request-time APIs](/docs/app/glossary#request-time-apis) already run at request time. Next.js prerenders any static or cached UI around them.
+**Remova a configuração.** Sem o Cache Components, `dynamic = 'force-dynamic'` renderizava a rota inteira a cada requisição e deixava os `fetch` dela sem cache. Com o Cache Components, dados sem cache e [APIs de tempo de requisição](/docs/app/glossary#request-time-apis) já rodam no tempo de requisição. O Next.js pré-renderiza qualquer UI estática ou em cache ao redor deles.
 
-After removing the config, [follow any validation errors or insights](#following-validation) that appear.
+Depois de remover a configuração, [siga os erros ou insights de validação](#following-validation) que aparecerem.
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -172,11 +172,11 @@ export default function Page() {
 }
 ```
 
-## `dynamic = "force-static"`
+## `dynamic = "force-static"` \{#dynamic--force-static}
 
-**Remove the config, then make its caching explicit.** Without Cache Components, `dynamic = 'force-static'` forced the route to prerender, cached its data, and made `cookies()`, `headers()`, and `useSearchParams()` return empty values.
+**Remova a configuração e torne o cache explícito.** Sem o Cache Components, `dynamic = 'force-static'` forçava a rota a pré-renderizar, colocava seus dados em cache e fazia `cookies()`, `headers()` e `useSearchParams()` retornarem valores vazios.
 
-Cache data that should be reused with [`use cache`](/docs/app/api-reference/directives/use-cache) and a suitable [`cacheLife`](/docs/app/api-reference/functions/cacheLife). After removing the config, Request-time APIs read actual request values. Remove those dependencies if the route must remain fully prerendered.
+Coloque em cache os dados que devem ser reaproveitados com [`use cache`](/docs/app/api-reference/directives/use-cache) e um [`cacheLife`](/docs/app/api-reference/functions/cacheLife) adequado. Depois de remover a configuração, as APIs de tempo de requisição leem os valores reais da requisição. Remova essas dependências se a rota precisar continuar totalmente pré-renderizada.
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -222,33 +222,11 @@ export default async function Page() {
 }
 ```
 
-### Enforce static output
+### Forçar saída estática \{#enforce-static-output}
 
-> **Good to know**: `ensureStatic` is available in Next.js 16.4 and later. This step is optional. Add it only if the route still has a static output requirement after the migration.
+> **Bom saber**: `ensureStatic` está disponível no Next.js 16.4 e versões posteriores. Esta etapa é opcional. Adicione-a somente se a rota ainda tiver um requisito de saída estática depois da migração.
 
-To require a completely static route, add [`ensureStatic = 'navigation'`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic#navigation) after migrating its caching:
-
-```tsx filename="app/page.tsx" switcher
-export const ensureStatic = 'navigation'
-```
-
-```jsx filename="app/page.js" switcher
-export const ensureStatic = 'navigation'
-```
-
-Unlike `dynamic = 'force-static'`, `ensureStatic` does not make Request-time APIs return empty values. It reports an error if request-specific server work prevents the route from being prerendered. If only the App Shell or per-link prefetch must stay static, choose a less restrictive level. See [Keeping pages static](/docs/app/guides/keeping-pages-static).
-
-## `dynamic = "error"`
-
-**Remove the config.** Without Cache Components, `dynamic = 'error'` required the route to prerender and treated `fetch` requests as cached by default. It raised an error only when uncached data or a Request-time API prevented prerendering.
-
-After removing the config, `fetch` no longer inherits that cached default. To preserve the route's existing caching behavior, wrap those requests in [`use cache`](/docs/app/api-reference/directives/use-cache) and set their lifetime with [`cacheLife`](/docs/app/api-reference/functions/cacheLife). If the route did not rely on the default, no replacement is needed.
-
-### Enforce static validation
-
-> **Good to know**: `ensureStatic` is available in Next.js 16.4 and later. This step is optional. Add it only if the route still has a static output requirement after the migration.
-
-To require a completely static route, add [`ensureStatic = 'navigation'`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic#navigation) after making the route's caching explicit:
+Para exigir uma rota totalmente estática, adicione [`ensureStatic = 'navigation'`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic#navigation) depois de migrar o cache:
 
 ```tsx filename="app/page.tsx" switcher
 export const ensureStatic = 'navigation'
@@ -258,11 +236,33 @@ export const ensureStatic = 'navigation'
 export const ensureStatic = 'navigation'
 ```
 
-Use a less restrictive level when only the App Shell or per-link prefetch must stay static. See [Keeping pages static](/docs/app/guides/keeping-pages-static) for how to choose a level.
+Diferente de `dynamic = 'force-static'`, o `ensureStatic` não faz as APIs de tempo de requisição retornarem valores vazios. Ele reporta um erro se algum trabalho de servidor específico da requisição impedir a pré-renderização da rota. Se apenas o App Shell ou o prefetch por link precisar continuar estático, escolha um nível menos restritivo. Veja [Mantendo páginas estáticas](/docs/app/guides/keeping-pages-static).
 
-## `revalidate`
+## `dynamic = "error"` \{#dynamic--error}
 
-**Replace revalidation times greater than zero with `cacheLife`.** Without Cache Components, `revalidate` set the default revalidation time for an entire route. With Cache Components, place [`use cache`](/docs/app/api-reference/directives/use-cache) around the data or UI that should be cached, then set its lifetime with [`cacheLife`](/docs/app/api-reference/functions/cacheLife).
+**Remova a configuração.** Sem o Cache Components, `dynamic = 'error'` exigia que a rota pré-renderizasse e tratava as requisições `fetch` como em cache por padrão. Ele gerava erro apenas quando dados sem cache ou uma API de tempo de requisição impediam a pré-renderização.
+
+Depois de remover a configuração, o `fetch` não herda mais esse padrão de cache. Para preservar o comportamento de cache existente da rota, envolva essas requisições em [`use cache`](/docs/app/api-reference/directives/use-cache) e defina a duração com [`cacheLife`](/docs/app/api-reference/functions/cacheLife). Se a rota não dependia do padrão, não é preciso substituí-lo.
+
+### Forçar validação estática \{#enforce-static-validation}
+
+> **Bom saber**: `ensureStatic` está disponível no Next.js 16.4 e versões posteriores. Esta etapa é opcional. Adicione-a somente se a rota ainda tiver um requisito de saída estática depois da migração.
+
+Para exigir uma rota totalmente estática, adicione [`ensureStatic = 'navigation'`](/docs/app/api-reference/file-conventions/route-segment-config/ensureStatic#navigation) depois de tornar explícito o cache da rota:
+
+```tsx filename="app/page.tsx" switcher
+export const ensureStatic = 'navigation'
+```
+
+```jsx filename="app/page.js" switcher
+export const ensureStatic = 'navigation'
+```
+
+Use um nível menos restritivo quando apenas o App Shell ou o prefetch por link precisar ser estático. Veja [Mantendo páginas estáticas](/docs/app/guides/keeping-pages-static) para saber como escolher um nível.
+
+## `revalidate` \{#revalidate}
+
+**Substitua os tempos de revalidação maiores que zero por `cacheLife`.** Sem o Cache Components, `revalidate` definia o tempo padrão de revalidação de uma rota inteira. Com o Cache Components, coloque [`use cache`](/docs/app/api-reference/directives/use-cache) em volta dos dados ou da UI que devem ser armazenados em cache e depois defina a duração com [`cacheLife`](/docs/app/api-reference/functions/cacheLife).
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -304,15 +304,15 @@ export default async function Page() {
 }
 ```
 
-> **Good to know**: If your `revalidate` value doesn't match a built-in [`cacheLife`](/docs/app/api-reference/functions/cacheLife) profile (`'seconds'`, `'minutes'`, `'hours'`, `'days'`, `'weeks'`, `'max'`), pick the closest one or define a [custom profile](/docs/app/api-reference/functions/cacheLife#custom-cache-profiles) to match your conventions. You can also [redefine a built-in profile](/docs/app/api-reference/functions/cacheLife#overriding-the-default-cache-profiles), including `default`, when its timings don't match your application's caching needs.
+> **Bom saber**: Se o seu valor de `revalidate` não corresponder a um perfil [`cacheLife`](/docs/app/api-reference/functions/cacheLife) integrado (`'seconds'`, `'minutes'`, `'hours'`, `'days'`, `'weeks'`, `'max'`), escolha o mais próximo ou defina um [perfil personalizado](/docs/app/api-reference/functions/cacheLife#custom-cache-profiles) que siga as suas convenções. Você também pode [redefinir um perfil integrado](/docs/app/api-reference/functions/cacheLife#overriding-the-default-cache-profiles), incluindo `default`, quando os tempos dele não corresponderem às necessidades de cache do seu app.
 
-For `revalidate = 0`, remove the config. Uncached data already runs at request time with Cache Components. Keep data outside a `use cache` scope when it must run for every request.
+Para `revalidate = 0`, remova a configuração. Dados sem cache já rodam no tempo de requisição com o Cache Components. Mantenha os dados fora de um escopo `use cache` quando eles precisarem rodar a cada requisição.
 
-## `fetchCache`
+## `fetchCache` \{#fetchcache}
 
-**Remove the config and set caching at the data source.** Without Cache Components, `fetchCache` changed or restricted the `cache` option for every `fetch` request in a route. With Cache Components, fetches are uncached unless they run inside a `use cache` scope.
+**Remova a configuração e defina o cache na fonte dos dados.** Sem o Cache Components, `fetchCache` alterava ou restringia a opção `cache` de cada requisição `fetch` em uma rota. Com o Cache Components, os fetches não têm cache, a menos que rodem dentro de um escopo `use cache`.
 
-For `default-cache`, `only-cache`, or `force-cache`, wrap the data that should remain cached in [`use cache`](/docs/app/api-reference/directives/use-cache). For `default-no-store`, `only-no-store`, or `force-no-store`, leave the data outside a cache scope. If `force-no-store` previously overrode an explicit cache option, remove that option as well.
+Para `default-cache`, `only-cache` ou `force-cache`, envolva os dados que devem continuar em cache com [`use cache`](/docs/app/api-reference/directives/use-cache). Para `default-no-store`, `only-no-store` ou `force-no-store`, deixe os dados fora de qualquer escopo de cache. Se `force-no-store` substituía uma opção `cache` explícita, remova essa opção também.
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -342,13 +342,13 @@ export default async function Page() {
 }
 ```
 
-## `fetch` cache options
+## Opções de cache do `fetch` \{#fetch-cache-options}
 
-**Move `cache` and `next` options to `use cache`.**
+**Mova as opções `cache` e `next` para `use cache`.**
 
-Without Cache Components, you cache a request with `cache: 'force-cache'` and tune it with `next: { revalidate, tags }`.
+Sem o Cache Components, você armazena uma requisição em cache com `cache: 'force-cache'` e a ajusta com `next: { revalidate, tags }`.
 
-With Cache Components, wrap the fetch in a [`use cache`](/docs/app/api-reference/directives/use-cache) function. Fetches inside that scope are cached automatically, and `revalidate` and `tags` become [`cacheLife`](/docs/app/api-reference/functions/cacheLife) and [`cacheTag`](/docs/app/api-reference/functions/cacheTag).
+Com o Cache Components, envolva o fetch em uma função com [`use cache`](/docs/app/api-reference/directives/use-cache). Os fetches dentro desse escopo são armazenados em cache automaticamente, e `revalidate` e `tags` se tornam [`cacheLife`](/docs/app/api-reference/functions/cacheLife) e [`cacheTag`](/docs/app/api-reference/functions/cacheTag).
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -410,17 +410,17 @@ export default async function Page() {
 }
 ```
 
-Note the persistence difference. The `fetch` Data Cache persists cached responses across deployments and across serverless instances.
+Observe a diferença de persistência. O Data Cache do `fetch` persiste as respostas em cache entre deploys e entre instâncias serverless.
 
-`use cache` defaults to in-memory storage, so its entries are discarded when the serverless instance is destroyed. Use [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) or a [cache handler](/docs/app/api-reference/config/next-config-js/cacheHandlers) for storage that survives instance teardown. With durable storage, entries can also [persist across deployments](/docs/app/api-reference/directives/use-cache-remote#persistence-across-deploys) while the cached function's code is unchanged.
+O `use cache` usa armazenamento em memória por padrão, então suas entradas são descartadas quando a instância serverless é destruída. Use [`use cache: remote`](/docs/app/api-reference/directives/use-cache-remote) ou um [cache handler](/docs/app/api-reference/config/next-config-js/cacheHandlers) para um armazenamento que sobreviva ao encerramento da instância. Com um armazenamento durável, as entradas também podem [persistir entre deploys](/docs/app/api-reference/directives/use-cache-remote#persistence-across-deploys) enquanto o código da função em cache não mudar.
 
-## `unstable_cache`
+## `unstable_cache` \{#unstable_cache}
 
-**No change required.**
+**Nenhuma mudança necessária.**
 
-`unstable_cache` continues to work with Cache Components. You can leave it in place and migrate it later.
+`unstable_cache` continua funcionando com o Cache Components. Você pode mantê-lo como está e migrá-lo depois.
 
-If you choose to migrate it, turn the wrapped function into a function with the `'use cache'` directive. The cache key is derived automatically from the arguments, so the key-parts array is no longer needed, and the `options` object maps to [`cacheLife`](/docs/app/api-reference/functions/cacheLife) and [`cacheTag`](/docs/app/api-reference/functions/cacheTag).
+Se optar por migrar, transforme a função encapsulada em uma função com a diretiva `'use cache'`. A chave de cache é derivada automaticamente dos argumentos, então o array de partes da chave não é mais necessário, e o objeto `options` é mapeado para [`cacheLife`](/docs/app/api-reference/functions/cacheLife) e [`cacheTag`](/docs/app/api-reference/functions/cacheTag).
 
 ```tsx filename="app/lib/data.ts" switcher
 // Before
@@ -476,25 +476,25 @@ export async function getUser(id) {
 }
 ```
 
-Like the `fetch` Data Cache, `unstable_cache` persists cached values across deployments and serverless instances. With `use cache`, the same persistence requires durable storage. See [`fetch` cache options](#fetch-cache-options) above for the storage details.
+Assim como o Data Cache do `fetch`, o `unstable_cache` persiste os valores em cache entre deploys e instâncias serverless. Com `use cache`, a mesma persistência exige armazenamento durável. Veja [opções de cache do `fetch`](#fetch-cache-options) acima para os detalhes de armazenamento.
 
-## `React.cache`
+## `React.cache` \{#reactcache}
 
-**Usually no change.** `React.cache` continues to deduplicate matching calls within a React render.
+**Geralmente sem mudança.** `React.cache` continua deduplicando chamadas correspondentes dentro de uma renderização do React.
 
-However, each Cache Function has an isolated React cache scope. Calls from separate Cache Functions do not share a `React.cache` result, such as when one Cache Function preloads data and another consumes it.
+No entanto, cada Cache Function tem um escopo de cache do React isolado. Chamadas de Cache Functions diferentes não compartilham um resultado de `React.cache`, como quando uma Cache Function pré-carrega os dados e outra os consome.
 
-When a helper reads request data and matching calls need to share work across Cache Function scopes, replace the React wrapper with [`'use cache: private'`](/docs/app/api-reference/directives/use-cache-private). If the function only needs request-scoped deduplication, use `cacheLife({ stale: Infinity })` so it does not lower the route's stale time. Private Cache Function results are not stored in a server cache across production requests.
+Quando um helper lê dados da requisição e chamadas correspondentes precisam compartilhar trabalho entre escopos de Cache Function, substitua o wrapper do React por [`'use cache: private'`](/docs/app/api-reference/directives/use-cache-private). Se a função só precisa de deduplicação no escopo da requisição, use `cacheLife({ stale: Infinity })` para não reduzir o tempo stale da rota. Resultados de Cache Functions privadas não são armazenados em um cache do servidor entre requisições de produção.
 
-## On-demand revalidation (`revalidateTag`, `revalidatePath`, `updateTag`)
+## Revalidação sob demanda (`revalidateTag`, `revalidatePath`, `updateTag`) \{#on-demand-revalidation-revalidatetag-revalidatepath-updatetag}
 
-On-demand invalidation still works by tagging cached data and expiring it after an event. Tag data with [`cacheTag`](/docs/app/api-reference/functions/cacheTag) inside a `use cache` function instead of the `fetch` `next.tags` option, then choose the invalidation API by the behavior you want:
+A invalidação sob demanda continua funcionando marcando os dados em cache e expirando-os após um evento. Marque os dados com [`cacheTag`](/docs/app/api-reference/functions/cacheTag) dentro de uma função `use cache`, em vez da opção `next.tags` do `fetch`, e depois escolha a API de invalidação pelo comportamento que você quer:
 
-- [`updateTag`](/docs/app/api-reference/functions/updateTag): for mutations whose result the user must see immediately (read-your-own-writes). Called from a Server Action, it expires the tag so the next request waits for fresh data instead of serving stale content.
-- [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag): for stale-while-revalidate. A cache profile is **required** as the second argument, for example use `'max'` to serve cached data while it refreshes in the background. Works in Server Actions and Route Handlers.
-- [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath): unchanged from the previous caching model.
+- [`updateTag`](/docs/app/api-reference/functions/updateTag): para mutações cujo resultado o usuário precisa ver imediatamente (ler as próprias escritas). Chamada de uma Server Action, ela expira a tag para que a próxima requisição espere pelos dados novos em vez de servir conteúdo desatualizado.
+- [`revalidateTag`](/docs/app/api-reference/functions/revalidateTag): para stale-while-revalidate. Um perfil de cache é **obrigatório** como segundo argumento, por exemplo, use `'max'` para servir os dados em cache enquanto são atualizados em segundo plano. Funciona em Server Actions e Route Handlers.
+- [`revalidatePath`](/docs/app/api-reference/functions/revalidatePath): sem mudanças em relação ao modelo de cache anterior.
 
-`updateTag` isn't exclusive to Cache Components (it also works with the previous caching model), but migrating is a good time to adopt it. After a mutation in a Server Action, reach for it when the user should see their own change right away.
+`updateTag` não é exclusivo do Cache Components (ele também funciona com o modelo de cache anterior), mas a migração é um bom momento para adotá-lo. Depois de uma mutação em uma Server Action, use-o quando o usuário precisar ver a própria mudança na hora.
 
 ```tsx filename="app/actions.ts" switcher
 'use server'
@@ -516,9 +516,9 @@ export async function createPost(formData) {
 }
 ```
 
-> **Good to know:** `updateTag` can only be called from a Server Action; calling it elsewhere throws. In Route Handlers or webhooks, use `revalidateTag` instead with a cache profile.
+> **Bom saber:** `updateTag` só pode ser chamado de uma Server Action; chamá-lo em outro lugar gera erro. Em Route Handlers ou webhooks, use `revalidateTag` com um perfil de cache.
 
-Pass `'max'` as the second argument to `revalidateTag` to expire the tag with stale-while-revalidate semantics:
+Passe `'max'` como segundo argumento de `revalidateTag` para expirar a tag com semântica de stale-while-revalidate:
 
 ```tsx filename="app/api/webhook/route.ts" switcher
 // Before
@@ -560,9 +560,9 @@ export async function POST() {
 }
 ```
 
-## `unstable_noStore`
+## `unstable_noStore` \{#unstable_nostore}
 
-**Not needed.** `unstable_noStore` (`noStore()`) opts a component out of caching. With Cache Components, nothing is cached unless you add `use cache`, so you can remove it. If a component must run at request time, call [`connection()`](/docs/app/api-reference/functions/connection) before the work and wrap it in `<Suspense>`.
+**Não é necessário.** `unstable_noStore` (`noStore()`) tira um componente do cache. Com o Cache Components, nada é armazenado em cache a menos que você adicione `use cache`, então você pode removê-lo. Se um componente precisar rodar no tempo de requisição, chame [`connection()`](/docs/app/api-reference/functions/connection) antes do trabalho e envolva-o em `<Suspense>`.
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -602,15 +602,15 @@ export default async function Page() {
 }
 ```
 
-## `generateStaticParams` and `dynamicParams`
+## `generateStaticParams` e `dynamicParams` \{#generatestaticparams-and-dynamicparams}
 
-Cache Components changes how [dynamic routes](/docs/app/api-reference/file-conventions/dynamic-routes) handle params.
+O Cache Components muda a forma como as [rotas dinâmicas](/docs/app/api-reference/file-conventions/dynamic-routes) lidam com os parâmetros.
 
-### `generateStaticParams` must return at least one param
+### `generateStaticParams` deve retornar pelo menos um parâmetro \{#generatestaticparams-must-return-at-least-one-param}
 
-**Returning an empty array now errors.** Without Cache Components, returning `[]` defers every path to the first runtime visit. With Cache Components, [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) must return at least one param so Next.js can prerender the route and validate it produces a non-empty [static shell](/docs/app/glossary#static-shell). An empty array raises [`empty-generate-static-params`](/docs/messages/empty-generate-static-params).
+**Retornar um array vazio agora gera erro.** Sem o Cache Components, retornar `[]` adiava todos os caminhos para a primeira visita em tempo de execução. Com o Cache Components, [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) precisa retornar pelo menos um parâmetro para que o Next.js possa pré-renderizar a rota e validar se ela produz um [shell estático](/docs/app/glossary#static-shell) não vazio. Um array vazio dispara [`empty-generate-static-params`](/docs/messages/empty-generate-static-params).
 
-Keep `generateStaticParams` and return at least one real param. Removing the export opts the route out of ISR, so Next.js renders it on every request, even when it uses `use cache` for data. Read [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) to learn how `generateStaticParams` prerenders dynamic routes and how unlisted paths behave.
+Mantenha `generateStaticParams` e retorne pelo menos um parâmetro real. Remover a exportação tira a rota do ISR, então o Next.js a renderiza a cada requisição, mesmo quando ela usa `use cache` para os dados. Leia [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) para entender como o `generateStaticParams` pré-renderiza rotas dinâmicas e como se comportam os caminhos não listados.
 
 ```tsx filename="app/blog/[slug]/page.tsx" switcher
 // Before - defer all paths to runtime
@@ -642,17 +642,17 @@ export async function generateStaticParams() {
 }
 ```
 
-Paths you don't return are still served at request time.
+Os caminhos que você não retornar continuam sendo servidos no tempo de requisição.
 
-> **Good to know:** When you use `generateStaticParams` without Partial Prefetching, await `params` outside `<Suspense>` to preserve ISR for unlisted paths. To serve a fallback while an unlisted path renders, enable [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) and await `params` inside `<Suspense>`. See [ISR with Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) for details.
+> **Bom saber:** Ao usar `generateStaticParams` sem Partial Prefetching, aguarde `params` fora de `<Suspense>` para preservar o ISR dos caminhos não listados. Para servir um fallback enquanto um caminho não listado é renderizado, ative o [Partial Prefetching](/docs/app/api-reference/config/next-config-js/partialPrefetching) e aguarde `params` dentro de `<Suspense>`. Veja [ISR com Cache Components](/docs/app/guides/incremental-static-regeneration-cache-components) para detalhes.
 
-### `dynamicParams` is not supported
+### `dynamicParams` não é suportado \{#dynamicparams-is-not-supported}
 
-Remove `dynamicParams` exports when enabling Cache Components. See [`dynamicParams` with Cache Components](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams#with-cache-components) for how to handle missing content.
+Remova as exportações de `dynamicParams` ao ativar o Cache Components. Veja [`dynamicParams` com Cache Components](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams#with-cache-components) para saber como tratar conteúdo ausente.
 
-### Await `params` inside `<Suspense>`
+### Aguarde `params` dentro de `<Suspense>` \{#await-params-inside-suspense}
 
-For routes that don't use `generateStaticParams`, pass the `params` promise into a [`<Suspense>`](/docs/app/api-reference/file-conventions/loading) boundary instead of awaiting it at the top of the component. This lets Next.js prerender a static shell while the params remain unknown. For routes that use `generateStaticParams`, follow the ISR guidance above.
+Para rotas que não usam `generateStaticParams`, passe a promise `params` para um limite de [`<Suspense>`](/docs/app/api-reference/file-conventions/loading) em vez de aguardá-la no topo do componente. Assim o Next.js pode pré-renderizar um shell estático enquanto os parâmetros continuam desconhecidos. Para rotas que usam `generateStaticParams`, siga a orientação de ISR acima.
 
 ```tsx filename="app/blog/[slug]/page.tsx" switcher
 // Before - awaiting params at the top blocks the shell
@@ -710,18 +710,18 @@ async function Post({ params }) {
 }
 ```
 
-Client hooks that read the route follow the same Suspense pattern. When the route's pathname is fully known, they resolve during prerendering and need no boundary. When the pathname depends on dynamic params not yet known, the hooks suspend wherever the component sits. A nav or breadcrumb in a shared layout, for instance, suspends while Next.js generates the static shell for any route below it that has dynamic params. Wrap the component that reads the hook in `<Suspense>` (push the read down to the smallest leaf so the rest stays prerendered), or the build fails:
+Hooks de cliente que leem a rota seguem o mesmo padrão de Suspense. Quando o pathname da rota é totalmente conhecido, eles são resolvidos durante a pré-renderização e não precisam de limite. Quando o pathname depende de parâmetros dinâmicos ainda desconhecidos, os hooks suspendem onde o componente estiver. Uma navegação ou um breadcrumb em um layout compartilhado, por exemplo, fica suspenso enquanto o Next.js gera o shell estático de qualquer rota abaixo dele que tenha parâmetros dinâmicos. Envolva o componente que lê o hook em `<Suspense>` (leve a leitura até a folha menor possível para que o restante continue pré-renderizado), senão o build falha:
 
 - [`usePathname`](/docs/app/api-reference/functions/use-pathname)
 - [`useParams`](/docs/app/api-reference/functions/use-params)
 - [`useSelectedLayoutSegment`](/docs/app/api-reference/functions/use-selected-layout-segment)
 - [`useSelectedLayoutSegments`](/docs/app/api-reference/functions/use-selected-layout-segments)
 
-The [`useSearchParams`](/docs/app/api-reference/functions/use-search-params) hook always needs a `<Suspense>` boundary, since search params are only known at request time. See [Next.js encountered URL data in a Client Component outside of Suspense](/docs/messages/blocking-prerender-client-hook) for fixes.
+O hook [`useSearchParams`](/docs/app/api-reference/functions/use-search-params) sempre precisa de um limite `<Suspense>`, já que os search params só são conhecidos no tempo de requisição. Veja [O Next.js encontrou dados de URL em um Client Component fora do Suspense](/docs/messages/blocking-prerender-client-hook) para as correções.
 
-## `cookies`, `headers`, and `searchParams`
+## `cookies`, `headers` e `searchParams` \{#cookies-headers-and-searchparams}
 
-**Wrap runtime data access in `<Suspense>`.** Without Cache Components, reading [`cookies()`](/docs/app/api-reference/functions/cookies), [`headers()`](/docs/app/api-reference/functions/headers), or [`searchParams`](/docs/app/api-reference/file-conventions/page#searchparams-optional) opts the whole route into dynamic rendering. With Cache Components, accessing them outside a [`<Suspense>`](https://react.dev/reference/react/Suspense) boundary surfaces the [**blocking-prerender-runtime** insight](/docs/messages/blocking-prerender-runtime). Move the access into a component wrapped in `<Suspense>` so the rest of the page prerenders as a static shell and the dynamic part streams in at request time.
+**Envolva o acesso a dados de tempo de execução em `<Suspense>`.** Sem o Cache Components, ler [`cookies()`](/docs/app/api-reference/functions/cookies), [`headers()`](/docs/app/api-reference/functions/headers) ou [`searchParams`](/docs/app/api-reference/file-conventions/page#searchparams-optional) torna a rota inteira dinâmica. Com o Cache Components, acessá-los fora de um limite [`<Suspense>`](https://react.dev/reference/react/Suspense) gera o insight [**blocking-prerender-runtime**](/docs/messages/blocking-prerender-runtime). Mova o acesso para um componente envolvido em `<Suspense>` para que o restante da página seja pré-renderizado como shell estático e a parte dinâmica chegue por streaming no tempo de requisição.
 
 ```tsx filename="app/page.tsx" switcher
 import { cookies } from 'next/headers'
@@ -781,7 +781,7 @@ async function Dashboard() {
 }
 ```
 
-Your page receives `params` and `searchParams` as props, and both are promises. Apply the same pattern: pass the promise straight through to the `<Suspense>`-wrapped component as a prop and `await` it there, rather than at the top of the page. You can also unwrap the promise inline with `.then()` and pass a plain value down; see [Streaming](/docs/app/guides/streaming#push-dynamic-access-down) for a similar pattern.
+Sua página recebe `params` e `searchParams` como props, e ambos são promises. Aplique o mesmo padrão: passe a promise diretamente ao componente envolvido em `<Suspense>` como prop e aguarde-a ali, em vez de no topo da página. Você também pode resolver a promise inline com `.then()` e passar um valor simples adiante; veja [Streaming](/docs/app/guides/streaming#push-dynamic-access-down) para um padrão semelhante.
 
 ```tsx filename="app/page.tsx" switcher
 import { Suspense } from 'react'
@@ -817,15 +817,15 @@ async function Results({ searchParams }) {
 }
 ```
 
-> **Good to know**: When a cookie or header value drives an attribute on the `<html>` element in the root layout (`lang`, `dir`, `data-theme`, etc.), reading it on the server makes the whole subtree request-bound, so there's no child to wrap in `<Suspense>`. An inline `<script>` in `<head>` that sets the attribute before paint keeps the shell static; see [Preventing flash before hydration](/docs/app/guides/preventing-flash-before-hydration) for the pattern.
+> **Bom saber**: Quando um valor de cookie ou header controla um atributo do elemento `<html>` no layout raiz (`lang`, `dir`, `data-theme` etc.), ler o valor no servidor torna toda a subárvore vinculada à requisição, então não há filho para envolver em `<Suspense>`. Um `<script>` inline no `<head>` que define o atributo antes da pintura mantém o shell estático; veja [Evitando flash antes da hidratação](/docs/app/guides/preventing-flash-before-hydration) para o padrão.
 
-## Route Handlers (`GET`)
+## Route Handlers (`GET`) \{#route-handlers-get}
 
-**Replace `dynamic = 'force-static'` and `revalidate` with `use cache` and `cacheLife`.**
+**Substitua `dynamic = 'force-static'` e `revalidate` por `use cache` e `cacheLife`.**
 
-With Cache Components, `GET` [Route Handlers](/docs/app/api-reference/file-conventions/route) follow the same model as pages: they prerender when they don't access uncached or runtime data. Remove the `dynamic` and `revalidate` configs and move data access that should be cached into a separate function marked with `use cache`. Set its revalidation time with [`cacheLife`](/docs/app/api-reference/functions/cacheLife). The directive can't be applied to the `GET` export itself, so the handler calls a cached helper.
+Com o Cache Components, os [Route Handlers](/docs/app/api-reference/file-conventions/route) `GET` seguem o mesmo modelo das páginas: são pré-renderizados quando não acessam dados sem cache ou de tempo de execução. Remova as configurações `dynamic` e `revalidate` e mova o acesso a dados que devem ser armazenados em cache para uma função separada marcada com `use cache`. Defina o tempo de revalidação com [`cacheLife`](/docs/app/api-reference/functions/cacheLife). A diretiva não pode ser aplicada à própria exportação `GET`, então o handler chama um helper em cache.
 
-> **Good to know:** After removing `dynamic = 'force-static'`, confirm the handler is still prerendered by checking that it is marked `○` (Static) in the route table that `next build` prints. A handler that still does uncached work, such as a `fetch`, a database query, or a [random value or timestamp](/docs/app/getting-started/caching#random-values-and-timestamps), runs on every request instead, and the build does not report an error.
+> **Bom saber:** Depois de remover `dynamic = 'force-static'`, confirme que o handler continua pré-renderizado verificando se ele está marcado com `○` (Static) na tabela de rotas que o `next build` imprime. Um handler que ainda faz trabalho sem cache, como um `fetch`, uma consulta ao banco ou um [valor aleatório ou timestamp](/docs/app/getting-started/caching#random-values-and-timestamps), roda a cada requisição, e o build não reporta erro.
 
 ```ts filename="app/api/products/route.ts" switcher
 // Before
@@ -879,19 +879,19 @@ async function getProducts() {
 }
 ```
 
-> **Good to know:** Reading uncached or runtime data in a `GET` handler bails out of prerendering by **throwing**. A `try/catch` you already have around other operations will catch that bail-out. If the `catch` block logs the error, it adds noise to the build output. Set `experimental.hideLogsAfterAbort: true` to hide logs emitted after a bail-out.
+> **Bom saber:** Ler dados sem cache ou de tempo de execução em um handler `GET` interrompe a pré-renderização **lançando uma exceção**. Um `try/catch` que você já tenha em volta de outras operações vai capturar essa interrupção. Se o bloco `catch` registrar o erro, ele adiciona ruído à saída do build. Defina `experimental.hideLogsAfterAbort: true` para ocultar os logs emitidos depois de uma interrupção.
 
-### Sitemaps that read the current time or random values
+### Sitemaps que leem a hora atual ou valores aleatórios \{#sitemaps-that-read-the-current-time-or-random-values}
 
-**Add `use cache` and `cacheLife` to a `sitemap` function that sets `lastModified` with `new Date()`.**
+**Adicione `use cache` e `cacheLife` a uma função `sitemap` que define `lastModified` com `new Date()`.**
 
-Unlike a `GET` export, the `sitemap` function in a [`sitemap.js`](/docs/app/api-reference/file-conventions/metadata/sitemap) file accepts the `use cache` directive directly, so make the function `async` and add the directive to it. See [prerendering a sitemap with Cache Components](/docs/app/api-reference/file-conventions/metadata/sitemap#prerendering-with-cache-components) for an example.
+Diferente de uma exportação `GET`, a função `sitemap` em um arquivo [`sitemap.js`](/docs/app/api-reference/file-conventions/metadata/sitemap) aceita a diretiva `use cache` diretamente, então torne a função `async` e adicione a diretiva a ela. Veja [pré-renderizar um sitemap com Cache Components](/docs/app/api-reference/file-conventions/metadata/sitemap#prerendering-with-cache-components) para um exemplo.
 
-Before Cache Components, a sitemap that reads the current time was prerendered at build time. With Cache Components and without the directive, the sitemap is generated on every request, and the build does not report an error. The same happens with other [random values and timestamps](/docs/app/getting-started/caching#random-values-and-timestamps), such as `Math.random()` and `crypto.randomUUID()`. To confirm the result, check the route table that `next build` prints, where a prerendered sitemap is marked `○` (Static).
+Antes do Cache Components, um sitemap que lia a hora atual era pré-renderizado no build. Com o Cache Components e sem a diretiva, o sitemap é gerado a cada requisição, e o build não reporta erro. O mesmo acontece com outros [valores aleatórios e timestamps](/docs/app/getting-started/caching#random-values-and-timestamps), como `Math.random()` e `crypto.randomUUID()`. Para confirmar o resultado, verifique a tabela de rotas que o `next build` imprime, onde um sitemap pré-renderizado aparece marcado com `○` (Static).
 
-## `generateMetadata` and `generateViewport`
+## `generateMetadata` e `generateViewport` \{#generatemetadata-and-generateviewport}
 
-**Cache external data with `use cache`, or mark intentionally dynamic pages.** Under Cache Components, [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) and [`generateViewport`](/docs/app/api-reference/functions/generate-viewport) follow the same rules as components. If they read runtime data (`cookies()`, `headers()`, `params`, `searchParams`) or fetch uncached data while the rest of the page is otherwise prerenderable, Next.js raises an error so the choice is explicit. If the metadata depends on external but not runtime data, add `use cache`.
+**Coloque dados externos em cache com `use cache`, ou marque páginas intencionalmente dinâmicas.** Com o Cache Components, [`generateMetadata`](/docs/app/api-reference/functions/generate-metadata) e [`generateViewport`](/docs/app/api-reference/functions/generate-viewport) seguem as mesmas regras dos componentes. Se elas lerem dados de tempo de execução (`cookies()`, `headers()`, `params`, `searchParams`) ou buscarem dados sem cache enquanto o restante da página for pré-renderizável, o Next.js gera um erro para que a escolha fique explícita. Se os metadados dependem de dados externos, mas não de dados de tempo de execução, adicione `use cache`.
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -910,7 +910,7 @@ export async function generateMetadata() {
 }
 ```
 
-If the metadata genuinely needs runtime data, you can't wrap `generateMetadata` in `<Suspense>`. Instead, add a dynamic marker component to the page so the static content still prerenders while the metadata streams in.
+Se os metadados realmente precisarem de dados de tempo de execução, você não pode envolver `generateMetadata` em `<Suspense>`. Em vez disso, adicione um componente marcador dinâmico à página para que o conteúdo estático continue sendo pré-renderizado enquanto os metadados chegam por streaming.
 
 ```tsx filename="app/page.tsx" switcher
 import { Suspense } from 'react'
@@ -944,17 +944,17 @@ export default function Page() {
 }
 ```
 
-The marker renders no UI, so it uses an [empty fallback](/docs/app/guides/streaming#choosing-a-fallback).
+O marcador não renderiza UI, então ele usa um [fallback vazio](/docs/app/guides/streaming#choosing-a-fallback).
 
-See [`generateMetadata` with Cache Components](/docs/app/api-reference/functions/generate-metadata#with-cache-components) and [`generateViewport` with Cache Components](/docs/app/api-reference/functions/generate-viewport#with-cache-components) for the full set of fix options and trade-offs.
+Veja [`generateMetadata` com Cache Components](/docs/app/api-reference/functions/generate-metadata#with-cache-components) e [`generateViewport` com Cache Components](/docs/app/api-reference/functions/generate-viewport#with-cache-components) para o conjunto completo de opções de correção e trade-offs.
 
-## `runtime = 'edge'`
+## `runtime = 'edge'` \{#runtime--edge}
 
-**Remove the `runtime` export.** Cache Components requires the Node.js runtime, which is the default, and does not support the [`runtime` route segment config](/docs/app/api-reference/file-conventions/route-segment-config/runtime). Remove the export even when it is set to `runtime = 'nodejs'`. If a route uses the [deprecated](/docs/messages/edge-runtime-deprecated) `runtime = 'edge'` export, remove it and use [Proxy](/docs/app/api-reference/file-conventions/proxy) when you need edge behavior.
+**Remova a exportação `runtime`.** O Cache Components exige o runtime Node.js, que é o padrão, e não tem suporte à [configuração de segmento de rota `runtime`](/docs/app/api-reference/file-conventions/route-segment-config/runtime). Remova a exportação mesmo quando ela estiver definida como `runtime = 'nodejs'`. Se uma rota usa a exportação `runtime = 'edge'` [descontinuada](/docs/messages/edge-runtime-deprecated), remova-a e use o [Proxy](/docs/app/api-reference/file-conventions/proxy) quando precisar de comportamento de edge.
 
-## `experimental_ppr`
+## `experimental_ppr` \{#experimental_ppr}
 
-**Removed. Enable `cacheComponents` instead.** Next.js 16 removes the experimental Partial Prerendering flag (`experimental.ppr`) and the `experimental_ppr` route segment config. Partial Prerendering is now part of [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), so remove `experimental.ppr` from `next.config` and `experimental_ppr` from your segments. A [codemod](/docs/app/guides/upgrading/codemods#remove-experimental_ppr-route-segment-config-from-app-router-pages-and-layouts) removes the segment config for you.
+**Removido. Ative o `cacheComponents` no lugar.** O Next.js 16 remove a flag experimental de Partial Prerendering (`experimental.ppr`) e a configuração de segmento `experimental_ppr`. O Partial Prerendering agora faz parte do [Cache Components](/docs/app/api-reference/config/next-config-js/cacheComponents), então remova `experimental.ppr` do `next.config` e `experimental_ppr` dos seus segmentos. Um [codemod](/docs/app/guides/upgrading/codemods#remove-experimental_ppr-route-segment-config-from-app-router-pages-and-layouts) remove a configuração de segmento para você.
 
 ```tsx filename="app/page.tsx" switcher
 // Before - no longer needed
@@ -988,14 +988,16 @@ export default function Page() {
 }
 ```
 
-## UI state preservation
+## Preservação do estado da interface \{#ui-state-preservation}
 
-**Component state now persists across navigations.** With Cache Components, Next.js preserves routes using React's [`<Activity>`](https://react.dev/reference/react/Activity) component in [`"hidden"`](https://react.dev/reference/react/Activity#activity) mode instead of unmounting them. Effects clean up and re-run normally, but `useState` values, form inputs, and scroll position are no longer reset when navigating away and back.
+**O estado dos componentes agora persiste entre navegações.** Com o Cache Components, o Next.js preserva as rotas usando o componente [`<Activity>`](https://react.dev/reference/react/Activity) do React no modo [`"hidden"`](https://react.dev/reference/react/Activity#activity), em vez de desmontá-las. Os efeitos são limpos e executados novamente normalmente, mas os valores de `useState`, os campos de formulário e a posição de rolagem não são mais redefinidos ao sair de uma rota e voltar.
 
-If your code relied on unmounting to clear state, you may need to add explicit reset logic:
+Se o seu código dependia da desmontagem para limpar o estado, talvez seja preciso adicionar uma lógica explícita de reset:
 
-- **Dropdowns and popovers**: stay open when navigating back. Close them in a `useLayoutEffect` cleanup function.
-- **Dialogs with initialization logic**: Effects that depend on dialog state (like focusing an input) won't re-fire if the state was preserved. Derive dialog state from the URL instead.
-- **Forms after submission**: input values and `useActionState` results (success/error messages) persist when returning. Reset in the submit handler or user action when possible, otherwise use a cleanup effect.
+- **Dropdowns e popovers**: continuam abertos ao voltar para a rota. Feche-os na função de limpeza de um `useLayoutEffect`.
+- **Diálogos com lógica de inicialização**: efeitos que dependem do estado do diálogo (como focar um input) não serão disparados de novo se o estado foi preservado. Derive o estado do diálogo a partir da URL.
+- **Formulários após o envio**: os valores dos inputs e os resultados de `useActionState` (mensagens de sucesso ou erro) persistem ao voltar. Redefina no handler de envio ou na ação do usuário quando possível; caso contrário, use um efeito de limpeza.
 
-See [Preserving UI state across navigations](/docs/app/guides/preserving-ui-state) for detailed examples of each pattern.
+Veja [Preservando o estado da UI entre navegações](/docs/app/guides/preserving-ui-state) para exemplos detalhados de cada padrão.
+
+{/* ia-translate: true */}

@@ -1,24 +1,24 @@
 ---
-title: How to migrate from Pages to the App Router
+title: Como migrar do Pages Router para o App Router
 nav_title: App Router
-description: Learn how to upgrade your existing Next.js application from the Pages Router to the App Router.
+description: Saiba como atualizar seu app Next.js existente do Pages Router para o App Router.
 ---
 
-This guide will help you:
+Este guia vai ajudar você a:
 
-- [Update your Next.js application from version 12 to version 13](#nextjs-version)
-- [Upgrade features that work in both the `pages` and the `app` directories](#upgrading-new-features)
-- [Incrementally migrate your existing application from `pages` to `app`](#migrating-from-pages-to-app)
+- [Atualizar seu app Next.js da versão 12 para a versão 13](#nextjs-version)
+- [Atualizar recursos que funcionam nos diretórios `pages` e `app`](#upgrading-new-features)
+- [Migrar gradualmente seu app existente de `pages` para `app`](#migrating-from-pages-to-app)
 
-## Upgrading
+## Atualizando \{#upgrading}
 
-### Node.js Version
+### Versão do Node.js \{#nodejs-version}
 
-The minimum Node.js version is now **v18.17**. See the [Node.js documentation](https://nodejs.org/docs/latest-v18.x/api/) for more information.
+A versão mínima do Node.js agora é **v18.17**. Veja a [documentação do Node.js](https://nodejs.org/docs/latest-v18.x/api/) para mais informações.
 
-### Next.js Version
+### Versão do Next.js \{#nextjs-version}
 
-To update to Next.js version 13, run the following command using your preferred package manager:
+Para atualizar para o Next.js versão 13, execute o comando a seguir com seu gerenciador de pacotes preferido:
 
 ```bash package="pnpm"
 pnpm add next@latest react@latest react-dom@latest
@@ -36,9 +36,9 @@ yarn add next@latest react@latest react-dom@latest
 bun add next@latest react@latest react-dom@latest
 ```
 
-### ESLint Version
+### Versão do ESLint \{#eslint-version}
 
-If you're using ESLint, you need to upgrade your ESLint version:
+Se você usa ESLint, precisa atualizar a versão dele:
 
 ```bash package="pnpm"
 pnpm add -D eslint-config-next@latest
@@ -56,37 +56,37 @@ yarn add -D eslint-config-next@latest
 bun add -D eslint-config-next@latest
 ```
 
-> **Good to know**: You may need to restart the ESLint server in VS Code for the ESLint changes to take effect. Open the Command Palette (`cmd+shift+p` on Mac; `ctrl+shift+p` on Windows) and search for `ESLint: Restart ESLint Server`.
+> **Bom saber:** Talvez seja necessário reiniciar o servidor do ESLint no VS Code para que as mudanças do ESLint tenham efeito. Abra a Paleta de Comandos (`cmd+shift+p` no Mac; `ctrl+shift+p` no Windows) e pesquise por `ESLint: Restart ESLint Server`.
 
-## Next Steps
+## Próximos passos \{#next-steps}
 
-After you've updated, see the following sections for next steps:
+Depois de atualizar, veja as seções a seguir para os próximos passos:
 
-- [Upgrade new features](#upgrading-new-features): A guide to help you upgrade to new features such as the improved Image and Link Components.
-- [Migrate from the `pages` to `app` directory](#migrating-from-pages-to-app): A step-by-step guide to help you incrementally migrate from the `pages` to the `app` directory.
+- [Atualize os novos recursos](#upgrading-new-features): um guia para ajudar você a atualizar para novos recursos, como os componentes Image e Link aprimorados.
+- [Migre do diretório `pages` para o `app`](#migrating-from-pages-to-app): um guia passo a passo para migrar gradualmente do diretório `pages` para o `app`.
 
-## Upgrading New Features
+## Atualizando novos recursos \{#upgrading-new-features}
 
-Next.js 13 introduced the new [App Router](/docs/app) with new features and conventions. The new Router is available in the `app` directory and co-exists with the `pages` directory.
+O Next.js 13 introduziu o novo [App Router](/docs/app), com novos recursos e convenções. O novo roteador está disponível no diretório `app` e convive com o diretório `pages`.
 
-Upgrading to Next.js 13 does **not** require using the App Router. You can continue using `pages` with new features that work in both directories, such as the updated [Image component](#image-component), [Link component](#link-component), [Script component](#script-component), and [Font optimization](#font-optimization).
+Atualizar para o Next.js 13 **não** exige usar o App Router. Você pode continuar usando `pages` com os novos recursos que funcionam nos dois diretórios, como o [componente Image](#image-component) atualizado, o [componente Link](#link-component), o [componente Script](#script-component) e a [otimização de fontes](#font-optimization).
 
-### `<Image/>` Component
+### Componente `<Image/>` \{#image-component}
 
-Next.js 12 introduced new improvements to the Image Component with a temporary import: `next/future/image`. These improvements included less client-side JavaScript, easier ways to extend and style images, better accessibility, and native browser lazy loading.
+O Next.js 12 trouxe melhorias ao componente Image por meio de uma importação temporária: `next/future/image`. Essas melhorias incluíam menos JavaScript no lado do cliente, formas mais fáceis de estender e estilizar imagens, melhor acessibilidade e lazy loading nativo do navegador.
 
-In version 13, this new behavior is now the default for `next/image`.
+Na versão 13, esse novo comportamento passou a ser o padrão do `next/image`.
 
-There are two codemods to help you migrate to the new Image Component:
+Há dois codemods para ajudar você a migrar para o novo componente Image:
 
-- [**`next-image-to-legacy-image` codemod**](/docs/app/guides/upgrading/codemods#next-image-to-legacy-image): Safely and automatically renames `next/image` imports to `next/legacy/image`. Existing components will maintain the same behavior.
-- [**`next-image-experimental` codemod**](/docs/app/guides/upgrading/codemods#next-image-experimental): Dangerously adds inline styles and removes unused props. This will change the behavior of existing components to match the new defaults. To use this codemod, you need to run the `next-image-to-legacy-image` codemod first.
+- [**codemod `next-image-to-legacy-image`**](/docs/app/guides/upgrading/codemods#next-image-to-legacy-image): Renomeia com segurança e automaticamente as importações de `next/image` para `next/legacy/image`. Os componentes existentes mantêm o mesmo comportamento.
+- [**codemod `next-image-experimental`**](/docs/app/guides/upgrading/codemods#next-image-experimental): Adiciona estilos inline e remove props não utilizadas, de forma arriscada. Isso muda o comportamento dos componentes existentes para corresponder aos novos padrões. Para usar esse codemod, primeiro você precisa executar o codemod `next-image-to-legacy-image`.
 
-### `<Link>` Component
+### Componente `<Link>` \{#link-component}
 
-The [`<Link>` Component](/docs/app/api-reference/components/link) no longer requires manually adding an `<a>` tag as a child. This behavior was added as an experimental option in [version 12.2](https://nextjs.org/blog/next-12-2) and is now the default. In Next.js 13, `<Link>` always renders `<a>` and allows you to forward props to the underlying tag.
+O [componente `<Link>`](/docs/app/api-reference/components/link) não exige mais adicionar manualmente uma tag `<a>` como filho. Esse comportamento foi adicionado como opção experimental na [versão 12.2](https://nextjs.org/blog/next-12-2) e agora é o padrão. No Next.js 13, `<Link>` sempre renderiza `<a>` e permite repassar props para a tag interna.
 
-For example:
+Por exemplo:
 
 ```jsx
 import Link from 'next/link'
@@ -102,48 +102,48 @@ import Link from 'next/link'
 </Link>
 ```
 
-To upgrade your links to Next.js 13, you can use the [`new-link` codemod](/docs/app/guides/upgrading/codemods#new-link).
+Para atualizar seus links para o Next.js 13, você pode usar o [codemod `new-link`](/docs/app/guides/upgrading/codemods#new-link).
 
-### `<Script>` Component
+### Componente `<Script>` \{#script-component}
 
-The behavior of [`next/script`](/docs/app/api-reference/components/script) has been updated to support both `pages` and `app`, but some changes need to be made to ensure a smooth migration:
+O comportamento do [`next/script`](/docs/app/api-reference/components/script) foi atualizado para funcionar tanto com `pages` quanto com `app`, mas algumas mudanças precisam ser feitas para garantir uma migração tranquila:
 
-- Move any `beforeInteractive` scripts you previously included in `_document.js` to a [root layout](/docs/app/api-reference/file-conventions/layout#root-layout), such as `app/layout.tsx` or `app/[locale]/layout.tsx`.
-- The experimental `worker` strategy does not yet work in `app` and scripts denoted with this strategy will either have to be removed or modified to use a different strategy (e.g. `lazyOnload`).
-- `onLoad`, `onReady`, and `onError` handlers will not work in Server Components so make sure to move them to a [Client Component](/docs/app/getting-started/server-and-client-components) or remove them altogether.
+- Mova os scripts `beforeInteractive` que você incluía em `_document.js` para um [layout raiz](/docs/app/api-reference/file-conventions/layout#root-layout), como `app/layout.tsx` ou `app/[locale]/layout.tsx`.
+- A estratégia experimental `worker` ainda não funciona em `app`. Scripts que usam essa estratégia precisarão ser removidos ou modificados para usar outra estratégia (por exemplo, `lazyOnload`).
+- Os handlers `onLoad`, `onReady` e `onError` não funcionam em Server Components, então mova-os para um [Client Component](/docs/app/getting-started/server-and-client-components) ou remova-os por completo.
 
-### Font Optimization
+### Otimização de fontes \{#font-optimization}
 
-Previously, Next.js helped you optimize fonts by [inlining font CSS](/docs/app/api-reference/components/font). Version 13 introduces the new [`next/font`](/docs/app/api-reference/components/font) module which gives you the ability to customize your font loading experience while still ensuring great performance and privacy. `next/font` is supported in both the `pages` and `app` directories.
+Antes, o Next.js ajudava você a otimizar fontes [embutindo o CSS da fonte](/docs/app/api-reference/components/font). A versão 13 traz o novo módulo [`next/font`](/docs/app/api-reference/components/font), que permite personalizar o carregamento de fontes e continua garantindo ótima performance e privacidade. O `next/font` funciona tanto em `pages` quanto em `app`.
 
-While [inlining CSS](/docs/app/api-reference/components/font) still works in `pages`, it does not work in `app`. You should use [`next/font`](/docs/app/api-reference/components/font) instead.
+Embora [embutir CSS](/docs/app/api-reference/components/font) ainda funcione em `pages`, ele não funciona em `app`. Use o [`next/font`](/docs/app/api-reference/components/font) no lugar.
 
-See the [Font Optimization](/docs/app/api-reference/components/font) page to learn how to use `next/font`.
+Veja a página [Otimização de fontes](/docs/app/api-reference/components/font) para aprender a usar o `next/font`.
 
-## Migrating from `pages` to `app`
+## Migrando de `pages` para `app` \{#migrating-from-pages-to-app}
 
-> **🎥 Watch:** Learn how to incrementally adopt the App Router → [YouTube (16 minutes)](https://www.youtube.com/watch?v=YQMSietiFm0).
+> **🎥 Assista:** Aprenda como adotar o App Router de forma incremental → [YouTube (16 minutos)](https://www.youtube.com/watch?v=YQMSietiFm0).
 
-Moving to the App Router may be the first time using React features that Next.js builds on top of such as Server Components, Suspense, and more. When combined with new Next.js features such as [special files](/docs/app/api-reference/file-conventions) and [layouts](/docs/app/api-reference/file-conventions/layout), migration means new concepts, mental models, and behavioral changes to learn.
+Passar para o App Router pode ser a primeira vez que você usa recursos do React sobre os quais o Next.js se apoia, como Server Components, Suspense e outros. Quando combinada com novos recursos do Next.js, como [arquivos especiais](/docs/app/api-reference/file-conventions) e [layouts](/docs/app/api-reference/file-conventions/layout), a migração traz novos conceitos, modelos mentais e mudanças de comportamento para aprender.
 
-We recommend reducing the combined complexity of these updates by breaking down your migration into smaller steps. The `app` directory is intentionally designed to work simultaneously with the `pages` directory to allow for incremental page-by-page migration.
+Recomendamos reduzir a complexidade combinada dessas atualizações dividindo a migração em passos menores. O diretório `app` foi projetado intencionalmente para funcionar ao mesmo tempo que o diretório `pages`, permitindo uma migração incremental, página por página.
 
-- The `app` directory supports nested routes _and_ layouts. [Learn more](/docs/app/getting-started/layouts-and-pages).
-- Use nested folders to define routes and a special `page.js` file to make a route segment publicly accessible. [Learn more](#step-4-migrating-pages).
-- [Special file conventions](/docs/app/api-reference/file-conventions) are used to create UI for each route segment. The most common special files are `page.js` and `layout.js`.
-  - Use `page.js` to define UI unique to a route.
-  - Use `layout.js` to define UI that is shared across multiple routes.
-  - `.js`, `.jsx`, or `.tsx` file extensions can be used for special files.
-- You can colocate other files inside the `app` directory such as components, styles, tests, and more. [Learn more](/docs/app).
-- Data fetching functions like `getServerSideProps` and `getStaticProps` have been replaced with [a new API](/docs/app/getting-started/fetching-data) inside `app`. `getStaticPaths` has been replaced with [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params).
-- `pages/_app.js` and `pages/_document.js` have been replaced with a single `app/layout.js` root layout. [Learn more](/docs/app/api-reference/file-conventions/layout#root-layout).
-- `pages/_error.js` has been replaced with more granular `error.js` special files. [Learn more](/docs/app/getting-started/error-handling).
-- `pages/404.js` has been replaced with the [`not-found.js`](/docs/app/api-reference/file-conventions/not-found) file.
-- `pages/api/*` API Routes have been replaced with the [`route.js`](/docs/app/api-reference/file-conventions/route) (Route Handler) special file.
+- O diretório `app` aceita rotas _e_ layouts aninhados. [Saiba mais](/docs/app/getting-started/layouts-and-pages).
+- Use pastas aninhadas para definir rotas e um arquivo especial `page.js` para tornar um segmento de rota publicamente acessível. [Saiba mais](#step-4-migrating-pages).
+- As [convenções de arquivos especiais](/docs/app/api-reference/file-conventions) são usadas para criar a UI de cada segmento de rota. Os arquivos especiais mais comuns são `page.js` e `layout.js`.
+  - Use `page.js` para definir a UI exclusiva de uma rota.
+  - Use `layout.js` para definir a UI compartilhada entre várias rotas.
+  - As extensões `.js`, `.jsx` ou `.tsx` podem ser usadas nos arquivos especiais.
+- Você pode colocar outros arquivos dentro do diretório `app`, como componentes, estilos, testes e mais. [Saiba mais](/docs/app).
+- Funções de busca de dados como `getServerSideProps` e `getStaticProps` foram substituídas por [uma nova API](/docs/app/getting-started/fetching-data) dentro de `app`. `getStaticPaths` foi substituída por [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params).
+- `pages/_app.js` e `pages/_document.js` foram substituídos por um único layout raiz, `app/layout.js`. [Saiba mais](/docs/app/api-reference/file-conventions/layout#root-layout).
+- `pages/_error.js` foi substituído pelos arquivos especiais `error.js`, mais granulares. [Saiba mais](/docs/app/getting-started/error-handling).
+- `pages/404.js` foi substituído pelo arquivo [`not-found.js`](/docs/app/api-reference/file-conventions/not-found).
+- As API Routes `pages/api/*` foram substituídas pelo arquivo especial [`route.js`](/docs/app/api-reference/file-conventions/route) (Route Handler).
 
-### Step 1: Creating the `app` directory
+### Passo 1: Criando o diretório `app` \{#step-1-creating-the-app-directory}
 
-Update to the latest Next.js version (requires 13.4 or greater):
+Atualize para a versão mais recente do Next.js (requer 13.4 ou superior):
 
 ```bash package="pnpm"
 pnpm add next@latest
@@ -161,11 +161,11 @@ yarn add next@latest
 bun add next@latest
 ```
 
-Then, create a new `app` directory at the root of your project (or `src/` directory).
+Depois, crie um novo diretório `app` na raiz do seu projeto (ou no diretório `src/`).
 
-### Step 2: Creating a Root Layout
+### Passo 2: Criando um layout raiz \{#step-2-creating-a-root-layout}
 
-Create a new `app/layout.tsx` file inside the `app` directory. This is a [root layout](/docs/app/api-reference/file-conventions/layout#root-layout) that will apply to all routes inside `app`.
+Crie um novo arquivo `app/layout.tsx` dentro do diretório `app`. Este é um [layout raiz](/docs/app/api-reference/file-conventions/layout#root-layout) que será aplicado a todas as rotas dentro de `app`.
 
 ```tsx filename="app/layout.tsx" switcher
 export default function RootLayout({
@@ -197,12 +197,12 @@ export default function RootLayout({
 }
 ```
 
-- The `app` directory **must** include a root layout.
-- The root layout must define `<html>`, and `<body>` tags since Next.js does not automatically create them
-- The root layout replaces the `pages/_app.tsx` and `pages/_document.tsx` files.
-- `.js`, `.jsx`, or `.tsx` extensions can be used for layout files.
+- O diretório `app` **precisa** incluir um layout raiz.
+- O layout raiz precisa definir as tags `<html>` e `<body>`, já que o Next.js não as cria automaticamente.
+- O layout raiz substitui os arquivos `pages/_app.tsx` e `pages/_document.tsx`.
+- As extensões `.js`, `.jsx` ou `.tsx` podem ser usadas nos arquivos de layout.
 
-To manage `<head>` HTML elements, you can use the [built-in SEO support](/docs/app/getting-started/metadata-and-og-images):
+Para gerenciar elementos HTML do `<head>`, você pode usar o [suporte nativo a SEO](/docs/app/getting-started/metadata-and-og-images):
 
 ```tsx filename="app/layout.tsx" switcher
 import type { Metadata } from 'next'
@@ -220,20 +220,20 @@ export const metadata = {
 }
 ```
 
-#### Migrating `_document.js` and `_app.js`
+#### Migrando `_document.js` e `_app.js` \{#migrating-_documentjs-and-_appjs}
 
-If you have an existing `_app` or `_document` file, you can copy the contents (e.g. global styles) to the root layout (`app/layout.tsx`). Styles in `app/layout.tsx` will _not_ apply to `pages/*`. You should keep `_app`/`_document` while migrating to prevent your `pages/*` routes from breaking. Once fully migrated, you can then safely delete them.
+Se você tiver um arquivo `_app` ou `_document`, pode copiar o conteúdo (por exemplo, estilos globais) para o layout raiz (`app/layout.tsx`). Estilos em `app/layout.tsx` **não** serão aplicados a `pages/*`. Mantenha `_app`/`_document` durante a migração para evitar que as rotas `pages/*` quebrem. Depois de migrar tudo, você pode excluí-los com segurança.
 
-If you are using any React Context providers, they will need to be moved to a [Client Component](/docs/app/getting-started/server-and-client-components).
+Se você usa algum provider de Context do React, ele precisará ser movido para um [Client Component](/docs/app/getting-started/server-and-client-components).
 
-#### Migrating the `getLayout()` pattern to Layouts (Optional)
+#### Migrando o padrão `getLayout()` para layouts (opcional) \{#migrating-the-getlayout-pattern-to-layouts-optional}
 
-Next.js recommended adding a [property to Page components](/docs/pages/building-your-application/routing/pages-and-layouts#layout-pattern) to achieve per-page layouts in the `pages` directory. This pattern can be replaced with native support for [nested layouts](/docs/app/api-reference/file-conventions/layout) in the `app` directory.
+O Next.js recomendava adicionar uma [propriedade aos componentes de página](/docs/pages/building-your-application/routing/pages-and-layouts#layout-pattern) para obter layouts por página no diretório `pages`. Esse padrão pode ser substituído pelo suporte nativo a [layouts aninhados](/docs/app/api-reference/file-conventions/layout) no diretório `app`.
 
 <details>
-  <summary>See before and after example</summary>
+  <summary>Veja um exemplo de antes e depois</summary>
 
-**Before**
+**Antes**
 
 ```jsx filename="components/DashboardLayout.js"
 export default function DashboardLayout({ children }) {
@@ -258,9 +258,9 @@ Page.getLayout = function getLayout(page) {
 }
 ```
 
-**After**
+**Depois**
 
-- Remove the `Page.getLayout` property from `pages/dashboard/index.js` and follow the [steps for migrating pages](#step-4-migrating-pages) to the `app` directory.
+- Remova a propriedade `Page.getLayout` de `pages/dashboard/index.js` e siga os [passos para migrar páginas](#step-4-migrating-pages) para o diretório `app`.
 
   ```jsx filename="app/dashboard/page.js"
   export default function Page() {
@@ -268,7 +268,7 @@ Page.getLayout = function getLayout(page) {
   }
   ```
 
-- Move the contents of `DashboardLayout` into a new [Client Component](/docs/app/getting-started/server-and-client-components) to retain `pages` directory behavior.
+- Mova o conteúdo de `DashboardLayout` para um novo [Client Component](/docs/app/getting-started/server-and-client-components), para manter o comportamento do diretório `pages`.
 
   ```jsx filename="app/dashboard/DashboardLayout.js"
   'use client' // this directive should be at top of the file, before any imports.
@@ -284,7 +284,7 @@ Page.getLayout = function getLayout(page) {
   }
   ```
 
-- Import the `DashboardLayout` into a new `layout.js` file inside the `app` directory.
+- Importe o `DashboardLayout` em um novo arquivo `layout.js` dentro do diretório `app`.
 
   ```jsx filename="app/dashboard/layout.js"
   import DashboardLayout from './DashboardLayout'
@@ -295,15 +295,15 @@ Page.getLayout = function getLayout(page) {
   }
   ```
 
-- You can incrementally move non-interactive parts of `DashboardLayout.js` (Client Component) into `layout.js` (Server Component) to reduce the amount of component JavaScript you send to the client.
+- Você pode mover gradualmente as partes não interativas de `DashboardLayout.js` (Client Component) para `layout.js` (Server Component), para reduzir a quantidade de JavaScript de componentes enviada ao cliente.
 
 </details>
 
-### Step 3: Migrating `next/head`
+### Passo 3: Migrando `next/head` \{#step-3-migrating-nexthead}
 
-In the `pages` directory, the `next/head` React component is used to manage `<head>` HTML elements such as `title` and `meta` . In the `app` directory, `next/head` is replaced with the new [built-in SEO support](/docs/app/getting-started/metadata-and-og-images).
+No diretório `pages`, o componente React `next/head` é usado para gerenciar elementos HTML do `<head>`, como `title` e `meta`. No diretório `app`, o `next/head` é substituído pelo novo [suporte nativo a SEO](/docs/app/getting-started/metadata-and-og-images).
 
-**Before:**
+**Antes:**
 
 ```tsx filename="pages/index.tsx" switcher
 import Head from 'next/head'
@@ -333,7 +333,7 @@ export default function Page() {
 }
 ```
 
-**After:**
+**Depois:**
 
 ```tsx filename="app/page.tsx" switcher
 import type { Metadata } from 'next'
@@ -357,31 +357,31 @@ export default function Page() {
 }
 ```
 
-[See all metadata options](/docs/app/api-reference/functions/generate-metadata).
+[Veja todas as opções de metadata](/docs/app/api-reference/functions/generate-metadata).
 
-### Step 4: Migrating Pages
+### Passo 4: Migrando páginas \{#step-4-migrating-pages}
 
-- Pages in the [`app` directory](/docs/app) are [Server Components](/docs/app/getting-started/server-and-client-components) by default. This is different from the `pages` directory where pages are [Client Components](/docs/app/getting-started/server-and-client-components).
-- [Data fetching](/docs/app/getting-started/fetching-data) has changed in `app`. `getServerSideProps`, `getStaticProps` and `getInitialProps` have been replaced with a simpler API.
-- The `app` directory uses nested folders to define routes and a special `page.js` file to make a route segment publicly accessible.
-- | `pages` Directory | `app` Directory       | Route          |
+- Páginas no [diretório `app`](/docs/app) são [Server Components](/docs/app/getting-started/server-and-client-components) por padrão. Isso é diferente do diretório `pages`, em que as páginas são [Client Components](/docs/app/getting-started/server-and-client-components).
+- A [busca de dados](/docs/app/getting-started/fetching-data) mudou no `app`. `getServerSideProps`, `getStaticProps` e `getInitialProps` foram substituídos por uma API mais simples.
+- O diretório `app` usa pastas aninhadas para definir rotas e um arquivo especial `page.js` para tornar um segmento de rota publicamente acessível.
+- | Diretório `pages` | Diretório `app`       | Rota           |
   | ----------------- | --------------------- | -------------- |
   | `index.js`        | `page.js`             | `/`            |
   | `about.js`        | `about/page.js`       | `/about`       |
   | `blog/[slug].js`  | `blog/[slug]/page.js` | `/blog/post-1` |
 
-We recommend breaking down the migration of a page into two main steps:
+Recomendamos dividir a migração de uma página em duas etapas principais:
 
-- Step 1: Move the default exported Page Component into a new Client Component.
-- Step 2: Import the new Client Component into a new `page.js` file inside the `app` directory.
+- Passo 1: mova o componente de página exportado por padrão para um novo Client Component.
+- Passo 2: importe o novo Client Component em um novo arquivo `page.js` dentro do diretório `app`.
 
-> **Good to know**: This is the easiest migration path because it has the most comparable behavior to the `pages` directory.
+> **Bom saber:** Este é o caminho de migração mais fácil, porque ele tem o comportamento mais comparável ao do diretório `pages`.
 
-**Step 1: Create a new Client Component**
+**Passo 1: crie um novo Client Component**
 
-- Create a new separate file inside the `app` directory (i.e. `app/home-page.tsx` or similar) that exports a Client Component. To define Client Components, add the `'use client'` directive to the top of the file (before any imports).
-  - Similar to the Pages Router, there is an [optimization step](/docs/app/getting-started/server-and-client-components#on-the-client-first-load) to prerender Client Components to static HTML on the initial page load.
-- Move the default exported page component from `pages/index.js` to `app/home-page.tsx`.
+- Crie um novo arquivo separado dentro do diretório `app` (por exemplo, `app/home-page.tsx` ou similar) que exporte um Client Component. Para definir Client Components, adicione a diretiva `'use client'` no topo do arquivo (antes de qualquer import).
+  - Assim como no Pages Router, existe uma [etapa de otimização](/docs/app/getting-started/server-and-client-components#on-the-client-first-load) que faz prerendering dos Client Components em HTML estático no carregamento inicial da página.
+- Mova o componente de página exportado por padrão de `pages/index.js` para `app/home-page.tsx`.
 
 ```tsx filename="app/home-page.tsx" switcher
 'use client'
@@ -417,11 +417,11 @@ export default function HomePage({ recentPosts }) {
 }
 ```
 
-**Step 2: Create a new page**
+**Passo 2: crie uma nova página**
 
-- Create a new `app/page.tsx` file inside the `app` directory. This is a Server Component by default.
-- Import the `home-page.tsx` Client Component into the page.
-- If you were fetching data in `pages/index.js`, move the data fetching logic directly into the Server Component using the new [data fetching APIs](/docs/app/getting-started/fetching-data). See the [data fetching upgrade guide](#step-6-migrating-data-fetching-methods) for more details.
+- Crie um novo arquivo `app/page.tsx` dentro do diretório `app`. Ele é um Server Component por padrão.
+- Importe o Client Component `home-page.tsx` na página.
+- Se você buscava dados em `pages/index.js`, mova a lógica de busca diretamente para o Server Component, usando as [novas APIs de busca de dados](/docs/app/getting-started/fetching-data). Veja o [guia de atualização da busca de dados](#step-6-migrating-data-fetching-methods) para mais detalhes.
 
   ```tsx filename="app/page.tsx" switcher
   // Import your Client Component
@@ -459,21 +459,21 @@ export default function HomePage({ recentPosts }) {
   }
   ```
 
-- If your previous page used `useRouter`, you'll need to update to the new routing hooks. [Learn more](/docs/app/api-reference/functions/use-router).
-- Start your development server and visit [`http://localhost:3000`](http://localhost:3000). You should see your existing index route, now served through the app directory.
+- Se sua página anterior usava `useRouter`, você precisará atualizar para os novos hooks de roteamento. [Saiba mais](/docs/app/api-reference/functions/use-router).
+- Inicie o dev server e acesse [`http://localhost:3000`](http://localhost:3000). Você deve ver sua rota de índice existente, agora servida pelo diretório `app`.
 
-### Step 5: Migrating Routing Hooks
+### Passo 5: Migrando os hooks de roteamento \{#step-5-migrating-routing-hooks}
 
-A new router has been added to support the new behavior in the `app` directory.
+Um novo roteador foi adicionado para o novo comportamento do diretório `app`.
 
-In `app`, you should use the three new hooks imported from `next/navigation`: [`useRouter()`](/docs/app/api-reference/functions/use-router), [`usePathname()`](/docs/app/api-reference/functions/use-pathname), and [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params).
+No `app`, você deve usar os três novos hooks importados de `next/navigation`: [`useRouter()`](/docs/app/api-reference/functions/use-router), [`usePathname()`](/docs/app/api-reference/functions/use-pathname) e [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params).
 
-- The new `useRouter` hook is imported from `next/navigation` and has different behavior to the `useRouter` hook in `pages` which is imported from `next/router`.
-  - The [`useRouter` hook imported from `next/router`](/docs/pages/api-reference/functions/use-router) is not supported in the `app` directory but can continue to be used in the `pages` directory.
-- The new `useRouter` does not return the `pathname` string. Use the separate `usePathname` hook instead.
-- The new `useRouter` does not return the `query` object. Search parameters and dynamic route parameters are now separate. Use the `useSearchParams` and `useParams` hooks instead.
-- You can use `useSearchParams` and `usePathname` together to listen to page changes. See the [Router Events](/docs/app/api-reference/functions/use-router#router-events) section for more details.
-- These new hooks are only supported in Client Components. They cannot be used in Server Components.
+- O novo hook `useRouter` é importado de `next/navigation` e tem comportamento diferente do hook `useRouter` do `pages`, que é importado de `next/router`.
+  - O [hook `useRouter` importado de `next/router`](/docs/pages/api-reference/functions/use-router) não é aceito no diretório `app`, mas pode continuar sendo usado no diretório `pages`.
+- O novo `useRouter` não retorna a string `pathname`. Use o hook separado `usePathname`.
+- O novo `useRouter` não retorna o objeto `query`. Parâmetros de busca e parâmetros de rota dinâmica agora são separados. Use os hooks `useSearchParams` e `useParams`.
+- Você pode usar `useSearchParams` e `usePathname` juntos para escutar mudanças de página. Veja a seção [Eventos do roteador](/docs/app/api-reference/functions/use-router#router-events) para mais detalhes.
+- Esses novos hooks só são aceitos em Client Components. Eles não podem ser usados em Server Components.
 
 ```tsx filename="app/example-client-component.tsx" switcher
 'use client'
@@ -503,26 +503,26 @@ export default function ExampleClientComponent() {
 }
 ```
 
-In addition, the new `useRouter` hook has the following changes:
+Além disso, o novo hook `useRouter` tem as seguintes mudanças:
 
-- `isFallback` has been removed because `fallback` has [been replaced](#replacing-fallback).
-- The `locale`, `locales`, `defaultLocale`, `domainLocales` values have been removed because built-in i18n Next.js features are no longer necessary in the `app` directory. [Learn more about i18n](/docs/app/guides/internationalization).
-- `basePath` has been removed. The alternative will not be part of `useRouter`. It has not yet been implemented.
-- `asPath` has been removed because the concept of `as` has been removed from the new router.
-- `isReady` has been removed because it is no longer necessary. During [prerendering](/docs/app/glossary#prerendering), any component that uses the [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) hook will skip the prerendering step and instead be rendered on the client at runtime.
-- `route` has been removed. `usePathname` or `useSelectedLayoutSegments()` provide an alternative.
-- `router.push()` and `router.replace()` no longer return a Promise. They queue the route change as a React Transition and return right away. To show a pending state, call them inside the `startTransition` returned by [`useTransition`](https://react.dev/reference/react/useTransition) and read `isPending`. See [Filter with pending feedback](/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback) for an example.
+- `isFallback` foi removido porque `fallback` [foi substituído](#replacing-fallback).
+- Os valores `locale`, `locales`, `defaultLocale` e `domainLocales` foram removidos porque os recursos de i18n nativos do Next.js não são mais necessários no diretório `app`. [Saiba mais sobre i18n](/docs/app/guides/internationalization).
+- `basePath` foi removido. A alternativa não fará parte do `useRouter`. Ela ainda não foi implementada.
+- `asPath` foi removido porque o conceito de `as` foi removido do novo roteador.
+- `isReady` foi removido porque não é mais necessário. Durante o [prerendering](/docs/app/glossary#prerendering), qualquer componente que use o hook [`useSearchParams()`](/docs/app/api-reference/functions/use-search-params) vai pular essa etapa e será renderizado no cliente, em tempo de execução.
+- `route` foi removido. `usePathname` ou `useSelectedLayoutSegments()` são alternativas.
+- `router.push()` e `router.replace()` não retornam mais uma Promise. Eles enfileiram a mudança de rota como uma Transition do React e retornam imediatamente. Para mostrar um estado pendente, chame-os dentro do `startTransition` retornado por [`useTransition`](https://react.dev/reference/react/useTransition) e leia `isPending`. Veja [Filtrar com feedback de pendência](/docs/app/guides/interactive-apps#step-3-filter-with-pending-feedback) para um exemplo.
 
-[View the `useRouter()` API reference](/docs/app/api-reference/functions/use-router).
+[Veja a referência da API do `useRouter()`](/docs/app/api-reference/functions/use-router).
 
-#### Sharing components between `pages` and `app`
+#### Compartilhando componentes entre `pages` e `app` \{#sharing-components-between-pages-and-app}
 
-To keep components compatible between the `pages` and `app` routers, refer to the [`useRouter` hook from `next/compat/router`](/docs/pages/api-reference/functions/use-router#the-nextcompatrouter-export).
-This is the `useRouter` hook from the `pages` directory, but intended to be used while sharing components between routers. Once you are ready to use it only on the `app` router, update to the new [`useRouter` from `next/navigation`](/docs/app/api-reference/functions/use-router).
+Para manter componentes compatíveis entre os roteadores `pages` e `app`, consulte o [hook `useRouter` de `next/compat/router`](/docs/pages/api-reference/functions/use-router#the-nextcompatrouter-export).
+Esse é o hook `useRouter` do diretório `pages`, mas feito para ser usado ao compartilhar componentes entre os roteadores. Quando estiver pronto para usá-lo somente no roteador `app`, atualize para o novo [`useRouter` de `next/navigation`](/docs/app/api-reference/functions/use-router).
 
-### Step 6: Migrating Data Fetching Methods
+### Passo 6: Migrando os métodos de busca de dados \{#step-6-migrating-data-fetching-methods}
 
-The `pages` directory uses `getServerSideProps` and `getStaticProps` to fetch data for pages. Inside the `app` directory, these previous data fetching functions are replaced with a [simpler API](/docs/app/getting-started/fetching-data) built on top of `fetch()` and `async` React Server Components.
+No diretório `pages`, `getServerSideProps` e `getStaticProps` são usados para buscar dados das páginas. Dentro do diretório `app`, essas funções de busca de dados anteriores são substituídas por uma [API mais simples](/docs/app/getting-started/fetching-data), construída sobre `fetch()` e Server Components assíncronos do React.
 
 ```tsx filename="app/page.tsx" switcher
 export default async function Page() {
@@ -570,9 +570,9 @@ export default async function Page() {
 }
 ```
 
-#### Server-side Rendering (`getServerSideProps`)
+#### Renderização no servidor (`getServerSideProps`) \{#server-side-rendering-getserversideprops}
 
-In the `pages` directory, `getServerSideProps` is used to fetch data on the server and forward props to the default exported React component in the file. The initial HTML for the page is prerendered from the server, followed by "hydrating" the page in the browser (making it interactive).
+No diretório `pages`, `getServerSideProps` é usado para buscar dados no servidor e repassar props para o componente React exportado por padrão no arquivo. O HTML inicial da página passa por prerendering no servidor, seguido de hydration da página no navegador (tornando-a interativa).
 
 ```jsx filename="pages/dashboard.js"
 // `pages` directory
@@ -595,9 +595,9 @@ export default function Dashboard({ projects }) {
 }
 ```
 
-In the App Router, we can colocate our data fetching inside our React components using [Server Components](/docs/app/getting-started/server-and-client-components). This allows us to send less JavaScript to the client, while maintaining the rendered HTML from the server.
+No App Router, podemos colocar a busca de dados dentro dos nossos componentes React usando [Server Components](/docs/app/getting-started/server-and-client-components). Isso nos permite enviar menos JavaScript ao cliente, mantendo o HTML renderizado pelo servidor.
 
-By setting the `cache` option to `no-store`, we can indicate that the fetched data should [never be cached](/docs/app/getting-started/fetching-data). This is similar to `getServerSideProps` in the `pages` directory.
+Ao definir a opção `cache` como `no-store`, indicamos que os dados buscados [nunca devem ser armazenados em cache](/docs/app/getting-started/fetching-data). Isso é semelhante ao `getServerSideProps` do diretório `pages`.
 
 ```tsx filename="app/dashboard/page.tsx" switcher
 // `app` directory
@@ -647,11 +647,11 @@ export default async function Dashboard() {
 }
 ```
 
-#### Accessing Request Object
+#### Acessando o objeto de requisição \{#accessing-request-object}
 
-In the `pages` directory, you can retrieve request-based data based on the Node.js HTTP API.
+No diretório `pages`, você pode recuperar dados da requisição com base na API HTTP do Node.js.
 
-For example, you can retrieve the `req` object from `getServerSideProps` and use it to retrieve the request's cookies and headers.
+Por exemplo, você pode obter o objeto `req` de `getServerSideProps` e usá-lo para recuperar os cookies e headers da requisição.
 
 ```jsx filename="pages/index.js"
 // `pages` directory
@@ -668,10 +668,10 @@ export default function Page(props) {
 }
 ```
 
-The `app` directory exposes new read-only functions to retrieve request data:
+O diretório `app` expõe novas funções somente leitura para recuperar dados da requisição:
 
-- [`headers`](/docs/app/api-reference/functions/headers): Based on the Web Headers API, and can be used inside [Server Components](/docs/app/getting-started/server-and-client-components) to retrieve request headers.
-- [`cookies`](/docs/app/api-reference/functions/cookies): Based on the Web Cookies API, and can be used inside [Server Components](/docs/app/getting-started/server-and-client-components) to retrieve cookies.
+- [`headers`](/docs/app/api-reference/functions/headers): Baseada na API Web Headers, pode ser usada dentro de [Server Components](/docs/app/getting-started/server-and-client-components) para recuperar os headers da requisição.
+- [`cookies`](/docs/app/api-reference/functions/cookies): Baseada na API Web Cookies, pode ser usada dentro de [Server Components](/docs/app/getting-started/server-and-client-components) para recuperar cookies.
 
 ```tsx filename="app/page.tsx" switcher
 // `app` directory
@@ -711,9 +711,9 @@ export default async function Page() {
 }
 ```
 
-#### Static Site Generation (`getStaticProps`)
+#### Geração de site estático (`getStaticProps`) \{#static-site-generation-getstaticprops}
 
-In the `pages` directory, the `getStaticProps` function is used to prerender a page at build time. This function can be used to fetch data from an external API or directly from a database, and pass this data down to the entire page as it's being generated during the build.
+No diretório `pages`, a função `getStaticProps` é usada para fazer prerendering de uma página em tempo de build. Essa função pode buscar dados de uma API externa ou diretamente de um banco de dados, e passá-los para a página inteira enquanto ela é gerada durante o build.
 
 ```jsx filename="pages/index.js"
 // `pages` directory
@@ -730,7 +730,7 @@ export default function Index({ projects }) {
 }
 ```
 
-In the `app` directory, data fetching with [`fetch()`](/docs/app/api-reference/functions/fetch) will default to `cache: 'force-cache'`, which will cache the request data until manually invalidated. This is similar to `getStaticProps` in the `pages` directory.
+No diretório `app`, a busca de dados com [`fetch()`](/docs/app/api-reference/functions/fetch) usa `cache: 'force-cache'` por padrão, o que armazena em cache os dados da requisição até que sejam invalidados manualmente. Isso é semelhante ao `getStaticProps` do diretório `pages`.
 
 ```jsx filename="app/page.js"
 // `app` directory
@@ -750,9 +750,9 @@ export default async function Index() {
 }
 ```
 
-#### Dynamic paths (`getStaticPaths`)
+#### Caminhos dinâmicos (`getStaticPaths`) \{#dynamic-paths-getstaticpaths}
 
-In the `pages` directory, the `getStaticPaths` function is used to define the dynamic paths that should be prerendered at build time.
+No diretório `pages`, a função `getStaticPaths` é usada para definir os caminhos dinâmicos que devem passar por prerendering em tempo de build.
 
 ```jsx filename="pages/posts/[id].js"
 // `pages` directory
@@ -776,9 +776,9 @@ export default function Post({ post }) {
 }
 ```
 
-In the `app` directory, `getStaticPaths` is replaced with [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params).
+No diretório `app`, `getStaticPaths` é substituída por [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params).
 
-[`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) behaves similarly to `getStaticPaths`, but has a simplified API for returning route parameters and can be used inside [layouts](/docs/app/api-reference/file-conventions/layout). The return shape of `generateStaticParams` is an array of segments instead of an array of nested `param` objects or a string of resolved paths.
+[`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) se comporta de forma parecida com `getStaticPaths`, mas tem uma API simplificada para retornar parâmetros de rota e pode ser usada dentro de [layouts](/docs/app/api-reference/file-conventions/layout). O formato de retorno de `generateStaticParams` é um array de segmentos, em vez de um array de objetos `param` aninhados ou de uma string com os caminhos resolvidos.
 
 ```jsx filename="app/posts/[id]/page.js"
 // `app` directory
@@ -802,13 +802,13 @@ export default async function Post({ params }) {
 }
 ```
 
-Using the name `generateStaticParams` is more appropriate than `getStaticPaths` for the new model in the `app` directory. The `get` prefix is replaced with a more descriptive `generate`, which sits better alone now that `getStaticProps` and `getServerSideProps` are no longer necessary. The `Paths` suffix is replaced by `Params`, which is more appropriate for nested routing with multiple dynamic segments.
+Usar o nome `generateStaticParams` é mais adequado do que `getStaticPaths` para o novo modelo do diretório `app`. O prefixo `get` foi substituído por `generate`, mais descritivo, que combina melhor sozinho agora que `getStaticProps` e `getServerSideProps` não são mais necessários. O sufixo `Paths` foi substituído por `Params`, mais adequado para roteamento aninhado com vários segmentos dinâmicos.
 
 ---
 
-#### Replacing `fallback`
+#### Substituindo `fallback` \{#replacing-fallback}
 
-In the `pages` directory, the `fallback` property returned from `getStaticPaths` is used to define the behavior of a page that isn't prerendered at build time. This property can be set to `true` to show a fallback page while the page is being generated, `false` to show a 404 page, or `blocking` to generate the page at request time.
+No diretório `pages`, a propriedade `fallback` retornada por `getStaticPaths` define o comportamento de uma página que não passou por prerendering em tempo de build. Essa propriedade pode ser `true` para mostrar uma página de fallback enquanto a página é gerada, `false` para mostrar uma página 404, ou `blocking` para gerar a página no momento da requisição.
 
 ```jsx filename="pages/posts/[id].js"
 // `pages` directory
@@ -829,12 +829,12 @@ export default function Post({ post }) {
 }
 ```
 
-In the `app` directory the [`config.dynamicParams` property](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams) controls how params outside of [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) are handled:
+No diretório `app`, a [propriedade `config.dynamicParams`](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams) controla como os params fora de [`generateStaticParams`](/docs/app/api-reference/functions/generate-static-params) são tratados:
 
-- **`true`**: (default) Dynamic segments not included in `generateStaticParams` are generated on demand.
-- **`false`**: Dynamic segments not included in `generateStaticParams` will return a 404.
+- **`true`**: (padrão) Segmentos dinâmicos não incluídos em `generateStaticParams` são gerados sob demanda.
+- **`false`**: Segmentos dinâmicos não incluídos em `generateStaticParams` retornarão um 404.
 
-This replaces the `fallback: true | false | 'blocking'` option of `getStaticPaths` in the `pages` directory. The `fallback: 'blocking'` option is not included in `dynamicParams` because the difference between `'blocking'` and `true` is negligible with streaming.
+Isso substitui a opção `fallback: true | false | 'blocking'` de `getStaticPaths` no diretório `pages`. A opção `fallback: 'blocking'` não foi incluída em `dynamicParams` porque a diferença entre `'blocking'` e `true` é insignificante com streaming.
 
 ```jsx filename="app/posts/[id]/page.js"
 // `app` directory
@@ -856,11 +856,11 @@ export default async function Post({ params }) {
 }
 ```
 
-With [`dynamicParams`](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams) set to `true` (the default), when a route segment is requested that hasn't been generated, it will be server-rendered and cached.
+Com [`dynamicParams`](/docs/app/api-reference/file-conventions/route-segment-config/dynamicParams) definido como `true` (o padrão), quando um segmento de rota é requisitado e ainda não foi gerado, ele será renderizado no servidor e armazenado em cache.
 
-#### Incremental Static Regeneration (`getStaticProps` with `revalidate`)
+#### Regeneração estática incremental (`getStaticProps` com `revalidate`) \{#incremental-static-regeneration-getstaticprops-with-revalidate}
 
-In the `pages` directory, the `getStaticProps` function allows you to add a `revalidate` field to automatically regenerate a page after a certain amount of time.
+No diretório `pages`, a função `getStaticProps` permite adicionar um campo `revalidate` para regenerar automaticamente uma página depois de um certo tempo.
 
 ```jsx filename="pages/index.js"
 // `pages` directory
@@ -884,7 +884,7 @@ export default function Index({ posts }) {
 }
 ```
 
-In the `app` directory, data fetching with [`fetch()`](/docs/app/api-reference/functions/fetch) can use `revalidate`, which will cache the request for the specified amount of seconds.
+No diretório `app`, a busca de dados com [`fetch()`](/docs/app/api-reference/functions/fetch) pode usar `revalidate`, que armazena a requisição em cache pelo número de segundos especificado.
 
 ```jsx filename="app/page.js"
 // `app` directory
@@ -903,11 +903,11 @@ export default async function PostList() {
 }
 ```
 
-#### API Routes
+#### Rotas de API \{#api-routes}
 
-API Routes continue to work in the `pages/api` directory without any changes. However, they have been replaced by [Route Handlers](/docs/app/api-reference/file-conventions/route) in the `app` directory.
+As API Routes continuam funcionando no diretório `pages/api` sem nenhuma mudança. No entanto, elas foram substituídas pelos [Route Handlers](/docs/app/api-reference/file-conventions/route) no diretório `app`.
 
-Route Handlers allow you to create custom request handlers for a given route using the Web [Request](https://developer.mozilla.org/docs/Web/API/Request) and [Response](https://developer.mozilla.org/docs/Web/API/Response) APIs.
+Route Handlers permitem criar handlers de requisição personalizados para uma determinada rota, usando as APIs Web [Request](https://developer.mozilla.org/docs/Web/API/Request) e [Response](https://developer.mozilla.org/docs/Web/API/Response).
 
 ```ts filename="app/api/route.ts" switcher
 export async function GET(request: Request) {}
@@ -917,26 +917,26 @@ export async function GET(request: Request) {}
 export async function GET(request) {}
 ```
 
-> **Good to know**: If you previously used API routes to call an external API from the client, you can now use [Server Components](/docs/app/getting-started/server-and-client-components) instead to securely fetch data. Learn more about [data fetching](/docs/app/getting-started/fetching-data).
+> **Bom saber:** Se você usava API routes para chamar uma API externa a partir do cliente, agora pode usar [Server Components](/docs/app/getting-started/server-and-client-components) para buscar dados com segurança. Saiba mais sobre [busca de dados](/docs/app/getting-started/fetching-data).
 
-#### Single-Page Applications
+#### Single-Page Applications \{#single-page-applications}
 
-If you are also migrating to Next.js from a Single-Page Application (SPA) at the same time, see our [documentation](/docs/app/guides/single-page-applications) to learn more.
+Se você também está migrando para o Next.js a partir de uma Single-Page Application (SPA) ao mesmo tempo, veja nossa [documentação](/docs/app/guides/single-page-applications) para saber mais.
 
-### Step 7: Styling
+### Passo 7: Estilização \{#step-7-styling}
 
-In the `pages` directory, global stylesheets are restricted to only `pages/_app.js`. With the `app` directory, this restriction has been lifted. Global styles can be added to any layout, page, or component.
+No diretório `pages`, as folhas de estilo globais ficam restritas ao `pages/_app.js`. Com o diretório `app`, essa restrição foi removida. Estilos globais podem ser adicionados a qualquer layout, página ou componente.
 
 - [CSS Modules](/docs/app/getting-started/css#css-modules)
 - [Tailwind CSS](/docs/app/getting-started/css#tailwind-css)
-- [Global Styles](/docs/app/getting-started/css#global-css)
+- [Estilos globais](/docs/app/getting-started/css#global-css)
 - [CSS-in-JS](/docs/app/guides/css-in-js)
-- [External Stylesheets](/docs/app/getting-started/css#external-stylesheets)
+- [Folhas de estilo externas](/docs/app/getting-started/css#external-stylesheets)
 - [Sass](/docs/app/guides/sass)
 
-#### Tailwind CSS
+#### Tailwind CSS \{#tailwind-css}
 
-If you're using Tailwind CSS, you'll need to add the `app` directory to your `tailwind.config.js` file:
+Se você usa Tailwind CSS, precisará adicionar o diretório `app` ao seu arquivo `tailwind.config.js`:
 
 ```js filename="tailwind.config.js"
 module.exports = {
@@ -948,7 +948,7 @@ module.exports = {
 }
 ```
 
-You'll also need to import your global styles in your `app/layout.js` file:
+Você também precisará importar seus estilos globais no arquivo `app/layout.js`:
 
 ```jsx filename="app/layout.js"
 import '../styles/globals.css'
@@ -962,14 +962,16 @@ export default function RootLayout({ children }) {
 }
 ```
 
-Learn more about [styling with Tailwind CSS](/docs/app/getting-started/css#tailwind-css)
+Saiba mais sobre [estilização com Tailwind CSS](/docs/app/getting-started/css#tailwind-css)
 
-## Using App Router together with Pages Router
+## Usando o App Router junto com o Pages Router \{#using-app-router-together-with-pages-router}
 
-When navigating between routes served by the different Next.js routers, there will be a hard navigation. Automatic link prefetching with `next/link` will not prefetch across routers.
+Ao navegar entre rotas servidas pelos diferentes roteadores do Next.js, haverá uma navegação completa (hard navigation). O prefetch automático de links com `next/link` não faz prefetch entre roteadores.
 
-Instead, you can [optimize navigations](https://vercel.com/guides/optimizing-hard-navigations) between App Router and Pages Router to retain the prefetched and fast page transitions. [Learn more](https://vercel.com/guides/optimizing-hard-navigations).
+Em vez disso, você pode [otimizar as navegações](https://vercel.com/guides/optimizing-hard-navigations) entre o App Router e o Pages Router para manter o prefetch e as transições rápidas de página. [Saiba mais](https://vercel.com/guides/optimizing-hard-navigations).
 
-## Codemods
+## Codemods \{#codemods}
 
-Next.js provides Codemod transformations to help upgrade your codebase when a feature is deprecated. See [Codemods](/docs/app/guides/upgrading/codemods) for more information.
+O Next.js oferece transformações de Codemod para ajudar a atualizar sua base de código quando um recurso é descontinuado. Veja [Codemods](/docs/app/guides/upgrading/codemods) para mais informações.
+
+{/* ia-translate: true */}

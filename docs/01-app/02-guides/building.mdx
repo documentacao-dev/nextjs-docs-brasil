@@ -97,7 +97,7 @@ A opção desativa a minificação do servidor, ativa os source maps do servidor
 
 ### Build de rotas específicas \{#build-specific-routes}
 
-Use [`--debug-build-paths`](/docs/app/api-reference/cli/next#building-specific-routes) para compilar e fazer prerendering de rotas selecionadas ao depurar um app grande. A opção aceita caminhos separados por vírgula e padrões glob. Prefixe um padrão com `!` para excluí-lo. Você também pode combiná-la com `--debug-prerender`.
+Use [`--debug-build-paths`](/docs/app/api-reference/cli/next#building-specific-routes) para compilar e fazer prerendering de rotas selecionadas ao depurar um app grande. A opção aceita caminhos de arquivo separados por vírgula, relativos à raiz do projeto, como `app/dashboard/page.tsx`, e padrões glob. Caminhos de URL, como `/dashboard`, não correspondem a nenhum arquivo. Prefixe um padrão com `!` para excluí-lo. Você também pode combiná-la com `--debug-prerender`.
 
 Só as rotas correspondentes aparecem na tabela de rotas. Quando você seleciona uma rota do App Router, o Next.js também inclui a rota integrada `/_not-found`.
 

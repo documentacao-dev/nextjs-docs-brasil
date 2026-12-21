@@ -1,14 +1,14 @@
 ---
-title: How to upgrade to version 15
-nav_title: Version 15
-description: Upgrade your Next.js Application from Version 14 to 15.
+title: Como atualizar para a versão 15
+nav_title: Versão 15
+description: Atualize seu app Next.js da versão 14 para a 15.
 ---
 
 {/* The content of this doc is shared between the app and pages router. You can use the `<PagesOnly>Content</PagesOnly>` component to add content that is specific to the Pages Router. Any shared content should not be wrapped in a component. */}
 
-## Upgrading from 14 to 15
+## Atualizando da 14 para a 15 \{#upgrading-from-14-to-15}
 
-To update to Next.js version 15, you can use the `upgrade` codemod:
+Para atualizar para o Next.js versão 15, você pode usar o codemod `upgrade`:
 
 ```bash package="pnpm"
 pnpm dlx @next/codemod@canary upgrade latest
@@ -26,7 +26,7 @@ yarn dlx @next/codemod@canary upgrade latest
 bunx @next/codemod@canary upgrade latest
 ```
 
-If you prefer to do it manually, ensure that you're installing the latest Next & React versions:
+Se preferir fazer manualmente, confira se você está instalando as versões mais recentes do Next e do React:
 
 ```bash package="pnpm"
 pnpm add next@latest react@latest react-dom@latest eslint-config-next@latest
@@ -44,35 +44,35 @@ yarn add next@latest react@latest react-dom@latest eslint-config-next@latest
 bun add next@latest react@latest react-dom@latest eslint-config-next@latest
 ```
 
-> **Good to know:**
+> **Bom saber:**
 >
-> - If you see a peer dependencies warning, you may need to update `react` and `react-dom` to the suggested versions, or use the `--force` or `--legacy-peer-deps` flag to ignore the warning. This won't be necessary once both Next.js 15 and React 19 are stable.
+> - Se aparecer um aviso de peer dependencies, talvez seja preciso atualizar `react` e `react-dom` para as versões sugeridas, ou usar a flag `--force` ou `--legacy-peer-deps` para ignorar o aviso. Isso não será necessário quando o Next.js 15 e o React 19 estiverem estáveis.
 
-## React 19
+## React 19 \{#react-19}
 
 <AppOnly>
 
-- The minimum versions of `react` and `react-dom` is now 19.
+- A versão mínima de `react` e `react-dom` agora é a 19.
 
 </AppOnly>
 
 <PagesOnly>
 
-- The Pages Router supports both React 18 and React 19, so upgrading `react` and `react-dom` to 19 is optional.
+- O Pages Router aceita tanto o React 18 quanto o React 19, então atualizar `react` e `react-dom` para a 19 é opcional.
 
 </PagesOnly>
 
-- `useFormState` has been replaced by `useActionState`. The `useFormState` hook is still available in React 19, but it is deprecated and will be removed in a future release. `useActionState` is recommended and includes additional properties like reading the `pending` state directly. [Learn more](https://react.dev/reference/react/useActionState).
-- `useFormStatus` now includes additional keys like `data`, `method`, and `action`. If you are not using React 19, only the `pending` key is available. [Learn more](https://react.dev/reference/react-dom/hooks/useFormStatus).
-- Read more in the [React 19 upgrade guide](https://react.dev/blog/2024/04/25/react-19-upgrade-guide).
+- `useFormState` foi substituído por `useActionState`. O hook `useFormState` ainda está disponível no React 19, mas está obsoleto e será removido em uma versão futura. `useActionState` é o recomendado e inclui propriedades adicionais, como ler o estado `pending` diretamente. [Saiba mais](https://react.dev/reference/react/useActionState).
+- `useFormStatus` agora inclui chaves adicionais, como `data`, `method` e `action`. Se você não usa o React 19, só a chave `pending` está disponível. [Saiba mais](https://react.dev/reference/react-dom/hooks/useFormStatus).
+- Leia mais no [guia de atualização para o React 19](https://react.dev/blog/2024/04/25/react-19-upgrade-guide).
 
-> **Good to know:** If you are using TypeScript, ensure you also upgrade `@types/react` and `@types/react-dom` to their latest versions.
+> **Bom saber:** Se você usa TypeScript, garanta também que `@types/react` e `@types/react-dom` estejam nas versões mais recentes.
 
 <AppOnly>
 
-## Async Request APIs (Breaking change)
+## APIs de requisição assíncronas (mudança incompatível) \{#async-request-apis-breaking-change}
 
-Previously synchronous Request-time APIs that rely on request information are now **asynchronous**:
+Antes, APIs síncronas em tempo de requisição que dependem de informações da requisição agora são **assíncronas**:
 
 - [`cookies`](/docs/app/api-reference/functions/cookies)
 - [`headers`](/docs/app/api-reference/functions/headers)
@@ -80,11 +80,11 @@ Previously synchronous Request-time APIs that rely on request information are no
 - `params` in [`layout.js`](/docs/app/api-reference/file-conventions/layout), [`page.js`](/docs/app/api-reference/file-conventions/page), [`route.js`](/docs/app/api-reference/file-conventions/route), [`default.js`](/docs/app/api-reference/file-conventions/default), [`opengraph-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`twitter-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image), [`icon`](/docs/app/api-reference/file-conventions/metadata/app-icons), and [`apple-icon`](/docs/app/api-reference/file-conventions/metadata/app-icons).
 - `searchParams` in [`page.js`](/docs/app/api-reference/file-conventions/page)
 
-To ease the burden of migration, a [codemod is available](/docs/app/guides/upgrading/codemods#150) to automate the process and the APIs can temporarily be accessed synchronously.
+Para facilitar a migração, há um [codemod disponível](/docs/app/guides/upgrading/codemods#150) que automatiza o processo, e as APIs podem ser acessadas de forma síncrona temporariamente.
 
-### `cookies`
+### `cookies` \{#cookies}
 
-#### Recommended Async Usage
+#### Uso assíncrono recomendado \{#recommended-async-usage}
 
 ```tsx
 import { cookies } from 'next/headers'
@@ -98,7 +98,7 @@ const cookieStore = await cookies()
 const token = cookieStore.get('token')
 ```
 
-#### Temporary Synchronous Usage
+#### Uso síncrono temporário \{#temporary-synchronous-usage}
 
 ```tsx filename="app/page.tsx" switcher
 import { cookies, type UnsafeUnwrappedCookies } from 'next/headers'
@@ -126,9 +126,9 @@ const cookieStore = cookies()
 const token = cookieStore.get('token')
 ```
 
-### `headers`
+### `headers` \{#headers}
 
-#### Recommended Async Usage
+#### Uso assíncrono recomendado \{#recommended-async-usage-1}
 
 ```tsx
 import { headers } from 'next/headers'
@@ -142,7 +142,7 @@ const headersList = await headers()
 const userAgent = headersList.get('user-agent')
 ```
 
-#### Temporary Synchronous Usage
+#### Uso síncrono temporário \{#temporary-synchronous-usage-1}
 
 ```tsx filename="app/page.tsx" switcher
 import { headers, type UnsafeUnwrappedHeaders } from 'next/headers'
@@ -170,9 +170,9 @@ const headersList = headers()
 const userAgent = headersList.get('user-agent')
 ```
 
-### `draftMode`
+### `draftMode` \{#draftmode}
 
-#### Recommended Async Usage
+#### Uso assíncrono recomendado \{#recommended-async-usage-2}
 
 ```tsx
 import { draftMode } from 'next/headers'
@@ -184,7 +184,7 @@ const { isEnabled } = draftMode()
 const { isEnabled } = await draftMode()
 ```
 
-#### Temporary Synchronous Usage
+#### Uso síncrono temporário \{#temporary-synchronous-usage-2}
 
 ```tsx filename="app/page.tsx" switcher
 import { draftMode, type UnsafeUnwrappedDraftMode } from 'next/headers'
@@ -208,9 +208,9 @@ const { isEnabled } = draftMode()
 const { isEnabled } = draftMode()
 ```
 
-### `params` & `searchParams`
+### `params` & `searchParams` \{#params--searchparams}
 
-#### Asynchronous Layout
+#### Layout assíncrono \{#asynchronous-layout}
 
 ```tsx filename="app/layout.tsx" switcher
 // Before
@@ -268,7 +268,7 @@ export default async function Layout({ children, params }) {
 }
 ```
 
-#### Synchronous Layout
+#### Layout síncrono \{#synchronous-layout}
 
 ```tsx filename="app/layout.tsx" switcher
 // Before
@@ -313,7 +313,7 @@ export default async function Layout(props) {
 
 ```
 
-#### Asynchronous Page
+#### Page assíncrono \{#asynchronous-page}
 
 ```tsx filename="app/page.tsx" switcher
 // Before
@@ -395,7 +395,7 @@ export default async function Page(props) {
 }
 ```
 
-#### Synchronous Page
+#### Page síncrono \{#synchronous-page}
 
 ```tsx filename="app/page.tsx" switcher
 'use client'
@@ -451,7 +451,7 @@ export default function Page(props) {
 
 ```
 
-#### Route Handlers
+#### Route Handlers \{#route-handlers}
 
 ```tsx filename="app/api/route.ts" switcher
 // Before
@@ -485,15 +485,15 @@ export async function GET(request, segmentData) {
 }
 ```
 
-## `runtime` configuration (Breaking change)
+## Configuração de `runtime` (mudança incompatível) \{#runtime-configuration-breaking-change}
 
-The `runtime` [segment configuration](/docs/app/api-reference/file-conventions/route-segment-config/runtime) previously supported a value of `experimental-edge` in addition to `edge`. Both configurations refer to the same thing, and to simplify the options, we will now error if `experimental-edge` is used. To fix this, update your `runtime` configuration to `edge`. A [codemod](/docs/app/guides/upgrading/codemods#app-dir-runtime-config-experimental-edge) is available to automatically do this.
+A [configuração de segmento](/docs/app/api-reference/file-conventions/route-segment-config/runtime) `runtime` aceitava anteriormente o valor `experimental-edge`, além de `edge`. As duas configurações se referem à mesma coisa e, para simplificar as opções, agora um erro é exibido se `experimental-edge` for usado. Para corrigir, atualize sua configuração de `runtime` para `edge`. Há um [codemod](/docs/app/guides/upgrading/codemods#app-dir-runtime-config-experimental-edge) disponível para fazer isso automaticamente.
 
-## `fetch` requests
+## Requisições `fetch` \{#fetch-requests}
 
-[`fetch` requests](/docs/app/api-reference/functions/fetch) are no longer cached by default.
+As [requisições `fetch`](/docs/app/api-reference/functions/fetch) não são mais armazenadas em cache por padrão.
 
-To opt specific `fetch` requests into caching, you can pass the `cache: 'force-cache'` option.
+Para incluir requisições `fetch` específicas no cache, você pode passar a opção `cache: 'force-cache'`.
 
 ```js filename="app/layout.js"
 export default async function RootLayout() {
@@ -504,7 +504,7 @@ export default async function RootLayout() {
 }
 ```
 
-To opt all `fetch` requests in a layout or page into caching, you can use the `export const fetchCache = 'default-cache'` [segment config option](/docs/app/api-reference/file-conventions/route-segment-config). If individual `fetch` requests specify a `cache` option, that will be used instead.
+Para incluir todas as requisições `fetch` de um layout ou page no cache, você pode usar a [opção de configuração de segmento](/docs/app/api-reference/file-conventions/route-segment-config) `export const fetchCache = 'default-cache'`. Se requisições `fetch` individuais especificarem a opção `cache`, ela será usada no lugar.
 
 ```js filename="app/layout.js"
 // Since this is the root layout, all fetch requests in the app
@@ -519,9 +519,9 @@ export default async function RootLayout() {
 }
 ```
 
-## Route Handlers
+## Route Handlers \{#route-handlers-1}
 
-`GET` functions in [Route Handlers](/docs/app/api-reference/file-conventions/route) are no longer cached by default. To opt `GET` methods into caching, you can use a [route config option](/docs/app/api-reference/file-conventions/route-segment-config) such as `export const dynamic = 'force-static'` in your Route Handler file.
+As funções `GET` dos [Route Handlers](/docs/app/api-reference/file-conventions/route) não são mais armazenadas em cache por padrão. Para incluir os métodos `GET` no cache, você pode usar uma [opção de configuração de rota](/docs/app/api-reference/file-conventions/route-segment-config) como `export const dynamic = 'force-static'` no arquivo do seu Route Handler.
 
 ```js filename="app/api/route.js"
 export const dynamic = 'force-static'
@@ -529,11 +529,11 @@ export const dynamic = 'force-static'
 export async function GET() {}
 ```
 
-## Client Cache
+## Cache do cliente \{#client-cache}
 
-When navigating between pages via `<Link>` or `useRouter`, [page](/docs/app/api-reference/file-conventions/page) segments are no longer reused from the [Client Cache](/docs/app/glossary#client-cache). However, they are still reused during browser backward and forward navigation and for shared layouts.
+Ao navegar entre páginas via `<Link>` ou `useRouter`, os segmentos de [page](/docs/app/api-reference/file-conventions/page) não são mais reaproveitados do [Client Cache](/docs/app/glossary#client-cache). No entanto, eles continuam sendo reaproveitados na navegação de voltar e avançar do navegador e em layouts compartilhados.
 
-To opt page segments into caching, you can use the [`staleTimes`](/docs/app/api-reference/config/next-config-js/staleTimes) config option:
+Para incluir os segmentos de page no cache, você pode usar a opção de configuração [`staleTimes`](/docs/app/api-reference/config/next-config-js/staleTimes):
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -549,13 +549,13 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-[Layouts](/docs/app/api-reference/file-conventions/layout) and [loading states](/docs/app/api-reference/file-conventions/loading) are still cached and reused on navigation.
+[Layouts](/docs/app/api-reference/file-conventions/layout) e [estados de carregamento](/docs/app/api-reference/file-conventions/loading) continuam sendo armazenados em cache e reaproveitados na navegação.
 
 </AppOnly>
 
-## `next/font`
+## `next/font` \{#nextfont}
 
-The `@next/font` package has been removed in favor of the built-in [`next/font`](/docs/app/api-reference/components/font). A [codemod is available](/docs/app/guides/upgrading/codemods#built-in-next-font) to safely and automatically rename your imports.
+O pacote `@next/font` foi removido em favor do [`next/font`](/docs/app/api-reference/components/font) integrado. Um [codemod está disponível](/docs/app/guides/upgrading/codemods#built-in-next-font) para renomear seus imports de forma segura e automática.
 
 ```js filename="app/layout.js"
 // Before
@@ -565,9 +565,9 @@ import { Inter } from '@next/font/google'
 import { Inter } from 'next/font/google'
 ```
 
-## bundlePagesRouterDependencies
+## bundlePagesRouterDependencies \{#bundlepagesrouterdependencies}
 
-`experimental.bundlePagesExternals` is now stable and renamed to `bundlePagesRouterDependencies`.
+`experimental.bundlePagesExternals` agora é estável e foi renomeado para `bundlePagesRouterDependencies`.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -584,9 +584,9 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-## serverExternalPackages
+## serverExternalPackages \{#serverexternalpackages}
 
-`experimental.serverComponentsExternalPackages` is now stable and renamed to `serverExternalPackages`.
+`experimental.serverComponentsExternalPackages` agora é estável e foi renomeado para `serverExternalPackages`.
 
 ```js filename="next.config.js"
 /** @type {import('next').NextConfig} */
@@ -603,17 +603,17 @@ const nextConfig = {
 module.exports = nextConfig
 ```
 
-## Speed Insights
+## Speed Insights \{#speed-insights}
 
-Auto instrumentation for Speed Insights was removed in Next.js 15.
+A instrumentação automática do Speed Insights foi removida no Next.js 15.
 
-To continue using Speed Insights, follow the [Vercel Speed Insights Quickstart](https://vercel.com/docs/speed-insights/quickstart) guide.
+Para continuar usando o Speed Insights, siga o guia [Início rápido do Vercel Speed Insights](https://vercel.com/docs/speed-insights/quickstart).
 
-## `NextRequest` Geolocation
+## Geolocalização do `NextRequest` \{#nextrequest-geolocation}
 
-The `geo` and `ip` properties on `NextRequest` have been removed as these values are provided by your hosting provider. A [codemod](/docs/app/guides/upgrading/codemods#150) is available to automate this migration.
+As propriedades `geo` e `ip` do `NextRequest` foram removidas, já que esses valores são fornecidos pelo seu provedor de hospedagem. Um [codemod](/docs/app/guides/upgrading/codemods#150) está disponível para automatizar essa migração.
 
-If you are using Vercel, you can alternatively use the `geolocation` and `ipAddress` functions from [`@vercel/functions`](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package) instead:
+Se você usa a Vercel, pode usar as funções `geolocation` e `ipAddress` de [`@vercel/functions`](https://vercel.com/docs/functions/functions-api-reference/vercel-functions-package) no lugar:
 
 ```ts filename="middleware.ts"
 import { geolocation } from '@vercel/functions'
@@ -637,34 +637,35 @@ export function middleware(request: NextRequest) {
 }
 ```
 
-## Troubleshooting
+## Solução de problemas \{#troubleshooting}
 
-### Installation fails after upgrading to React 19
+### A instalação falha depois de atualizar para o React 19 \{#installation-fails-after-upgrading-to-react-19}
 
-- [ ] If another package's peer dependencies reject React 19, revert `react`, `react-dom`, their types, and `react-is` (if present) to the previous versions, provided the target Next.js version and router support them.
-- [ ] Restore or remove React type overrides or resolutions added by the upgrade in `package.json` or `pnpm-workspace.yaml`.
-- [ ] If installation interrupted the upgrade command, retry the same exact target with `--skip-react-upgrade` to preserve the repaired dependencies. If Next.js already matches the target, install dependencies and run any skipped codemods individually. Run the app's checks.
+- [ ] Se as peer dependencies de outro pacote rejeitarem o React 19, reverta `react`, `react-dom`, os tipos deles e `react-is` (se houver) para as versões anteriores, desde que a versão alvo do Next.js e o router sejam compatíveis com elas.
+- [ ] Restaure ou remova as sobrescritas (overrides) ou resolutions de tipos do React adicionadas pela atualização em `package.json` ou `pnpm-workspace.yaml`.
+- [ ] Se a instalação interromper o comando de atualização, tente de novo com a mesma versão exata de destino usando `--skip-react-upgrade`, para preservar as dependências corrigidas. Se o Next.js já estiver na versão de destino, instale as dependências e rode individualmente os codemods que foram pulados. Rode as verificações do app.
 
-### Installation fails after upgrading to ESLint 9
+### A instalação falha depois de atualizar para o ESLint 9 \{#installation-fails-after-upgrading-to-eslint-9}
 
-- [ ] If another package's peer dependencies reject ESLint 9, restore the previous compatible versions of `eslint`, `eslint-config-next`, and `@next/eslint-plugin-next` (if present), along with the previous lint configuration.
-- [ ] If installation interrupted the upgrade command, retry the same exact target with `--skip-eslint-upgrade` to preserve the repaired dependency. If Next.js already matches the target, install dependencies and run any skipped codemods individually. Complete any required lint migration manually, then run the app's lint checks.
+- [ ] Se as peer dependencies de outro pacote rejeitarem o ESLint 9, restaure as versões compatíveis anteriores de `eslint`, `eslint-config-next` e `@next/eslint-plugin-next` (se houver), junto com a configuração de lint anterior.
+- [ ] Se a instalação interromper o comando de atualização, tente de novo com a mesma versão exata de destino usando `--skip-eslint-upgrade`, para preservar a dependência corrigida. Se o Next.js já estiver na versão de destino, instale as dependências e rode individualmente os codemods que foram pulados. Faça manualmente qualquer migração de lint necessária e depois rode as verificações de lint do app.
 
-## Review migration checklist
+## Revise o checklist de migração \{#review-migration-checklist}
 
-After applying the changes relevant to your app, review these action items before
-you consider the migration complete:
+Depois de aplicar as mudanças relevantes para o seu app, revise estes itens antes de considerar a migração concluída:
 
-- [ ] React dependencies and types meet the React 19 requirements for the app's router.
-- [ ] Font imports use `next/font` instead of `@next/font`.
-- [ ] Existing `bundlePagesExternals` and `serverComponentsExternalPackages` settings use their documented stable names while preserving package configuration.
-- [ ] `NextRequest` `geo` and `ip` consumers use an appropriate source for the actual hosting provider.
-- [ ] Apps that relied on automatic Speed Insights instrumentation have an explicit integration if they still need it.
-- [ ] The app's supported checks and affected runtime behavior pass. Remaining required failures keep the migration incomplete.
+- [ ] As dependências e os tipos do React atendem aos requisitos do React 19 para o router do app.
+- [ ] Os imports de fontes usam `next/font` em vez de `@next/font`.
+- [ ] As configurações existentes de `bundlePagesExternals` e `serverComponentsExternalPackages` usam os nomes estáveis documentados, preservando a configuração dos pacotes.
+- [ ] Os consumidores de `geo` e `ip` do `NextRequest` usam uma fonte adequada para o provedor de hospedagem real.
+- [ ] Apps que dependiam da instrumentação automática do Speed Insights têm uma integração explícita, se ainda precisarem dela.
+- [ ] As verificações compatíveis do app e o comportamento de runtime afetado passam. Falhas obrigatórias restantes mantêm a migração incompleta.
 
 <AppOnly>
 
-- [ ] Async Request API access, including affected helpers and callers, is migrated. Resolve codemod error comments and `UnsafeUnwrapped` casts instead of treating them as completed repairs.
-- [ ] Route segment runtime settings no longer use `experimental-edge`.
+- [ ] O acesso às APIs de requisição assíncronas, incluindo helpers e chamadores afetados, foi migrado. Resolva os comentários de erro do codemod e os casts `UnsafeUnwrapped` em vez de considerá-los reparos concluídos.
+- [ ] Os segmentos de configuração de runtime de rota não usam mais `experimental-edge`.
 
 </AppOnly>
+
+{/* ia-translate: true */}

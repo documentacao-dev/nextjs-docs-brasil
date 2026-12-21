@@ -1,9 +1,9 @@
 ---
-title: How to fetch client-side data with TanStack Query
+title: Como buscar dados no lado do cliente com TanStack Query
 nav_title: TanStack Query
-description: Fetch client-side data with TanStack Query, optionally provide initial data from a Server Component, and coordinate server and client caches.
+description: Busque dados no lado do cliente com TanStack Query, opcionalmente forneça dados iniciais a partir de um Server Component e coordene os caches do servidor e do cliente.
 related:
-  description: Related guides and references.
+  description: Guias e referências relacionadas.
   links:
     - app/getting-started/fetching-data
     - app/guides/single-page-applications
@@ -13,11 +13,11 @@ related:
     - app/api-reference/functions/updateTag
 ---
 
-Use [TanStack Query](https://tanstack.com/query) to fetch data in Client Components, provide initial data from Server Components, and coordinate browser mutations with cached server data. See [Client-side data fetching](/docs/app/guides/client-side-data-fetching) to choose a pattern.
+Use [TanStack Query](https://tanstack.com/query) para buscar dados em Client Components, fornecer dados iniciais a partir de Server Components e coordenar mutações no navegador com dados em cache do servidor. Veja [Busca de dados no lado do cliente](/docs/app/guides/client-side-data-fetching) para escolher um padrão.
 
-## Set up the provider
+## Configure o provider \{#set-up-the-provider}
 
-Wrap the routes that use TanStack Query in a `QueryClientProvider`. Create a new query client for each server render and reuse one query client in the browser:
+Envolva as rotas que usam TanStack Query em um `QueryClientProvider`. Crie um novo query client para cada renderização no servidor e reutilize um único query client no navegador:
 
 ```tsx filename="app/products/providers.tsx"
 'use client'
@@ -43,7 +43,7 @@ export function Providers({ children }: { children: ReactNode }) {
 }
 ```
 
-Render the provider from the nearest shared layout:
+Renderize o provider a partir do layout compartilhado mais próximo:
 
 ```tsx filename="app/products/layout.tsx"
 import { Providers } from './providers'
@@ -53,13 +53,13 @@ export default function Layout({ children }: LayoutProps<'/products'>) {
 }
 ```
 
-See the [complete provider setup in the demo source](https://github.com/nextjs/next-spa-patterns/tree/main/app/react-query) or learn about provider options in the [TanStack Query Advanced SSR guide](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr).
+Veja a [configuração completa do provider no código-fonte da demo](https://github.com/nextjs/next-spa-patterns/tree/main/app/react-query) ou conheça as opções do provider no [guia Advanced SSR do TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr).
 
-## Fetch data on the client
+## Busque dados no cliente \{#fetch-data-on-the-client}
 
-TanStack Query can fetch entirely in the browser when the initial view can wait for a browser request after hydration. Choose an [inline or Suspense loading state](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) based on where the loading UI should appear. In these examples, `query` starts empty and updates from client state after hydration.
+O TanStack Query pode buscar tudo no navegador quando a visualização inicial puder esperar por uma requisição no navegador depois da hydration. Escolha um [estado de carregamento inline ou com Suspense](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) de acordo com o lugar onde a interface de carregamento deve aparecer. Nestes exemplos, `query` começa vazio e é atualizado com o estado do cliente depois da hydration.
 
-Use `useQuery` when the component should render its own loading and error states. The `enabled` option delays the request until the interaction provides an input:
+Use `useQuery` quando o componente deve renderizar os próprios estados de carregamento e de erro. A opção `enabled` adia a requisição até que a interação forneça um valor:
 
 ```tsx filename="app/product-autocomplete.tsx"
 'use client'
@@ -101,11 +101,11 @@ export function ProductAutocomplete({ query }: { query: string }) {
 }
 ```
 
-Learn more: [TanStack Query queries](https://tanstack.com/query/latest/docs/framework/react/guides/queries).
+Saiba mais: [queries do TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/queries).
 
-## Use Suspense for client data
+## Use Suspense para dados do cliente \{#use-suspense-for-client-data}
 
-Use `useSuspenseQuery` when the nearest Suspense boundary should define the loading UI. Keep the interactive shell outside the boundary so it remains available while the results load:
+Use `useSuspenseQuery` quando o boundary do Suspense mais próximo deve definir a interface de carregamento. Mantenha a casca interativa fora do boundary para que ela continue disponível enquanto os resultados carregam:
 
 ```tsx filename="app/product-autocomplete.tsx"
 'use client'
@@ -149,19 +149,19 @@ function ProductResults({ query }: { query: string }) {
 }
 ```
 
-If the initial request fails, `useSuspenseQuery` propagates the error to the nearest [error boundary](/docs/app/getting-started/error-handling#nested-error-boundaries).
+Se a requisição inicial falhar, `useSuspenseQuery` propaga o erro para o [error boundary](/docs/app/getting-started/error-handling#nested-error-boundaries) mais próximo.
 
-After a query has data, later refetches for the same query keep the cached data rendered instead of showing the Suspense fallback again. Use `isFetching` to provide background refresh feedback.
+Depois que uma query tem dados, as novas buscas (refetches) da mesma query mantêm os dados já renderizados em vez de mostrar o fallback do Suspense de novo. Use `isFetching` para dar feedback de atualização em segundo plano.
 
-If the initial view needs the data, provide it from a Server Component as shown below.
+Se a visualização inicial precisar dos dados, forneça-os a partir de um Server Component, como mostrado abaixo.
 
-> **Good to know:** Multiple `useSuspenseQuery` calls in one component run sequentially. Put independent queries in sibling components, or use [`useSuspenseQueries`](https://tanstack.com/query/latest/docs/framework/react/reference/useSuspenseQueries). Learn more about [request waterfalls](https://tanstack.com/query/latest/docs/framework/react/guides/request-waterfalls).
+> **Bom saber:** Várias chamadas de `useSuspenseQuery` em um mesmo componente rodam em sequência. Coloque queries independentes em componentes irmãos ou use [`useSuspenseQueries`](https://tanstack.com/query/latest/docs/framework/react/reference/useSuspenseQueries). Saiba mais sobre [cascatas de requisições](https://tanstack.com/query/latest/docs/framework/react/guides/request-waterfalls).
 
-## Provide initial data from a Server Component
+## Forneça dados iniciais a partir de um Server Component \{#provide-initial-data-from-a-server-component}
 
-Use the [server-provided data pattern](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) when the initial render needs the data and TanStack Query should continue managing it in the browser. A Server Component can provide initial query data before the client takes over.
+Use o [padrão de dados fornecidos pelo servidor](/docs/app/guides/client-side-data-fetching#choose-a-client-fetching-pattern) quando a renderização inicial precisar dos dados e o TanStack Query deve continuar gerenciando-os no navegador. Um Server Component pode fornecer dados iniciais da query antes que o cliente assuma.
 
-TanStack Query 5.40.0 or later can dehydrate pending queries. Start `prefetchQuery` without awaiting it, then pass the dehydrated state to `<HydrationBoundary>`. Override `queryFn` on the server because the Route Handler's relative URL only resolves in the browser:
+A partir do TanStack Query 5.40.0, é possível fazer dehydrate de queries pendentes. Inicie `prefetchQuery` sem `await` e passe o estado resultante para `<HydrationBoundary>`. Sobrescreva `queryFn` no servidor, porque a URL relativa do Route Handler só é resolvida no navegador:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 import { Suspense } from 'react'
@@ -253,7 +253,7 @@ function ProductData({ id }) {
 }
 ```
 
-The server and Client Component must use the same query key. Keep the key and query options together so both call sites share the same identity:
+O server e o Client Component devem usar a mesma query key. Mantenha a key e as opções da query juntas para que os dois pontos de chamada compartilhem a mesma identidade:
 
 ```ts filename="app/products/[id]/product-cache.ts" switcher
 import { queryOptions } from '@tanstack/react-query'
@@ -293,13 +293,13 @@ export const productCache = {
 }
 ```
 
-The query function fetches a [Route Handler](/docs/app/api-reference/file-conventions/route) so it can run on the client. The `staleTime` prevents an immediate client refetch by keeping the hydrated data fresh for 30 seconds. Choose a duration based on how quickly the data can change.
+A função de query busca um [Route Handler](/docs/app/api-reference/file-conventions/route) para poder rodar no cliente. O `staleTime` evita uma nova busca imediata no cliente, mantendo os dados hidratados atualizados por 30 segundos. Escolha uma duração de acordo com a rapidez com que os dados podem mudar.
 
-Larger features can place query options in a separate client-facing module as long as every caller imports the key from the same cache contract. Learn more about [TanStack Query defaults](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults).
+Funcionalidades maiores podem colocar as opções de query em um módulo separado voltado ao cliente, desde que todo chamador importe a key do mesmo contrato de cache. Saiba mais sobre os [padrões do TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/important-defaults).
 
-As with SWR, `params.then()` resolves the `id` inside `<Suspense>`, and `ProductData` prefetches below the boundary.
+Assim como no SWR, `params.then()` resolve o `id` dentro do `<Suspense>`, e `ProductData` faz o prefetch abaixo do boundary.
 
-The Client Component reads the same query key with `useSuspenseQuery` (or `useQuery` to render `isPending` and `error` states inline):
+O Client Component lê a mesma query key com `useSuspenseQuery` (ou com `useQuery`, para renderizar os estados `isPending` e `error` inline):
 
 ```tsx filename="app/products/[id]/product-view.tsx" switcher
 'use client'
@@ -327,11 +327,11 @@ export function ProductView({ id }) {
 }
 ```
 
-Learn more: [TanStack Query Advanced SSR](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr).
+Saiba mais: [TanStack Query Advanced SSR](https://tanstack.com/query/latest/docs/framework/react/guides/advanced-ssr).
 
-## Cache server-provided data with Cache Components
+## Armazene em cache os dados fornecidos pelo servidor com Cache Components \{#cache-server-provided-data-with-cache-components}
 
-Enable [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) in `next.config.ts` before using this pattern. You can then cache the server data provided to TanStack Query. Add [`use cache`](/docs/app/api-reference/directives/use-cache), choose a [`cacheLife`](/docs/app/api-reference/functions/cacheLife) profile, and apply [`cacheTag`](/docs/app/api-reference/functions/cacheTag) so mutations can invalidate it:
+Ative o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) em `next.config.ts` antes de usar este padrão. Assim você pode armazenar em cache os dados do servidor fornecidos ao TanStack Query. Adicione [`use cache`](/docs/app/api-reference/directives/use-cache), escolha um perfil de [`cacheLife`](/docs/app/api-reference/functions/cacheLife) e aplique [`cacheTag`](/docs/app/api-reference/functions/cacheTag) para que as mutações possam invalidar esse cache:
 
 ```ts filename="app/products/[id]/data.ts" switcher
 import { cacheLife, cacheTag } from 'next/cache'
@@ -362,13 +362,13 @@ export async function getProduct(id) {
 }
 ```
 
-This example uses `cacheLife('max')` because writes invalidate the product tag. Within the cache profile, `stale` controls how long the Next.js client cache can reuse a prefetched payload, while `revalidate` and `expire` control the server cache. Choose a shorter profile when the server value should refresh with time.
+Este exemplo usa `cacheLife('max')` porque as escritas invalidam a tag do produto. Dentro do perfil de cache, `stale` controla por quanto tempo o cache do cliente do Next.js pode reaproveitar um payload pré-buscado, enquanto `revalidate` e `expire` controlam o cache do servidor. Escolha um perfil mais curto quando o valor do servidor deve ser atualizado com o tempo.
 
-TanStack Query owns a separate browser cache, so its `staleTime` does not need to match `cacheLife`.
+O TanStack Query mantém um cache próprio no navegador, então o `staleTime` dele não precisa coincidir com o `cacheLife`.
 
-With Cache Components enabled, Next.js also prerenders Client Components. Keep a query needed during the initial render behind [Suspense](/docs/app/getting-started/fetching-data#streaming). TanStack Query can read the current time while creating active query state, and the boundary lets Next.js defer that work instead of raising a [current-time prerender error](/docs/messages/blocking-prerender-current-time-client).
+Com Cache Components ativado, o Next.js também prerenderiza Client Components. Mantenha uma query necessária na renderização inicial atrás do [Suspense](/docs/app/getting-started/fetching-data#streaming). O TanStack Query pode ler o horário atual ao criar o estado ativo da query, e o boundary permite que o Next.js adie esse trabalho em vez de gerar um [erro de prerender por horário atual](/docs/messages/blocking-prerender-current-time-client).
 
-When the same mutation updates the browser cache and invalidates cached server data, you may define both identities in one shared contract:
+Quando a mesma mutação atualiza o cache do navegador e invalida os dados do servidor em cache, você pode definir as duas identidades em um mesmo contrato compartilhado:
 
 ```diff filename="app/products/[id]/product-cache.ts" switcher
  export const productCache = {
@@ -386,13 +386,13 @@ When the same mutation updates the browser cache and invalidates cached server d
  }
 ```
 
-The server function can then call `cacheTag(productCache.tag(id))`. Keep this contract free of server-only and client-only imports so both cache layers can reuse it.
+A server function pode então chamar `cacheTag(productCache.tag(id))`. Mantenha esse contrato livre de imports exclusivos do servidor ou do cliente para que as duas camadas de cache possam reutilizá-lo.
 
-> **Good to know:** TanStack Query's `dehydrate()` reads the current time during Cache Components prerendering. Use the [prerenderable hydration helper](#build-a-prerenderable-hydration-state) for cached initial data.
+> **Bom saber:** O `dehydrate()` do TanStack Query lê o horário atual durante o prerender do Cache Components. Use o [helper de hydration prerenderizável](#build-a-prerenderable-hydration-state) para dados iniciais em cache.
 
-## Coordinate server and client caches after mutations
+## Coordene os caches do servidor e do cliente após mutações \{#coordinate-server-and-client-caches-after-mutations}
 
-Hydration provides the initial client cache value. After hydration, TanStack Query owns the browser copy and its revalidation. For reused data, keep the query key and server tag in the same cache contract:
+A hydration fornece o valor inicial do cache do cliente. Depois da hydration, o TanStack Query passa a gerenciar a cópia do navegador e a sua revalidação. Para dados reaproveitados, mantenha a query key e a tag do servidor no mesmo contrato de cache:
 
 ```ts filename="app/activity/activity-cache.ts" switcher
 export const activityCache = {
@@ -408,7 +408,7 @@ export const activityCache = {
 }
 ```
 
-On mutation, use `useMutation`'s [`onMutate`](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) callback to update the cache immediately and restore the previous value in `onError` if the write fails. This example keeps the optimistic value after the action succeeds because the final value is known:
+Na mutação, use o callback [`onMutate`](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) do `useMutation` para atualizar o cache imediatamente e restaurar o valor anterior em `onError` se a escrita falhar. Este exemplo mantém o valor otimista depois que a ação tem sucesso, porque o valor final é conhecido:
 
 ```tsx filename="app/activity/mark-read-button.tsx" switcher
 'use client'
@@ -466,7 +466,7 @@ export function MarkReadButton() {
 }
 ```
 
-The Server Action writes to the database and expires the tagged server data with [`updateTag`](/docs/app/api-reference/functions/updateTag). Tag the cached server query with [`cacheTag`](/docs/app/api-reference/functions/cacheTag) so the tag matches:
+A Server Action escreve no banco de dados e expira os dados do servidor com tag usando [`updateTag`](/docs/app/api-reference/functions/updateTag). Marque a query do servidor em cache com [`cacheTag`](/docs/app/api-reference/functions/cacheTag) para que a tag coincida:
 
 ```ts filename="app/activity/actions.ts" switcher
 'use server'
@@ -502,15 +502,15 @@ export async function markActivityReadAction() {
 }
 ```
 
-The optimistic query value updates the current screen. `updateTag` ensures the next cached server read returns fresh activity.
+O valor otimista da query atualiza a tela atual. O `updateTag` garante que a próxima leitura em cache do servidor retorne a atividade atualizada.
 
-> **Good to know:** Call `updateTag` when a Server Action changes a cached read that must reflect the write immediately. An uncached read does not have a server tag to update. See [Client-side data fetching](/docs/app/guides/client-side-data-fetching#coordinate-mutations) for other invalidation behaviors.
+> **Bom saber:** Chame `updateTag` quando uma Server Action alterar uma leitura em cache que precisa refletir a escrita imediatamente. Uma leitura sem cache não tem tag de servidor para atualizar. Veja [Busca de dados no lado do cliente](/docs/app/guides/client-side-data-fetching#coordinate-mutations) para outros comportamentos de invalidação.
 
-## Build a prerenderable hydration state
+## Crie um estado de hydration prerenderizável \{#build-a-prerenderable-hydration-state}
 
-The TanStack Query pattern above uses `dehydrate()` to create the hydration state. With Cache Components, `dehydrate()` reads the current time (`Date.now()`) while prerendering and causes a [current-time prerender error](/docs/messages/blocking-prerender-current-time).
+O padrão do TanStack Query acima usa `dehydrate()` para criar o estado de hydration. Com Cache Components, o `dehydrate()` lê o horário atual (`Date.now()`) durante o prerender e causa um [erro de prerender por horário atual](/docs/messages/blocking-prerender-current-time).
 
-Instead, cache only that timestamp and build the dehydrated state by hand. Wrap the time read in [`use cache`](/docs/app/api-reference/directives/use-cache) with the same tags as the data reads. When a mutation invalidates those tags, the data and its timestamp advance together, so `<HydrationBoundary>` overwrites the client query on the next navigation:
+Em vez disso, armazene em cache apenas esse timestamp e monte o estado desidratado manualmente. Envolva a leitura do horário em [`use cache`](/docs/app/api-reference/directives/use-cache) com as mesmas tags das leituras de dados. Quando uma mutação invalida essas tags, os dados e o timestamp avançam juntos, então o `<HydrationBoundary>` sobrescreve a query do cliente na próxima navegação:
 
 ```tsx filename="app/lib/hydrate.ts" switcher
 import 'server-only'
@@ -607,7 +607,7 @@ export async function dehydrate(queries, options) {
 }
 ```
 
-Await the helper in the segment that owns the data, passing the data and the same tags used on the underlying `getProduct` read. Hand the result to `<HydrationBoundary>` inside `ProductData`:
+Aguarde o helper no segmento que é dono dos dados, passando os dados e as mesmas tags usadas na leitura de `getProduct`. Entregue o resultado ao `<HydrationBoundary>` dentro de `ProductData`:
 
 ```tsx filename="app/products/[id]/page.tsx" switcher
 import { HydrationBoundary } from '@tanstack/react-query'
@@ -653,6 +653,8 @@ async function ProductData({ id }) {
 }
 ```
 
-> **Good to know:** The timestamp must advance whenever the hydrated data changes. The helper suits tag-driven server data because both use the same tags. For time-driven server data, derive the data and hydration timestamp from the same cached snapshot instead of maintaining unrelated time windows.
+> **Bom saber:** O timestamp precisa avançar sempre que os dados hidratados mudarem. O helper é adequado para dados do servidor dirigidos por tags, porque ambos usam as mesmas tags. Para dados dirigidos por tempo, derive os dados e o timestamp de hydration do mesmo snapshot em cache, em vez de manter janelas de tempo não relacionadas.
 
-See the [live `next-spa-patterns` demo](https://next-spa-patterns.labs.vercel.dev/react-query) and its [source code](https://github.com/nextjs/next-spa-patterns/tree/main/app/react-query). Learn more about [TanStack Query optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) and the [TanStack Query documentation](https://tanstack.com/query/latest/docs/framework/react/overview).
+Veja a [demo ao vivo do `next-spa-patterns`](https://next-spa-patterns.labs.vercel.dev/react-query) e o [código-fonte](https://github.com/nextjs/next-spa-patterns/tree/main/app/react-query). Saiba mais sobre [atualizações otimistas do TanStack Query](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) e a [documentação do TanStack Query](https://tanstack.com/query/latest/docs/framework/react/overview).
+
+{/* ia-translate: true */}
