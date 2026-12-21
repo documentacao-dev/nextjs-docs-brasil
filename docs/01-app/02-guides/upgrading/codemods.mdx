@@ -1,46 +1,46 @@
 ---
 title: Codemods
-description: Use codemods to upgrade your Next.js codebase when new features are released.
+description: Use codemods para atualizar sua base de código do Next.js quando novos recursos forem lançados.
 ---
 
-Codemods are transformations that run on your codebase programmatically. This allows a large number of changes to be programmatically applied without having to manually go through every file.
+Codemods são transformações executadas programaticamente na sua base de código. Isso permite aplicar um grande número de mudanças de forma automatizada, sem precisar revisar cada arquivo manualmente.
 
-Next.js provides Codemod transformations to help upgrade your Next.js codebase when an API is updated or deprecated.
+O Next.js oferece transformações com codemods para ajudar a atualizar sua base de código quando uma API for atualizada ou descontinuada.
 
-## Usage
+## Uso \{#usage}
 
-In your terminal, navigate (`cd`) into your project's folder, then run:
+No seu terminal, navegue (`cd`) até a pasta do seu projeto e execute:
 
 ```bash filename="Terminal"
 npx @next/codemod <transform> <path>
 ```
 
-Replacing `<transform>` and `<path>` with appropriate values.
+Substitua `<transform>` e `<path>` pelos valores apropriados.
 
-- `transform` - name of transform
-- `path` - files or directory to transform
-- `--dry` Do a dry-run, no code will be edited
-- `--print` Prints the changed output for comparison
+- `transform` - nome da transformação
+- `path` - arquivos ou diretório a serem transformados
+- `--dry` Faz uma simulação, sem editar nenhum código
+- `--print` Exibe a saída alterada para comparação
 
-## Upgrade
+## Atualizar \{#upgrade}
 
-Upgrades your Next.js application, automatically running codemods and updating Next.js, React, and React DOM.
+Atualiza seu app Next.js, executando codemods automaticamente e atualizando o Next.js, o React e o React DOM.
 
-To have a coding agent run the codemods, complete the remaining migration work, and verify the app, run `npx next@canary upgrade --agent=latest` instead. See [Upgrade with a coding agent](/docs/app/guides/upgrading/agent-upgrade) for details.
+Para que um agente de código execute os codemods, conclua o restante da migração e verifique o app, execute `npx next@canary upgrade --agent=latest`. Veja [Atualizar com um agente de código](/docs/app/guides/upgrading/agent-upgrade) para mais detalhes.
 
 ```bash filename="Terminal"
 npx @next/codemod upgrade [revision]
 ```
 
-### Options
+### Opções \{#options}
 
-- `revision` (optional): Specify the upgrade type (`patch`, `minor`, `major`), an NPM dist tag (e.g. `latest`, `canary`, `rc`), or an exact version (e.g. `15.0.0`). Defaults to `minor` for stable versions.
-- `--verbose`: Show more detailed output during the upgrade process.
-- `--skip-react-upgrade`: Preserve React dependencies, types, and overrides, and skip React codemods.
-- `--skip-eslint-upgrade`: Preserve `eslint`, `eslint-config-next`, `@next/eslint-plugin-next`, and skip `next-lint-to-eslint-cli`. Complete required lint migrations manually before verification.
-- `-y, --yes`: Skip every interactive prompt and accept its default (upgrade React past 18, enable Turbopack, apply all recommended codemods, run the React 19 codemods). Also auto-enabled when stdin is not a TTY (CI, an AI coding agent, or any non-interactive shell), so you usually don't need to pass it explicitly.
+- `revision` (opcional): Especifica o tipo de atualização (`patch`, `minor`, `major`), uma tag de distribuição do NPM (ex.: `latest`, `canary`, `rc`) ou uma versão exata (ex.: `15.0.0`). O padrão é `minor` para versões estáveis.
+- `--verbose`: Exibe uma saída mais detalhada durante o processo de atualização.
+- `--skip-react-upgrade`: Preserva as dependências, os tipos e os overrides do React e pula os codemods do React.
+- `--skip-eslint-upgrade`: Preserva `eslint`, `eslint-config-next`, `@next/eslint-plugin-next` e pula o `next-lint-to-eslint-cli`. Conclua manualmente as migrações de lint necessárias antes da verificação.
+- `-y, --yes`: Pula todos os prompts interativos e aceita o padrão de cada um (atualizar o React além da 18, ativar o Turbopack, aplicar todos os codemods recomendados, executar os codemods do React 19). Também é ativado automaticamente quando o stdin não é um TTY (CI, um agente de código com IA ou qualquer shell não interativo), então normalmente você não precisa passá-lo explicitamente.
 
-For example:
+Por exemplo:
 
 ```bash filename="Terminal"
 # Upgrade to the latest patch (e.g. 16.0.7 -> 16.0.8)
@@ -62,28 +62,28 @@ npx @next/codemod upgrade canary
 npx @next/codemod upgrade canary --yes
 ```
 
-> **Good to know**:
+> **Bom saber**:
 >
-> - If the target version is the same as or lower than your current version, the command exits without making changes.
-> - The skip flags do not bypass the target's peer dependency requirements. If installation previously failed, repair the dependencies and retry the same exact target with the relevant flag. If Next.js already matches the target, run any skipped migrations individually using the guides below.
-> - During the upgrade, you may be prompted to choose which Next.js codemods to apply and run React 19 codemods if upgrading React.
-> - When invoked by an AI coding agent or in CI (anywhere stdin isn't a TTY), the upgrade runs non-interactively and accepts every default. Pass `--yes` to force this behavior even from a terminal.
+> - Se a versão de destino for igual ou inferior à sua versão atual, o comando termina sem fazer alterações.
+> - As flags de pular não ignoram os requisitos de peer dependencies da versão de destino. Se a instalação falhou antes, corrija as dependências e tente novamente com a mesma versão de destino e a flag relevante. Se o Next.js já estiver na versão de destino, execute individualmente as migrações puladas usando os guias abaixo.
+> - Durante a atualização, você pode ser solicitado a escolher quais codemods do Next.js aplicar e a executar os codemods do React 19, se o React for atualizado.
+> - Quando invocada por um agente de código com IA ou no CI (em qualquer lugar em que o stdin não seja um TTY), a atualização roda sem interação e aceita todos os padrões. Passe `--yes` para forçar esse comportamento mesmo a partir de um terminal.
 
-## Codemods
+## Codemods \{#codemods}
 
-### 16.3
+### 16.3 \{#163}
 
-#### Opt every route out of Cache Components validation
+#### Excluir todas as rotas da validação do Cache Components \{#opt-every-route-out-of-cache-components-validation}
 
-##### `cache-components-instant-false`
+##### `cache-components-instant-false` \{#cache-components-instant-false}
 
 ```bash filename="Terminal"
 npx @next/codemod@canary cache-components-instant-false ./app
 ```
 
-This codemod adds `export const instant = false` to every `{page,layout,default}` file in your app directory that doesn't already export `instant`, so you can enable [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) and then remove the opt-outs route by route. It skips Client Components (`"use client"`) and files that already declare `instant`. The generated `@next-codemod-ignore` comment marks the intentional opt-out without blocking compilation.
+Este codemod adiciona `export const instant = false` a todo arquivo `{page,layout,default}` do diretório do app que ainda não exporta `instant`, para que você possa ativar o [`cacheComponents`](/docs/app/api-reference/config/next-config-js/cacheComponents) e depois remover as exclusões rota por rota. Ele pula Client Components (`"use client"`) e arquivos que já declaram `instant`. O comentário `@next-codemod-ignore` gerado marca a exclusão intencional sem bloquear o build.
 
-> **Good to know**: Pass `./src/app` in a `src/` project. A wrong path reports `0 ok` instead of failing, so check the file count.
+> **Bom saber**: passe `./src/app` em um projeto com `src/`. Um caminho errado informa `0 ok` em vez de falhar, então confira a quantidade de arquivos.
 
 ```diff filename="app/page.tsx"
 + // @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
@@ -96,53 +96,53 @@ This codemod adds `export const instant = false` to every `{page,layout,default}
   }
 ```
 
-See the [Migrating to Cache Components](/docs/app/guides/migrating-to-cache-components) guide for the full adoption path.
+Veja o guia [Migrar para o Cache Components](/docs/app/guides/migrating-to-cache-components) para o caminho completo de adoção.
 
-#### Remove `prefetch = 'partial'` Route Segment Config after enabling Partial Prefetching
+#### Remover o Route Segment Config `prefetch = 'partial'` após ativar o Partial Prefetching \{#remove-prefetch--partial-route-segment-config-after-enabling-partial-prefetching}
 
-##### `remove-partial-prefetch`
+##### `remove-partial-prefetch` \{#remove-partial-prefetch}
 
 ```bash filename="Terminal"
 npx @next/codemod@canary remove-partial-prefetch ./app
 ```
 
-This codemod removes `export const prefetch = 'partial'` from the `{page,layout}` files in your app directory, so you can enable [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) globally and then drop the now-redundant per-route opt-ins. It removes only the `'partial'` value and leaves other values such as `prefetch = 'force-disabled'` in place.
+Este codemod remove `export const prefetch = 'partial'` dos arquivos `{page,layout}` do diretório do app, para que você possa ativar o [`partialPrefetching`](/docs/app/api-reference/config/next-config-js/partialPrefetching) globalmente e depois remover as ativações por rota que ficaram redundantes. Ele remove apenas o valor `'partial'` e mantém outros valores, como `prefetch = 'force-disabled'`.
 
-> **Good to know**: Pass `./src/app` in a `src/` project. A wrong path reports `0 ok` instead of failing, so check the file count.
+> **Bom saber**: passe `./src/app` em um projeto com `src/`. Um caminho errado informa `0 ok` em vez de falhar, então confira a quantidade de arquivos.
 
 ```diff filename="app/products/[slug]/page.tsx"
 - export const prefetch = 'partial'
 ```
 
-See the [Adopting Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) guide for the full adoption path.
+Veja o guia [Adotando o Partial Prefetching](/docs/app/guides/adopting-partial-prefetching) para o caminho completo de adoção.
 
-### 16.0
+### 16.0 \{#160}
 
-#### Remove `experimental_ppr` Route Segment Config from App Router pages and layouts
+#### Remover o Route Segment Config `experimental_ppr` das páginas e layouts do App Router \{#remove-experimental_ppr-route-segment-config-from-app-router-pages-and-layouts}
 
-##### `remove-experimental-ppr`
+##### `remove-experimental-ppr` \{#remove-experimental-ppr}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest remove-experimental-ppr .
 ```
 
-This codemod removes the `experimental_ppr` Route Segment Config from App Router pages and layouts.
+Este codemod remove o Route Segment Config `experimental_ppr` das páginas e layouts do App Router.
 
 ```diff filename="app/page.tsx"
 - export const experimental_ppr = true;
 ```
 
-#### Remove `unstable_` prefix from stabilized API
+#### Remover o prefixo `unstable_` de APIs estabilizadas \{#remove-unstable_-prefix-from-stabilized-api}
 
-##### `remove-unstable-prefix`
+##### `remove-unstable-prefix` \{#remove-unstable-prefix}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest remove-unstable-prefix .
 ```
 
-This codemod removes the `unstable_` prefix from stabilized API.
+Este codemod remove o prefixo `unstable_` de APIs estabilizadas.
 
-For example:
+Por exemplo:
 
 ```ts
 import { unstable_cacheTag as cacheTag } from 'next/cache'
@@ -150,7 +150,7 @@ import { unstable_cacheTag as cacheTag } from 'next/cache'
 cacheTag()
 ```
 
-Transforms into:
+Transforma em:
 
 ```ts
 import { cacheTag } from 'next/cache'
@@ -158,24 +158,24 @@ import { cacheTag } from 'next/cache'
 cacheTag()
 ```
 
-#### Migrate from deprecated `middleware` convention to `proxy`
+#### Migrar da convenção `middleware` descontinuada para `proxy` \{#migrate-from-deprecated-middleware-convention-to-proxy}
 
-##### `middleware-to-proxy`
+##### `middleware-to-proxy` \{#middleware-to-proxy}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest middleware-to-proxy .
 ```
 
-This codemod migrates projects from using the deprecated `middleware` convention to using the `proxy` convention. It:
+Este codemod migra projetos da convenção `middleware`, descontinuada, para a convenção `proxy`. Ele:
 
-- Renames `middleware.<extension>` to `proxy.<extension>` (e.g. `middleware.ts` to `proxy.ts`)
-- Renames named export `middleware` to `proxy`
-- Renames Next.js config property `experimental.middlewarePrefetch` to `experimental.proxyPrefetch`
-- Renames Next.js config property `experimental.middlewareClientMaxBodySize` to `experimental.proxyClientMaxBodySize`
-- Renames Next.js config property `experimental.externalMiddlewareRewritesResolve` to `experimental.externalProxyRewritesResolve`
-- Renames Next.js config property `skipMiddlewareUrlNormalize` to `skipProxyUrlNormalize`
+- Renomeia `middleware.<extension>` para `proxy.<extension>` (ex.: `middleware.ts` para `proxy.ts`)
+- Renomeia o export nomeado `middleware` para `proxy`
+- Renomeia a propriedade de configuração do Next.js `experimental.middlewarePrefetch` para `experimental.proxyPrefetch`
+- Renomeia a propriedade de configuração do Next.js `experimental.middlewareClientMaxBodySize` para `experimental.proxyClientMaxBodySize`
+- Renomeia a propriedade de configuração do Next.js `experimental.externalMiddlewareRewritesResolve` para `experimental.externalProxyRewritesResolve`
+- Renomeia a propriedade de configuração do Next.js `skipMiddlewareUrlNormalize` para `skipProxyUrlNormalize`
 
-For example:
+Por exemplo:
 
 ```ts filename="middleware.ts"
 import { NextResponse } from 'next/server'
@@ -185,7 +185,7 @@ export function middleware() {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```ts filename="proxy.ts"
 import { NextResponse } from 'next/server'
@@ -195,22 +195,22 @@ export function proxy() {
 }
 ```
 
-#### Migrate from `next lint` to ESLint CLI
+#### Migrar do `next lint` para o CLI do ESLint \{#migrate-from-next-lint-to-eslint-cli}
 
-##### `next-lint-to-eslint-cli`
+##### `next-lint-to-eslint-cli` \{#next-lint-to-eslint-cli}
 
 ```bash filename="Terminal"
 npx @next/codemod@canary next-lint-to-eslint-cli .
 ```
 
-This codemod migrates projects from using `next lint` to using the ESLint CLI with your local ESLint config. It:
+Este codemod migra projetos do `next lint` para o CLI do ESLint, usando a configuração local do ESLint. Ele:
 
-- Creates an `eslint.config.mjs` file with Next.js recommended configurations
-- Updates `package.json` scripts to use `eslint .` instead of `next lint`
-- Adds necessary ESLint dependencies to `package.json`
-- Preserves existing ESLint configurations when found
+- Cria um arquivo `eslint.config.mjs` com as configurações recomendadas do Next.js
+- Atualiza os scripts do `package.json` para usar `eslint .` em vez de `next lint`
+- Adiciona as dependências necessárias do ESLint ao `package.json`
+- Preserva as configurações existentes do ESLint, quando encontradas
 
-For example:
+Por exemplo:
 
 ```json filename="package.json"
 {
@@ -220,7 +220,7 @@ For example:
 }
 ```
 
-Becomes:
+Fica assim:
 
 ```json filename="package.json"
 {
@@ -230,7 +230,7 @@ Becomes:
 }
 ```
 
-And creates:
+E cria:
 
 ```js filename="eslint.config.mjs"
 import { dirname } from 'path'
@@ -260,48 +260,48 @@ const eslintConfig = [
 export default eslintConfig
 ```
 
-### 15.0
+### 15.0 \{#150}
 
-#### Transform App Router Route Segment Config `runtime` value from `experimental-edge` to `edge`
+#### Transformar o valor `runtime` do Route Segment Config do App Router de `experimental-edge` para `edge` \{#transform-app-router-route-segment-config-runtime-value-from-experimental-edge-to-edge}
 
-##### `app-dir-runtime-config-experimental-edge`
+##### `app-dir-runtime-config-experimental-edge` \{#app-dir-runtime-config-experimental-edge}
 
-> **Note**: This codemod is App Router specific.
+> **Nota**: este codemod é específico do App Router.
 
 ```bash filename="Terminal"
 npx @next/codemod@latest app-dir-runtime-config-experimental-edge .
 ```
 
-This codemod transforms [Route Segment Config `runtime`](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/runtime) value `experimental-edge` to `edge`.
+Este codemod transforma o valor `experimental-edge` do [Route Segment Config `runtime`](https://nextjs.org/docs/app/api-reference/file-conventions/route-segment-config/runtime) para `edge`.
 
-For example:
+Por exemplo:
 
 ```ts
 export const runtime = 'experimental-edge'
 ```
 
-Transforms into:
+Transforma em:
 
 ```ts
 export const runtime = 'edge'
 ```
 
-#### Migrate to async Dynamic APIs
+#### Migrar para as Dynamic APIs assíncronas \{#migrate-to-async-dynamic-apis}
 
-APIs that opted into dynamic rendering that previously supported synchronous access are now asynchronous. You can read more about this breaking change in the [upgrade guide](/docs/app/guides/upgrading/version-15).
+As APIs que ativavam a renderização dinâmica e antes aceitavam acesso síncrono agora são assíncronas. Você pode ler mais sobre essa mudança incompatível no [guia de atualização](/docs/app/guides/upgrading/version-15).
 
-##### `next-async-request-api`
+##### `next-async-request-api` \{#next-async-request-api}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest next-async-request-api .
 ```
 
-This codemod will transform dynamic APIs (`cookies()`, `headers()` and `draftMode()` from `next/headers`) that are now asynchronous to be properly awaited or wrapped with `React.use()` if applicable.
-When automatic migration isn't possible, the codemod adds an `@next-codemod-error` comment and may add a temporary `UnsafeUnwrapped*` cast. Complete the migration before removing them. If the suggested change doesn't apply, replace the directive with `@next-codemod-ignore` and explain why.
+Este codemod transforma as Dynamic APIs (`cookies()`, `headers()` e `draftMode()` de `next/headers`), que agora são assíncronas, para que sejam aguardadas corretamente (com `await`) ou envolvidas com `React.use()`, quando aplicável.
+Quando a migração automática não é possível, o codemod adiciona um comentário `@next-codemod-error` e pode adicionar um cast temporário `UnsafeUnwrapped*`. Conclua a migração antes de removê-los. Se a mudança sugerida não se aplicar, substitua a diretiva por `@next-codemod-ignore` e explique o motivo.
 
-See the [Async Request APIs migration guide](/docs/app/guides/upgrading/version-15#async-request-apis-breaking-change) for examples.
+Veja o [guia de migração das Async Request APIs](/docs/app/guides/upgrading/version-15#async-request-apis-breaking-change) com exemplos.
 
-For example:
+Por exemplo:
 
 ```tsx
 import { cookies, headers } from 'next/headers'
@@ -321,7 +321,7 @@ function getHeader() {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```tsx
 import { use } from 'react'
@@ -352,10 +352,10 @@ function getHeader() {
 }
 ```
 
-When we detect property access on the `params` or `searchParams` props in the page / route entries (`page.js`, `layout.js`, `route.js`, or `default.js`) or the `generateMetadata` / `generateViewport` APIs,
-it will attempt to transform the callsite from a sync to an async function, and await the property access. If it can't be made async (such as with a Client Component), it will use `React.use` to unwrap the promise .
+Quando detectamos acesso a propriedades nas props `params` ou `searchParams` nas entradas de página / rota (`page.js`, `layout.js`, `route.js` ou `default.js`) ou nas APIs `generateMetadata` / `generateViewport`,
+ele tenta transformar a chamada de uma função síncrona para assíncrona e aguardar o acesso à propriedade. Se ela não puder ser tornada assíncrona (como em um Client Component), ele usa `React.use` para desembrulhar a promise.
 
-For example:
+Por exemplo:
 
 ```tsx
 // page.tsx
@@ -380,7 +380,7 @@ export function generateMetadata({ params }: { params: { slug: string } }) {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```tsx
 // page.tsx
@@ -406,20 +406,20 @@ export async function generateMetadata(props: {
 }
 ```
 
-> **Good to know:** When this codemod identifies a spot that might require manual intervention, but we aren't able to determine the exact fix, it will add a comment or typecast to the code to inform the user that it needs to be manually updated. These comments are prefixed with **@next/codemod**, and typecasts are prefixed with `UnsafeUnwrapped`.
-> Your build will error until these comments are explicitly removed. [Read more](/docs/messages/sync-dynamic-apis).
+> **Bom saber:** quando este codemod identifica um ponto que pode exigir intervenção manual, mas não consegue determinar a correção exata, ele adiciona um comentário ou um cast ao código para informar que é preciso atualizá-lo manualmente. Esses comentários começam com **@next/codemod**, e os casts começam com `UnsafeUnwrapped`.
+> Seu build vai falhar até que esses comentários sejam removidos explicitamente. [Saiba mais](/docs/messages/sync-dynamic-apis).
 
-#### Replace `geo` and `ip` properties of `NextRequest` with `@vercel/functions`
+#### Substituir as propriedades `geo` e `ip` de `NextRequest` por `@vercel/functions` \{#replace-geo-and-ip-properties-of-nextrequest-with-vercelfunctions}
 
-##### `next-request-geo-ip`
+##### `next-request-geo-ip` \{#next-request-geo-ip}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest next-request-geo-ip .
 ```
 
-This codemod installs `@vercel/functions` and transforms `geo` and `ip` properties of `NextRequest` with corresponding `@vercel/functions` features.
+Este codemod instala `@vercel/functions` e transforma as propriedades `geo` e `ip` de `NextRequest` nos recursos correspondentes de `@vercel/functions`.
 
-For example:
+Por exemplo:
 
 ```ts
 import type { NextRequest } from 'next/server'
@@ -429,7 +429,7 @@ export function GET(req: NextRequest) {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```ts
 import type { NextRequest } from 'next/server'
@@ -441,41 +441,41 @@ export function GET(req: NextRequest) {
 }
 ```
 
-### 14.0
+### 14.0 \{#140}
 
-#### Migrate `ImageResponse` imports
+#### Migrar os imports de `ImageResponse` \{#migrate-imageresponse-imports}
 
-##### `next-og-import`
+##### `next-og-import` \{#next-og-import}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest next-og-import .
 ```
 
-This codemod moves transforms imports from `next/server` to `next/og` for usage of [Dynamic OG Image Generation](/docs/app/getting-started/metadata-and-og-images#generated-open-graph-images).
+Este codemod move os imports de `next/server` para `next/og`, para o uso da [geração dinâmica de imagens OG](/docs/app/getting-started/metadata-and-og-images#generated-open-graph-images).
 
-For example:
+Por exemplo:
 
 ```js
 import { ImageResponse } from 'next/server'
 ```
 
-Transforms into:
+Transforma em:
 
 ```js
 import { ImageResponse } from 'next/og'
 ```
 
-#### Use `viewport` export
+#### Usar o export `viewport` \{#use-viewport-export}
 
-##### `metadata-to-viewport-export`
+##### `metadata-to-viewport-export` \{#metadata-to-viewport-export}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest metadata-to-viewport-export .
 ```
 
-This codemod migrates certain viewport metadata to `viewport` export.
+Este codemod migra certos metadados de viewport para o export `viewport`.
 
-For example:
+Por exemplo:
 
 ```js
 export const metadata = {
@@ -487,7 +487,7 @@ export const metadata = {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```js
 export const metadata = {
@@ -500,43 +500,43 @@ export const viewport = {
 }
 ```
 
-### 13.2
+### 13.2 \{#132}
 
-#### Use Built-in Font
+#### Usar o `next/font` integrado \{#use-built-in-font}
 
-##### `built-in-next-font`
+##### `built-in-next-font` \{#built-in-next-font}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest built-in-next-font .
 ```
 
-This codemod uninstalls the `@next/font` package and transforms `@next/font` imports into the built-in `next/font`.
+Este codemod desinstala o pacote `@next/font` e transforma os imports de `@next/font` na `next/font` integrada.
 
-For example:
+Por exemplo:
 
 ```js
 import { Inter } from '@next/font/google'
 ```
 
-Transforms into:
+Transforma em:
 
 ```js
 import { Inter } from 'next/font/google'
 ```
 
-### 13.0
+### 13.0 \{#130}
 
-#### Rename Next Image Imports
+#### Renomear os imports do Next Image \{#rename-next-image-imports}
 
-##### `next-image-to-legacy-image`
+##### `next-image-to-legacy-image` \{#next-image-to-legacy-image}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest next-image-to-legacy-image .
 ```
 
-Safely renames `next/image` imports in existing Next.js 10, 11, or 12 applications to `next/legacy/image` in Next.js 13. Also renames `next/future/image` to `next/image`.
+Renomeia com segurança os imports de `next/image` em apps existentes do Next.js 10, 11 ou 12 para `next/legacy/image` no Next.js 13. Também renomeia `next/future/image` para `next/image`.
 
-For example:
+Por exemplo:
 
 ```jsx filename="pages/index.js"
 import Image1 from 'next/image'
@@ -552,7 +552,7 @@ export default function Home() {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```jsx filename="pages/index.js"
 // 'next/image' becomes 'next/legacy/image'
@@ -570,25 +570,25 @@ export default function Home() {
 }
 ```
 
-#### Migrate to the New Image Component
+#### Migrar para o novo componente Image \{#migrate-to-the-new-image-component}
 
-##### `next-image-experimental`
+##### `next-image-experimental` \{#next-image-experimental}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest next-image-experimental .
 ```
 
-Dangerously migrates from `next/legacy/image` to the new `next/image` by adding inline styles and removing unused props.
+Migra de forma arriscada de `next/legacy/image` para o novo `next/image`, adicionando estilos inline e removendo props não utilizadas.
 
-- Removes `layout` prop and adds `style`.
-- Removes `objectFit` prop and adds `style`.
-- Removes `objectPosition` prop and adds `style`.
-- Removes `lazyBoundary` prop.
-- Removes `lazyRoot` prop.
+- Remove a prop `layout` e adiciona `style`.
+- Remove a prop `objectFit` e adiciona `style`.
+- Remove a prop `objectPosition` e adiciona `style`.
+- Remove a prop `lazyBoundary`.
+- Remove a prop `lazyRoot`.
 
-#### Remove `<a>` Tags From Link Components
+#### Remover as tags `<a>` dos componentes Link \{#remove-a-tags-from-link-components}
 
-##### `new-link`
+##### `new-link` \{#new-link}
 
 ```bash filename="Terminal"
 npx @next/codemod@latest new-link .
@@ -596,17 +596,17 @@ npx @next/codemod@latest new-link .
 
 <AppOnly>
 
-Remove `<a>` tags inside [Link Components](/docs/app/api-reference/components/link).
+Remove as tags `<a>` dentro dos [componentes Link](/docs/app/api-reference/components/link).
 
 </AppOnly>
 
 <PagesOnly>
 
-Remove `<a>` tags inside [Link Components](/docs/pages/api-reference/components/link).
+Remove as tags `<a>` dentro dos [componentes Link](/docs/pages/api-reference/components/link).
 
 </PagesOnly>
 
-For example:
+Por exemplo:
 
 ```jsx
 <Link href="/about">
@@ -626,33 +626,33 @@ For example:
 </Link>
 ```
 
-### 11
+### 11 \{#11}
 
-#### Migrate from CRA
+#### Migrar do CRA \{#migrate-from-cra}
 
-##### `cra-to-next`
+##### `cra-to-next` \{#cra-to-next}
 
 ```bash filename="Terminal"
 npx @next/codemod cra-to-next
 ```
 
-Migrates a Create React App project to Next.js; creating a Pages Router and necessary config to match behavior. Client-side only rendering is leveraged initially to prevent breaking compatibility due to `window` usage during SSR and can be enabled seamlessly to allow the gradual adoption of Next.js specific features.
+Migra um projeto Create React App para o Next.js, criando um Pages Router e a configuração necessária para manter o mesmo comportamento. A renderização apenas no cliente é usada inicialmente para evitar quebrar a compatibilidade por causa do uso de `window` durante o Server Rendering (SSR), e pode ser ativada sem problemas para permitir a adoção gradual dos recursos específicos do Next.js.
 
-Please share any feedback related to this transform [in this discussion](https://github.com/vercel/next.js/discussions/25858).
+Compartilhe qualquer feedback sobre esta transformação [nesta discussão](https://github.com/vercel/next.js/discussions/25858).
 
-### 10
+### 10 \{#10}
 
-#### Add React imports
+#### Adicionar imports do React \{#add-react-imports}
 
-##### `add-missing-react-import`
+##### `add-missing-react-import` \{#add-missing-react-import}
 
 ```bash filename="Terminal"
 npx @next/codemod add-missing-react-import
 ```
 
-Transforms files that do not import `React` to include the import in order for the new [React JSX transform](https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html) to work.
+Transforma arquivos que não importam `React` para incluir o import, de modo que o novo [React JSX transform](https://reactjs.org/blog/2020/09/22/introducing-the-new-jsx-transform.html) funcione.
 
-For example:
+Por exemplo:
 
 ```jsx filename="my-component.js"
 export default class Home extends React.Component {
@@ -662,7 +662,7 @@ export default class Home extends React.Component {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```jsx filename="my-component.js"
 import React from 'react'
@@ -673,21 +673,21 @@ export default class Home extends React.Component {
 }
 ```
 
-### 9
+### 9 \{#9}
 
-#### Transform Anonymous Components into Named Components
+#### Transformar componentes anônimos em componentes nomeados \{#transform-anonymous-components-into-named-components}
 
-##### `name-default-component`
+##### `name-default-component` \{#name-default-component}
 
 ```bash filename="Terminal"
 npx @next/codemod name-default-component
 ```
 
-**Versions 9 and above.**
+**Versões 9 e superiores.**
 
-Transforms anonymous components into named components to make sure they work with [Fast Refresh](https://nextjs.org/blog/next-9-4#fast-refresh).
+Transforma componentes anônimos em componentes nomeados para garantir que funcionem com o [Fast Refresh](https://nextjs.org/blog/next-9-4#fast-refresh).
 
-For example:
+Por exemplo:
 
 ```jsx filename="my-component.js"
 export default function () {
@@ -695,7 +695,7 @@ export default function () {
 }
 ```
 
-Transforms into:
+Transforma em:
 
 ```jsx filename="my-component.js"
 export default function MyComponent() {
@@ -703,23 +703,23 @@ export default function MyComponent() {
 }
 ```
 
-The component will have a camel-cased name based on the name of the file, and it also works with arrow functions.
+O componente terá um nome em camelCase baseado no nome do arquivo, e também funciona com arrow functions.
 
-### 8
+### 8 \{#8}
 
-> **Note**: Built-in AMP support and this codemod have been removed in Next.js 16.
+> **Nota**: o suporte nativo a AMP e este codemod foram removidos no Next.js 16.
 
-#### Transform AMP HOC into page config
+#### Transformar o HOC de AMP em configuração de página \{#transform-amp-hoc-into-page-config}
 
-##### `withamp-to-config`
+##### `withamp-to-config` \{#withamp-to-config}
 
 ```bash filename="Terminal"
 npx @next/codemod withamp-to-config
 ```
 
-Transforms the `withAmp` HOC into Next.js 9 page configuration.
+Transforma o HOC `withAmp` na configuração de página do Next.js 9.
 
-For example:
+Por exemplo:
 
 ```js
 // Before
@@ -743,19 +743,19 @@ export const config = {
 }
 ```
 
-### 6
+### 6 \{#6}
 
-#### Use `withRouter`
+#### Usar `withRouter` \{#use-withrouter}
 
-##### `url-to-withrouter`
+##### `url-to-withrouter` \{#url-to-withrouter}
 
 ```bash filename="Terminal"
 npx @next/codemod url-to-withrouter
 ```
 
-Transforms the deprecated automatically injected `url` property on top level pages to using `withRouter` and the `router` property it injects. Read more here: [https://nextjs.org/docs/messages/url-deprecated](/docs/messages/url-deprecated)
+Transforma a propriedade `url`, injetada automaticamente e descontinuada, nas páginas de nível superior para o uso de `withRouter` e da propriedade `router` que ele injeta. Saiba mais aqui: [https://nextjs.org/docs/messages/url-deprecated](/docs/messages/url-deprecated)
 
-For example:
+Por exemplo:
 
 ```js filename="From"
 import React from 'react'
@@ -780,4 +780,6 @@ export default withRouter(
 )
 ```
 
-This is one case. All the cases that are transformed (and tested) can be found in the [`__testfixtures__` directory](https://github.com/vercel/next.js/tree/canary/packages/next-codemod/transforms/__testfixtures__/url-to-withrouter).
+Este é um caso. Todos os casos transformados (e testados) podem ser encontrados no [diretório `__testfixtures__`](https://github.com/vercel/next.js/tree/canary/packages/next-codemod/transforms/__testfixtures__/url-to-withrouter).
+
+{/* ia-translate: true */}

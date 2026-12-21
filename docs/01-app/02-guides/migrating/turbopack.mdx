@@ -1,0 +1,381 @@
+---
+title: Migrar do webpack para o Turbopack
+nav_title: Turbopack
+description: Aprenda a atualizar sua configuração legada do Webpack para usar o bundler moderno Turbopack.
+---
+
+O Turbopack é o bundler padrão do `next dev` e do `next build` a partir do Next.js 16. Todos os novos apps vão usar o Turbopack, mas se o seu app existente usa uma configuração personalizada do webpack, este guia vai ajudar você a atualizar seus arquivos de configuração e adotar builds incrementais rápidos e os novos recursos do framework com o Turbopack.
+
+Este guia vale para o Next.js 16 e versões posteriores, tanto com o App Router quanto com o Pages Router. Algumas opções podem exigir versões 16.x mais recentes, conforme indicado abaixo.
+
+## Encontre suas personalizações do webpack \{#find-your-webpack-customizations}
+
+- Verifique o `package.json`, o CI e os comandos de build de deploy em busca de flags `--webpack`, além de scripts auxiliares, como análise de bundle ou geração de assets e declarações.
+- Verifique servidores Node.js ou Express personalizados, se você tiver algum. Opções programáticas como `next({ dev, webpack })` podem selecionar o webpack independentemente das flags da CLI.
+- Leia o callback `webpack()` em `next.config.js`, `next.config.mjs` ou `next.config.ts`. Siga quaisquer helpers ou wrappers de configuração que o adicionem ou modifiquem. Um wrapper pode adicionar um callback do webpack, instalar regras `enforce: 'pre'` ou `'post'`, ou alterar regras e plugins anteriores, mesmo quando o seu objeto de configuração não define nenhum.
+- Para cada personalização, identifique quais imports ou opções de build serão afetados. Registre quaisquer condições baseadas em `dev`, `isServer` ou `nextRuntime`, e verifique como o app usa o módulo ou asset resultante.
+- Registre o comportamento de base com `next dev --webpack` e `next build --webpack`, ou com seus scripts atuais do webpack, antes de editar, para distinguir regressões da migração de problemas que já existiam.
+
+Se `next build` informar que encontrou uma configuração do webpack, inspecione a configuração exportada e os seus wrappers antes de remover o callback.
+
+## Substitua a configuração do webpack \{#replace-webpack-configuration}
+
+O Turbopack consegue executar a maioria dos loaders do webpack por meio de [`turbopack.rules`](/docs/app/api-reference/turbopack#configuration). O comportamento de plugins do webpack muitas vezes pode ser replicado com recursos do Next.js, opções do Turbopack ou uma integração de terceiros atualizada. O Turbopack não tem suporte à API de plugins do webpack.
+
+### Resolução de módulos e loaders \{#module-resolution-and-loaders}
+
+| Configuração do webpack | O que faz | Substituto no Turbopack | Como verificar |
+| --- | --- | --- | --- |
+| `resolve.alias` | Redireciona um especificador de módulo | Use `turbopack.resolveAlias`. Para aliases de código-fonte local, use `paths` em `tsconfig.json` ou `jsconfig.json`. | Verifique correspondências exatas e com curinga. Verifique também os aliases condicionais. Chaves simples do Turbopack correspondem apenas a especificadores exatos, então adicione `'@content/*': './content/*'` ou `'@content/': './content/'` para imports de subcaminhos, e mantenha a chave simples se `'@content'` também for importado. |
+| `resolve.extensions` | Resolve imports sem extensão | Defina `turbopack.resolveExtensions`. | Isso substitui a lista padrão. Mantenha as extensões que você ainda precisa, na ordem de prioridade pretendida. |
+| `resolve.fallback: { fs: false }` | Cria um stub de um módulo exclusivo do Node.js no navegador | Mova a dependência para código exclusivo do servidor. Se uma dependência tiver um caminho de código do navegador não usado, defina `resolveAlias: { fs: { browser: false } }` na 16.4+ ou aponte `browser` para um arquivo de módulo vazio nas versões 16.x anteriores. | Não crie alias de um módulo do Node.js incondicionalmente se o código do servidor ainda precisar dele. Verifique a execução no servidor e a rota do navegador. Um módulo vazio não pode fornecer uma API do Node.js. |
+| `ts-loader`, `swc-loader`, `esbuild-loader`, `cache-loader`, `thread-loader` | Transpila JS/TS ou acelera builds do webpack | Remova os loaders simples de transpilação, cache e threads para arquivos JS/TS padrão e use o compilador e o cache integrados do Next.js. Se o `ts-loader` executar um transformador de AST do TypeScript personalizado, mantenha uma regra com escopo com `transpileOnly: true`, um caminho string absoluto para `getCustomTransformers` e `as: '*.js'`. Manter o `ts-loader@9.x` exige o Next.js 16.4+ para `addBuildDependency`; nas versões 16.x anteriores, use um pequeno loader local que chame `typescript.transpileModule`. Transformadores que dependem de tipos e project references não são cobertos. | Não exclua um transformador personalizado do TypeScript presumindo que a remoção de tipos integrada é equivalente. Verifique a saída transformada e confirme que arquivos `.ts`/`.tsx` comuns continuam no compilador integrado. |
+| `css-loader`, `style-loader`, `MiniCssExtractPlugin` | Carrega, injeta ou extrai CSS comum | Use o CSS global integrado e os imports de `.module.css`. Para CSS Modules com `localIdentName` ou `exportLocalsConvention` personalizados e exigidos por contrato, mantenha um adaptador de loader com escopo. | Verifique o estilo e a ordem da cascata, especialmente se você mudou a nomenclatura ou a ordem dos CSS Modules. Revise as [diferenças conhecidas dos CSS Modules](/docs/app/api-reference/turbopack#unsupported-and-unplanned-features), como `:import`/`:export`, `@value`, `:local`/`:global` isolados e `composes` apontando para `.css`. |
+| `postcss-loader`, Tailwind, Autoprefixer | Processa CSS com PostCSS | Mantenha os plugins em `postcss.config.*` e remova a regra do loader do webpack. | Verifique as opções que eram passadas inline para o loader. |
+| `sass-loader` | Compila Sass ou SCSS | Use o suporte integrado a Sass com o pacote Sass instalado. Mova as opções compatíveis para `sassOptions`. | Remova os prefixos `~` legados nos imports, ou crie o alias `'~*': '*'` em `turbopack.resolveAlias`. Funções JavaScript personalizadas em `sassOptions.functions` não têm suporte. Reescreva helpers puros como regras `@function` do Sass, via `@use` ou `sassOptions.additionalData`. |
+| `babel-loader` | Transforma JavaScript ou TypeScript | Use o compilador integrado para transformações padrão. No Next.js 16+, o Turbopack detecta automaticamente uma configuração do Babel. Mantenha uma regra de loader com escopo se precisar transformar arquivos fora da configuração do Babel detectada. | Confirme que os plugins personalizados ainda são executados onde necessário. A detecção automática do Babel exclui `node_modules` de terceiros, enquanto os pacotes em `transpilePackages` continuam incluídos. Uma regra manual de `babel-loader` emite um aviso, a menos que `experimental.turbopackUseBuiltinBabel` esteja definido como `true` para silenciá-lo, ou como `false` para desativar a detecção automática do Babel. |
+| `@svgr/webpack` | Transforma imports de SVG em componentes React | Reutilize o loader em `turbopack.rules` com `as: '*.js'`. Veja o exemplo abaixo. | Mantenha separados os imports de URL e os imports de componente. Verifique os tipos e os valores em runtime. Se você passar uma função `template` personalizada, mova-a para um wrapper de loader local ou para um arquivo de configuração do SVGR. |
+| `raw-loader`, `asset/source` | Importa o conteúdo de arquivos como string | Defina `type: 'text'` em uma regra do Turbopack (16.4+) ou importe com `with { type: 'text' }` (16.3+). Nas versões 16.x anteriores, ou quando o `require()` do CommonJS espera uma string simples via `esModule: false`, mantenha o `raw-loader` com `as: '*.js'`. Em projetos com `"type": "module"`, use `as: '*.cjs'` para saída em CommonJS. | Confirme que o valor corresponde ao conteúdo bruto esperado. `type: 'text'` é rejeitado pelo schema de configuração antes da 16.4 e retorna `{ default: string }` para `require()` do CommonJS, em vez de uma string simples. |
+| `file-loader`, `asset/resource` | Emite um arquivo e importa sua URL | Defina `type: 'asset'` em uma regra do Turbopack (16.2+). Quando os chamadores já esperam um objeto de imagem estática do Next.js, mantenha o import de imagem integrado. Se o código do servidor retorna uma URL de asset para navegadores e o deploy não serve esse asset publicamente, publique o asset por um caminho público explícito, como `public/`. | Verifique as strings de URL e as requisições de asset tanto dos chamadores do navegador quanto dos do servidor. |
+| `url-loader`, `asset/inline`, inlining automático de `asset` | Gera uma data URL, às vezes com base no tamanho do arquivo | Use uma data URL explícita ou gere um módulo que a exporte quando o inlining for necessário. Use `type: 'asset'` quando uma URL for suficiente. | Verifique a URL gerada e qualquer limite de tamanho para inlining. |
+| `json-loader`, `node-loader` | Importa arquivos JSON ou addons nativos `.node` | Defina `type: 'json'` na 16.4+ para arquivos JSON que não sejam `.json`, ou `type: 'bytes'` na 16.2+ para conteúdos binários em `Uint8Array`. Para addons nativos `.node`, carregue-os a partir de um pacote exclusivo do Node.js listado em [`serverExternalPackages`](/docs/app/api-reference/config/next-config-js/serverExternalPackages), em vez de importar arquivos `.node` diretamente. | Verifique os exports e o carregamento de addons nativos em builds de produção. |
+| `yaml-loader`, `graphql-tag/loader` | Compila documentos em módulos JS | Reutilize o loader em `turbopack.rules` com `as: '*.js'`. | Verifique os exports e quaisquer imports secundários. |
+| `null-loader`, `ignore-loader` | Substitui módulos correspondentes por módulos vazios | Prefira `resolveAlias: { pkg: false }` ou `resolveAlias: { pkg: { browser: false } }` na 16.4+ para stubs baseados em especificador. Para regras de caminho ou de condição, retorne `export {}` de um pequeno adaptador de loader com `as: '*.mjs'`, para que o Turbopack emita um módulo ES vazio sem um export `default` sintético. | Verifique `Object.keys(ns)`, o formato do retorno de `require()`, os efeitos colaterais descartados e se o runtime oposto mantém o módulo original. |
+| `resourceQuery`, `oneOf`, `include`, `exclude` | Define o escopo ou seleciona uma regra de loader | Use globs de caminho e condições de regra. Prefixe globs de diretório com `./` para correspondência relativa ao diretório do projeto. Use `condition.query` para queries de recurso (16.2+). O Turbopack não tem suporte a `oneOf`. Para obter o mesmo comportamento de primeira correspondência, torne as condições das regras mutuamente exclusivas, já que as regras correspondentes são executadas em ordem até que o tipo do módulo seja determinado. | Verifique se o Turbopack executa todas as regras esperadas. Preserve escopo, ordem e comportamento de fallback. Use um `RegExp` em `condition.query` para casar queries com múltiplos parâmetros. |
+| `require.context`, `import.meta.webpackContext`, `ContextReplacementPlugin` | Descobre módulos de um diretório dinamicamente | `require.context` com literais estáticos e regex já funciona no Turbopack, exceto pelo quarto argumento `mode` do webpack. Prefira [`import.meta.glob`](/docs/app/api-reference/turbopack#importmetaglob) na 16.3+, usando `{ eager: true }` para carregamento síncrono. Use um registro de imports gerado com um watcher de desenvolvimento quando a descoberta nativa não estiver disponível ou não puder preservar o contrato, como no `ContextReplacementPlugin` ou em filtragens personalizadas. | Verifique adições, remoções, renomeações, arquivos excluídos e nomes base duplicados nos bundles de servidor e de navegador. |
+| `TsConfigPathsPlugin` | Lê aliases de caminho do TypeScript | Remova o plugin. O Next.js lê `paths` e `baseUrl` automaticamente. | Verifique os imports com alias no app. |
+
+Veja a [referência de configuração do Turbopack](/docs/app/api-reference/config/next-config-js/turbopack) para [condições de regra](/docs/app/api-reference/config/next-config-js/turbopack#advanced-webpack-loader-conditions), [tipos de módulo](/docs/app/api-reference/config/next-config-js/turbopack#module-types), [atributos de import inline](/docs/app/api-reference/config/next-config-js/turbopack#inline-loader-configuration-with-import-attributes) e [compatibilidade da API de loaders](/docs/app/api-reference/config/next-config-js/turbopack#missing-webpack-loader-features).
+
+### Plugins e comportamento de build \{#plugins-and-build-behavior}
+
+| Plugin do webpack | O que faz | Substituto no Turbopack | Como verificar |
+| --- | --- | --- | --- |
+| `DefinePlugin` | Substitui constantes em tempo de compilação | Use [`compiler.define`](/docs/architecture/nextjs-compiler#define-replacing-variables-during-build) para valores literais ou `compiler.defineServer` para literais exclusivos do servidor. Para variáveis de ambiente, use [variáveis de ambiente do Next.js](/docs/app/guides/environment-variables). | Remova os wrappers `JSON.stringify(...)` das strings do `DefinePlugin`, porque o `compiler.define` recebe valores literais, e valores já convertidos em string viram strings entre aspas duplas em runtime. Verifique os valores literais na saída compilada. Confirme que valores exclusivos do servidor não são substituídos no cliente |
+| `EnvironmentPlugin`, `dotenv-webpack` | Carrega ou insere variáveis de ambiente | Use [variáveis de ambiente do Next.js](/docs/app/guides/environment-variables). Defina padrões explicitamente e use `NEXT_PUBLIC_` para valores destinados ao navegador. | Verifique os padrões, as variáveis obrigatórias e se os valores são lidos em tempo de build ou em runtime. |
+| `ProvidePlugin` | Injeta imports para identificadores livres | Adicione imports explícitos onde os identificadores são usados. | Verifique se a dependência é injetada no código do navegador. |
+| `NormalModuleReplacementPlugin` | Redireciona requisições de módulos | Use `turbopack.resolveAlias` para substituições simples de requisições. Mova substituições dependentes de contexto para imports explícitos ou entry points de pacotes, quando possível. | Verifique quais requisições são substituídas, incluindo qualquer comportamento específico do navegador. |
+| `webpack-node-externals` ou entradas de pacotes em `externals` | Deixa uma dependência de fora do bundle do servidor | Use [`serverExternalPackages`](/docs/app/api-reference/config/next-config-js/serverExternalPackages) para pacotes nomeados do servidor Node.js. | Verifique a resolução em runtime no app em produção. |
+| `next-transpile-modules` ou regras de transpilação personalizadas para pacotes de workspace | Transpila e empacota dependências | Use [`transpilePackages`](/docs/app/api-reference/config/next-config-js/transpilePackages). Verifique [`turbopack.root`](/docs/app/api-reference/config/next-config-js/turbopack#root-directory) se os imports forem além da raiz detectada. | Faça o build a partir do mesmo diretório do app e do mesmo layout de workspace usado no CI. |
+| `webpack-bundle-analyzer`, `@next/bundle-analyzer` | Inspeciona o conteúdo e o tamanho dos bundles | Use o [Next.js Bundle Analyzer](/docs/app/guides/package-bundling#nextjs-bundle-analyzer). Use `next analyze` ou `next build --analyze` na versão 16.4 ou mais recente. As versões 16 anteriores expõem `next experimental-analyze`. | Atualize os comandos do CI e confirme que os relatórios são gerados. |
+| Compilação de service worker personalizado ou configuração de `childCompiler` | Empacota um service worker mantido pelo app | Registre o código-fonte com `navigator.serviceWorker.register(new URL('./service-worker.js', import.meta.url), { scope: '/' })`. Se for necessária uma URL fixa como `/sw.js`, gere o script em `public/` e registre a URL em string diretamente. Veja [Migre um service worker](#migrate-a-service-worker). | Verifique a URL do script do worker, os headers de resposta, o escopo efetivo e qualquer registro existente que precise ser atualizado. |
+| `workbox-webpack-plugin` (`GenerateSW`, `InjectManifest`), configurações do `next-pwa` baseadas em Workbox | Gera um worker ou injeta um manifesto de pré-cache | Use o empacotamento nativo de workers para um worker mantido pelo app. Se você depender da geração ou da injeção de manifesto do Workbox, use [uma etapa de build separada do Workbox](https://developer.chrome.com/docs/workbox/precaching-with-workbox) com os assets que ela precisa. | Verifique as URLs e revisões do pré-cache, as navegações offline e o comportamento depois do deploy de um novo build. |
+| `@sentry/webpack-plugin` usado para source maps | Envia source maps para o Sentry | Use [`@sentry/nextjs` e `withSentryConfig`](https://docs.sentry.io/platforms/javascript/guides/nextjs/manual-setup/#add-readable-stack-traces-with-source-maps). O SDK usa o hook de pós-compilação do Next.js por padrão com o Turbopack. | Confirme os logs de upload no CI e os stack traces legíveis do cliente e do servidor em produção. |
+| `SourceMapDevToolPlugin` ou `devtool` para source maps de navegador em produção | Gera source maps do navegador | Use [`productionBrowserSourceMaps`](/docs/app/api-reference/config/next-config-js/productionBrowserSourceMaps) se os maps devem ser servidos publicamente. Para uploads privados, use a integração do seu provedor ou o fluxo abaixo. | Verifique a visibilidade dos maps, a cobertura e se é necessário um upload separado. |
+| `ESLintWebpackPlugin` | Faz lint dos arquivos durante a compilação | Rode a [CLI do ESLint](/docs/app/api-reference/config/eslint) como uma etapa separada no CI ou em um script do package. Rode-a em modo watch com as suas ferramentas de lint atuais se precisar de feedback durante o desenvolvimento. | Confirme que as mesmas regras são aplicadas aos mesmos conjuntos de arquivos. |
+| `ForkTsCheckerWebpackPlugin` | Roda verificações do TypeScript junto com a compilação | Use a [verificação de tipos em produção](/docs/app/api-reference/config/next-config-js/typescript) do Next.js. Se lint ou verificações de tipo rodarem separadamente no CI, mantenha as verificações relevantes por lá. | Verifique se um erro de tipo deliberado faz falhar o comando pretendido. |
+| `@next/mdx` com plugins remark ou rehype importados | Compila MDX e aplica transformações de conteúdo | Mantenha o `@next/mdx` e [configure os plugins pelo nome do pacote](/docs/app/guides/mdx#using-plugins-with-turbopack), usando opções serializáveis. Quando os plugins exigirem funções ou callbacks, substitua a regra `withMDX` desses arquivos por um módulo de loader local que execute a compilação do MDX. | Renderize uma página que exercite cada plugin. Plugins com funções inline podem precisar de uma integração diferente. |
+| `CopyWebpackPlugin` | Copia arquivos independentes para a saída | Coloque os arquivos servidos em URLs fixas do app em [`public/`](/docs/app/api-reference/file-conventions/public-folder), ou copie os arquivos gerados para lá antes do build. | Verifique as URLs em produção e qualquer comportamento de versionamento ou cache que a etapa de cópia fornecia. |
+| `webpack-virtual-modules` | Disponibiliza módulos gerados para imports | Gere os módulos em disco antes de `next dev` ou `next build` quando as entradas estiverem disponíveis desde o início. Gere novamente quando as entradas mudarem em desenvolvimento. | Verifique os imports a partir de um checkout limpo e confirme que as mudanças geradas aparecem durante o desenvolvimento. |
+| Plugins de CSS-in-JS do webpack, como WyW-in-JS ou Linaria | Extrai CSS estático de módulos JS | Procure um adaptador mantido para Next.js e Turbopack, como o `@wyw-in-js/nextjs`, que usa opções distintas do Turbopack, em vez de copiar a configuração do webpack diretamente. | Verifique tanto os nomes de classe gerados quanto os estilos computados reais no navegador, antes e depois das alterações no código-fonte. |
+| `optimization.splitChunks`, minimizadores personalizados | Controla o chunking ou a minificação | Comece com os padrões do Turbopack e meça o comportamento do bundle. Para um problema específico de chunking de JavaScript em produção, veja as [opções experimentais de chunking](/docs/app/api-reference/config/next-config-js/turbopackChunking). | Compare o tamanho por rota e o comportamento de carregamento. Revise consumidores externos que dependem de nomes de arquivo ou limites de chunk específicos. |
+
+## Exemplos \{#examples}
+
+### Migre uma configuração com um loader, um alias e um analisador de bundle \{#migrate-a-config-with-a-loader-an-alias-and-a-bundle-analyzer}
+
+Este app importa `src/home.banner` como string, importa um formatador de título como `app-title` e usa um wrapper de configuração para análise de bundle.
+
+```js filename="next.config.js"
+const path = require('node:path')
+const withBundleAnalyzer = require('@next/bundle-analyzer')({
+  enabled: process.env.ANALYZE === 'true',
+})
+
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  webpack(config) {
+    config.resolve.alias['app-title'] = path.resolve(
+      __dirname,
+      'src/format-title.js'
+    )
+
+    config.module.rules.push({
+      test: /\.banner$/,
+      include: path.resolve(__dirname, 'src'),
+      use: [require.resolve('./loaders/banner-loader.cjs')],
+    })
+
+    return config
+  },
+}
+
+module.exports = withBundleAnalyzer(nextConfig)
+```
+
+O loader personalizado de `.banner` recebe o conteúdo do arquivo, remove os espaços em branco ao redor e retorna um módulo JS com um export padrão. Ele só precisa da fonte passada pelo runner de loaders.
+
+```js filename="loaders/banner-loader.cjs"
+module.exports = function bannerLoader(source) {
+  return `export default ${JSON.stringify(source.trim())}`
+}
+```
+
+Esse loader funciona sem alterações no Turbopack, então não precisa mudar. Para atualizar o resto da configuração, mova o alias para `turbopack.resolveAlias` e registre o loader como uma regra cujo glob corresponda aos mesmos arquivos do `test` e do `include` antigos. Globs de diretório são relativos ao diretório do projeto e começam com `./`, então use `'./src/**/*.banner'`. Adicione `as: '*.js'` para indicar ao Turbopack que trate a saída do loader como JavaScript. Remova o wrapper do analisador e desinstale o `@next/bundle-analyzer`. Quando precisar de um relatório, rode `next analyze` (ou `next experimental-analyze` antes da 16.4). Veja o guia [Next.js Bundle Analyzer](/docs/app/guides/package-bundling#nextjs-bundle-analyzer).
+
+```js filename="next.config.js"
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  turbopack: {
+    resolveAlias: {
+      'app-title': './src/format-title.js',
+    },
+    rules: {
+      './src/**/*.banner': {
+        loaders: [require.resolve('./loaders/banner-loader.cjs')],
+        as: '*.js',
+      },
+    },
+  },
+}
+
+module.exports = nextConfig
+```
+
+Com um arquivo `src/home.banner` contendo `Hello from Next.js`, a página a seguir deve renderizar `HELLO FROM NEXT.JS` com qualquer um dos bundlers.
+
+```js filename="src/format-title.js"
+export default function formatTitle(title) {
+  return title.toUpperCase()
+}
+```
+
+```jsx filename="app/page.js"
+import formatTitle from 'app-title'
+import banner from '../src/home.banner'
+
+export default function Page() {
+  return <h1>{formatTitle(banner)}</h1>
+}
+```
+
+Depois dessas alterações, você pode remover quaisquer flags `--webpack` restantes dos scripts do seu `package.json`. Quando você rodar `next dev` ou `next build`, deve ver `(Turbopack)` no início dos logs.
+
+```bash filename="Terminal"
+> next dev
+
+▲ Next.js 16.5.1 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://192.168.0.11:3000
+✓ Ready in 122ms
+✓ Running next.config.js took 43ms
+- Cache Components enabled
+- Partial Prefetching enabled
+```
+
+### Substitua constantes do `DefinePlugin` por `compiler.define` \{#replace-defineplugin-constants-with-compilerdefine}
+
+O `DefinePlugin` do webpack espera strings contendo expressões JavaScript brutas, então valores string costumam ser envolvidos em `JSON.stringify(...)`. Já o `compiler.define` e o `compiler.defineServer` do Next.js esperam valores literais diretamente, então manter `JSON.stringify(...)` faz as strings receberem aspas duplas silenciosamente em runtime. Valores numéricos e booleanos têm suporte a partir do Next.js 16.2.4, enquanto os schemas de configuração das versões 16.x anteriores aceitam apenas strings.
+
+```js filename="next.config.js (before)"
+module.exports = {
+  webpack(config, { webpack }) {
+    config.plugins.push(
+      new webpack.DefinePlugin({
+        __APP_VERSION__: JSON.stringify('1.4.0'),
+        'process.env.RELEASE_CHANNEL': JSON.stringify('stable'),
+        __MAX_ITEMS__: 25,
+      })
+    )
+    return config
+  },
+}
+```
+
+```js filename="next.config.js (after)"
+module.exports = {
+  compiler: {
+    define: {
+      __APP_VERSION__: '1.4.0',
+      'process.env.RELEASE_CHANNEL': 'stable',
+      __MAX_ITEMS__: 25,
+    },
+  },
+}
+```
+
+Use `compiler.defineServer` para constantes que devem ser substituídas somente em bundles de servidor e de edge. Verifique tanto os valores quanto os tipos JavaScript em runtime, como `typeof __MAX_ITEMS__ === 'number'`, nos consumidores de servidor e de navegador.
+
+### Mova opções de loader não serializáveis para um wrapper local \{#move-non-serializable-loader-options-into-a-local-wrapper}
+
+O Turbopack valida as opções de loader com uma verificação estrita de ida e volta em JSON. Funções, expressões regulares, instâncias de classes ou de plugins, `Date`, `Map`, `Set`, `BigInt` e valores de propriedade `undefined` explícitos falham, inclusive quando estão aninhados em tuplas de opções de plugin, como `['my-plugin', { callback }]`.
+
+Se a ferramenta oferecer suporte a um arquivo de configuração executável ou a uma string de caminho de módulo, como `.svgrrc.js`, `postcss.config.js`, `babel.config.js` ou o caminho de `getCustomTransformers` do `ts-loader`, mova as opções não serializáveis para lá. Caso contrário, passe apenas valores serializáveis a partir de `next.config.*` e construa as opções executáveis dentro de um wrapper de loader `.cjs` local, que delegue ao loader publicado usando o contrato original de opções.
+
+```js filename="next.config.js (before)"
+module.exports = {
+  webpack(config) {
+    config.module.rules.push({
+      test: /\.custom\.js$/,
+      use: [
+        {
+          loader: 'string-replace-loader',
+          options: {
+            search: /__TOKEN_([a-z]+)__/g,
+            replace: (_match, key) => `app:${key.toUpperCase()}`,
+          },
+        },
+      ],
+    })
+    return config
+  },
+}
+```
+
+```js filename="loaders/token-replace-wrapper.cjs"
+const stringReplaceLoader = require('string-replace-loader')
+
+module.exports = function tokenReplaceWrapper(source, map, meta) {
+  const { prefix } = this.getOptions()
+  const context = Object.create(this, {
+    getOptions: {
+      value: () => ({
+        search: /__TOKEN_([a-z]+)__/g,
+        replace: (_match, key) => `${prefix}:${key.toUpperCase()}`,
+      }),
+    },
+  })
+  return stringReplaceLoader.call(context, source, map, meta)
+}
+```
+
+```js filename="next.config.js (after)"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.custom.js': {
+        loaders: [
+          {
+            loader: './loaders/token-replace-wrapper.cjs',
+            options: { prefix: 'app' },
+          },
+        ],
+      },
+    },
+  },
+}
+```
+
+Sobrescrever `getOptions` funciona para loaders que leem opções via `this.getOptions()`, incluindo o `string-replace-loader` 3.x. Loaders mais antigos que leem `this.query` diretamente também precisam ter `query` sobrescrito no contexto delegado. Omita `as: '*.js'` quando a entrada já for JavaScript, para que as regras sensíveis ao nome do arquivo sejam mantidas. Ao delegar para um loader, preserve todo o contrato dele: exporte `module.exports.raw = true` se ele espera um `Buffer` binário, repasse `source`, `map` e `meta`, mantenha callbacks assíncronos e funções pitch quando existirem, e registre quaisquer arquivos auxiliares que o wrapper lê com `this.addDependency(...)`.
+
+### Crie stubs de módulos exclusivos do Node.js no navegador \{#stub-nodejs-only-modules-in-the-browser}
+
+Quando uma dependência referencia um módulo built-in do Node.js, como `fs`, em um caminho de código do navegador não usado, prefira mover a dependência para código exclusivo do servidor. Se precisar manter o stub, use uma entrada condicional de navegador em `turbopack.resolveAlias`, para que o código do servidor continue usando o módulo real do Node.
+
+```js filename="next.config.js"
+module.exports = {
+  turbopack: {
+    resolveAlias: {
+      // Next.js 16.4+: resolves to an empty stub in browser bundles only
+      fs: { browser: false },
+      // On Next.js 16.0–16.3, point to a local empty file instead:
+      // fs: { browser: './lib/empty.js' },
+    },
+  },
+}
+```
+
+### Componentes SVG e imports de URL \{#svg-components-and-url-imports}
+
+Se a sua configuração do webpack usava SVGR para imports comuns de SVG e uma regra de asset para imports `?url`, você pode manter as duas formas de import no Next.js 16.2 ou posterior. Mantenha o `@svgr/webpack` instalado e associe as duas formas de import com condições mutuamente exclusivas. Este exemplo limita as regras a SVGs em `src/icons`, em relação ao diretório do projeto Next.js, usando um `./` inicial porque o glob contém `/`.
+
+```ts filename="next.config.ts"
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  turbopack: {
+    rules: {
+      './src/icons/**/*.svg': [
+        {
+          condition: { query: '?url' },
+          type: 'asset',
+        },
+        {
+          condition: { not: { query: '?url' } },
+          loaders: ['@svgr/webpack'],
+          as: '*.js',
+        },
+      ],
+    },
+  },
+}
+
+export default nextConfig
+```
+
+Com essas regras, `import Logo from './icons/logo.svg'` em um arquivo dentro de `src/` gera um componente React, e `import logoUrl from './icons/logo.svg?url'` gera uma string de URL. A condição de query casa exatamente com `?url`. Se a sua regra anterior também casava com queries de múltiplos parâmetros, você pode preservar esse comportamento com uma expressão regular. Mantenha ou atualize suas declarações de tipo TypeScript para as duas formas de import.
+
+### Migre um service worker \{#migrate-a-service-worker}
+
+O Turbopack no Next.js 16.3 e versões posteriores consegue compilar e empacotar um service worker existente diretamente a partir da sua chamada de registro. Mova o registro para código do lado do cliente e passe um caminho relativo estático em `new URL(..., import.meta.url)`. Este exemplo assume que o app é servido na raiz da origem e que o código-fonte do worker fica ao lado do módulo de registro:
+
+```js filename="app/register-service-worker.js"
+export async function registerServiceWorker() {
+  return navigator.serviceWorker.register(
+    new URL('./service-worker.js', import.meta.url),
+    { scope: '/' }
+  )
+}
+```
+
+Chame `registerServiceWorker()` no navegador. Se o app usar um `basePath`, o Turbopack prefixa automaticamente o `scope` com o `basePath`, então mantenha `scope: '/'` para a raiz do app ou um caminho relativo ao app, como `'/shop/'`, em vez de repetir o `basePath`. O Turbopack emite o worker compilado em `/_next/static/service-worker/` com um nome de arquivo derivado do escopo, e o Next.js adiciona automaticamente o header `Service-Worker-Allowed`. Se você serve assets estáticos por uma hospedagem ou CDN personalizada, confirme que a resposta do deploy preserva o `Service-Worker-Allowed`. Como o empacotamento nativo reescreve `new URL(...)` para uma URL gerada, apps que exigem uma URL fixa, como `/sw.js`, devem gerar o script em [`public/`](/docs/app/api-reference/file-conventions/public-folder) e registrar a URL em string diretamente com `navigator.serviceWorker.register('/sw.js')`. Arquivos em `public/` também são servidos sob o `basePath`, então um `/sw.js` na raiz da origem exige roteamento ou hospedagem separados. Veja o [guia de Progressive Web Apps](/docs/app/guides/progressive-web-apps) para os detalhes completos da configuração.
+
+Se o seu plugin do webpack gerava o worker ou inseria um manifesto de pré-cache, mantenha esse comportamento no worker ou em uma etapa de geração separada. Com o Workbox, execute `generateSW` ou `injectManifest` sobre os arquivos que o app em produção vai servir. Se o manifesto incluir assets de build com hash, gere-o depois que esses assets existirem e publique o worker resultante na URL de registro.
+
+Verifique o script e o escopo do worker em produção usando as ferramentas de service worker do navegador. Se o app fizer pré-cache de assets, teste uma primeira visita, a navegação offline e uma atualização a partir do deploy anterior.
+
+### Mantenha os uploads de source maps no build de produção \{#keep-source-map-uploads-in-the-production-build}
+
+Alguns serviços de monitoramento de terceiros já oferecem integrações com o Turbopack. Verifique a documentação do seu provedor antes de continuar.
+
+Para um uploader personalizado, use [`compiler.runAfterProductionCompile`](/docs/architecture/nextjs-compiler#runafterproductioncompile) se você só precisar das saídas da compilação. Execute seu uploader depois do `next build` se ele só deve rodar após um build bem-sucedido ou depender de saídas posteriores. O fluxo de upload precisa tanto dos maps quanto dos identificadores de build ou de debug, habilitados por `turbopack.debugIds: true`, que o seu provedor usa para associá-los ao código em produção.
+
+Verifique se um erro de teste no deploy resolve para o arquivo e a linha de código-fonte esperados no seu provedor. Se os maps forem destinados a upload privado, verifique também que eles não estão presentes nos assets públicos em produção. `productionBrowserSourceMaps` ativa a publicação pública dos maps de navegador de produção.
+
+## Loaders personalizados do webpack \{#custom-webpack-loaders}
+
+Leia a implementação do loader e seus pontos de chamada. Se o loader transforma um arquivo-fonte em um módulo e usa APIs de loader com suporte, tente reutilizá-lo em `turbopack.rules`. Referencie um loader local com `require.resolve('./path/to/loader.cjs')` em uma configuração CommonJS. Mantenha as opções serializáveis, preserve a cadeia de loaders e declare o resultado com `as` ou, para tipos de módulo com suporte no Next.js 16.2+, com `type`:
+
+- **`as: '*.js'`** renomeia a saída e executa novamente as regras JS correspondentes quando o caminho muda. Em um projeto com `"type": "module"` no `package.json`, loaders que emitem CommonJS via `module.exports` devem usar **`as: '*.cjs'`**, para que o Turbopack não trate a saída como ESM e falhe com erros de export padrão ausente.
+- **Omita `as`** quando o arquivo já é JavaScript ou TypeScript e um loader depende do nome original do arquivo, como anotações de nome de arquivo JSX.
+- **`type: 'ecmascript'`** seleciona JavaScript diretamente na 16.2+, sem executar novamente as regras seguintes. Não combine `as` e `type` na mesma regra.
+- **Atributos de import inline** podem substituir regras globais quando só alguns imports precisam de tratamento especial. Use `with { turbopackLoader: '...', turbopackAs: '*.js' }` na 16.2+ para executar um loader por import, ou `with { turbopackModuleType: 'text' }` / `with { turbopackAs: '*.js' }` isolados na 16.6+ para sobrescrever um único import sem um loader. `turbopackModuleType` isolado ignora os `turbopack.rules` configurados e o tratamento integrado para esse import.
+
+Limite cada regra de loader ao menor conjunto de arquivos de que ela precisa. Loaders do webpack custam muito mais por arquivo no Turbopack do que no webpack, inclusive loaders que inspecionam um arquivo e o retornam sem alterações. Uma regra ampla que encerra cedo é barata no webpack, mas pode deixar os builds do Turbopack visivelmente mais lentos. Use um glob estreito e uma [`condition`](/docs/app/api-reference/config/next-config-js/turbopack#advanced-webpack-loader-conditions), que normalmente inclui `{ not: 'foreign' }` para pular `node_modules`:
+
+```js filename="next.config.js"
+module.exports = {
+  turbopack: {
+    rules: {
+      '*.md': {
+        condition: { not: 'foreign' },
+        loaders: [require.resolve('./loaders/markdown-loader.cjs')],
+        as: '*.js',
+      },
+    },
+  },
+}
+```
+
+Verifique as dependências que o loader lê e o que acontece quando esses arquivos mudam em desenvolvimento. Rastreamento de dependências e atualização da execução são coisas separadas: chamar `this.addDependency(file)` dispara uma recompilação quando um arquivo de configuração ou helper muda, mas se o wrapper fizer `require()` desse helper, o cache de módulos do Node continuará retornando o módulo desatualizado, a menos que você o limpe ou ignore nas execuções seguintes. Se ele chamar `this.emitFile` ou `this.loadModule`, avalie se o trabalho pode migrar para uma etapa de pré-build que gere os arquivos que o app importa. Se ele chamar `this.importModule` com opções ou usar `this.fs`, verifique o [subconjunto com suporte](/docs/app/api-reference/config/next-config-js/turbopack#missing-webpack-loader-features) para a versão instalada. O suporte a `this.fs.stat` e a `utils` de loader foi adicionado na 16.5.
+
+## Plugins personalizados do webpack \{#custom-webpack-plugins}
+
+Embora o Turbopack não tenha suporte à API de plugins do webpack, a maioria dos casos de uso de plugins pode ser coberta de outras formas. Leia o método `apply(compiler)` do plugin e rastreie os hooks que ele registra. Registre o que o plugin lê, o que produz e quando o app ou o deploy precisa do resultado.
+
+- **Transformação por arquivo.** Use um loader com suporte quando a transformação puder rodar de forma independente para cada arquivo-fonte.
+- **Módulos ou arquivos estáticos gerados.** Gere-os antes de `next dev` e `next build` se as entradas estiverem disponíveis desde o início. Se as entradas puderem mudar em desenvolvimento, rode um watcher ou regenere quando houver alteração.
+- **Entry points ou saídas auxiliares.** Para scripts independentes de navegador, remotes de Module Federation ou outros artefatos de build que não alteram o próprio grafo de módulos do Next.js, mantenha uma etapa de build e de watch separada, conectada aos seus scripts de `dev`, `build` e CI. Seja explícito quando uma etapa auxiliar continuar no webpack: mover o próprio Next.js para o Turbopack mantendo um build separado do webpack para artefatos auxiliares é um fluxo de toolchain híbrido, não suporte nativo a plugins do Turbopack.
+- **Relatórios ou processamento de saída.** Para trabalho que só precisa de artefatos compilados, considere [`compiler.runAfterProductionCompile`](/docs/architecture/nextjs-compiler#runafterproductioncompile) ou um script depois do `next build`. O hook do compilador roda antes de a verificação de tipos e a geração estática de páginas terminarem. Use um script pós-build quando a tarefa precisar aguardar um build bem-sucedido ou precisar dessas saídas posteriores.
+- **Alterações no grafo de módulos ou nos chunks.** Procure uma integração com suporte ou um recurso do Next.js que forneça o comportamento necessário. Se não for possível, considere outra abordagem que funcione com ES Modules padrão ou com as extensões com suporte do Turbopack.
+
+## Verifique a migração \{#verify-the-migration}
+
+Um build que passa, por si só, não prova paridade em runtime. Antes de remover as ferramentas antigas do webpack, verifique o app de ponta a ponta:
+
+1. **Confirme que o Turbopack rodou em todos os modos.** Procure por `(Turbopack)` nos logs de `next dev` e de `next build`, e verifique se qualquer servidor personalizado ou script auxiliar, como `analyze`, geradores e verificações de tipo, funciona sem voltar ao webpack.
+2. **Teste consumidores reais, não apenas o sucesso do build.** Inspecione o HTML renderizado, a hydration no navegador, os estilos CSS computados, os assets binários e de imagem decodificados e as respostas HTTP reais das URLs de assets servidos, incluindo `basePath` e `assetPrefix`. Se o seu app mistura ESM e CommonJS, verifique os formatos de `require()` diretos, além dos `import` ESM.
+3. **Teste edições ao vivo em desenvolvimento.** Modifique arquivos-fonte, configurações de loader, fragmentos e includes importados e helpers de wrapper locais enquanto o `next dev` estiver rodando, para confirmar que as mudanças se propagam sem caches desatualizados ou reinícios inesperados. Teste erros de entrada inválida e a recuperação, quando isso for relevante.
+4. **Teste o artefato de deploy empacotado.** Se você usa [`output: 'standalone'`](/docs/app/api-reference/config/next-config-js/output#automatically-copying-traced-files) ou um montador de release personalizado, rode o artefato montado em um ambiente isolado onde o checkout original do código-fonte não esteja acessível, para confirmar que assets de runtime rastreados, addons nativos e workers não voltam a caminhos de build.
+
+{/* ia-translate: true */}

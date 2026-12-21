@@ -70,9 +70,11 @@ Na configuração "Next.js: debug full stack", `serverReadyAction.action` especi
 
 Se você [mudar a porta](/docs/pages/api-reference/cli/next#next-dev-options) em que seu app inicia, substitua o `3000` em `http://localhost:3000` pela porta que você está usando.
 
-Se você executa o Next.js a partir de um diretório diferente da raiz (por exemplo, usando o Turborepo), precisa adicionar `cwd` às tarefas de depuração do servidor e do full stack. Por exemplo, `"cwd": "${workspaceFolder}/apps/web"`.
+Se você executa o Next.js a partir de um subdiretório (por exemplo, usando o Turborepo), defina `cwd` nas configurações de servidor e de full stack como o diretório do seu app, como `"${workspaceFolder}/apps/web"`. Na configuração de full stack, defina `serverReadyAction.webRoot` como o diretório do app e atualize `program` se o executável do Next.js estiver instalado em outro caminho.
 
 Agora, vá para o painel Debug (`Ctrl+Shift+D` no Windows/Linux, `⇧+⌘+D` no macOS), selecione uma configuração de launch e pressione `F5` ou selecione **Debug: Start Debugging** na Paleta de comandos para iniciar a sessão de depuração.
+
+Breakpoints no servidor podem aparecer como não vinculados até que o Next.js compile e carregue a rota. Faça a requisição da página ou do endpoint que executa o código para vinculá-los.
 
 ## Usando o depurador no Jetbrains WebStorm \{#using-the-debugger-in-jetbrains-webstorm}
 
@@ -159,6 +161,8 @@ No Firefox:
 A depuração do código do servidor funciona de forma semelhante à depuração do cliente. Ao buscar arquivos (`Ctrl+P`/`⌘+P`), seus arquivos de código-fonte terão caminhos começando com `webpack://{application-name}/./` (onde `{application-name}` será substituído pelo nome do seu app, de acordo com o arquivo `package.json`).
 
 Para usar `--inspect-brk` ou `--inspect-wait`, é preciso especificar o `NODE_OPTIONS`. Por exemplo: `NODE_OPTIONS=--inspect-brk next dev`.
+
+Para conectar o depurador de um editor a um dev server em execução, use a **Debugger port** exibida na inicialização. Por padrão, ela é `9229` com `next dev --inspect`, ou `9230` quando o processo da CLI é iniciado com o inspector (por exemplo, pelo `NODE_OPTIONS`), já que o processo da CLI usa a `9229`.
 
 ### Inspecionando erros do servidor com as DevTools do navegador \{#inspect-server-errors-with-browser-devtools}
 

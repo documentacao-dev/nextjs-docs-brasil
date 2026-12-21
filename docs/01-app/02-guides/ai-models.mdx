@@ -1,0 +1,138 @@
+---
+title: Como chamar modelos de IA no seu app Next.js
+nav_title: Modelos de IA
+description: Crie um endpoint de IA com streaming em um Route Handler do Next.js usando o AI SDK e depois conecte e teste modelos com o AI Gateway ou outro provedor.
+related:
+  links:
+    - app/getting-started/route-handlers
+    - app/guides/streaming
+    - app/guides/environment-variables
+---
+
+Use um [Route Handler](/docs/app/getting-started/route-handlers) para chamar um modelo de linguagem a partir de um endpoint no servidor e enviar a resposta em streaming conforme o texto é gerado. Manter as chamadas ao modelo no servidor protege suas credenciais e funciona em qualquer host que dê suporte a [streaming no Next.js](/docs/app/guides/streaming#streaming-in-route-handlers).
+
+Este guia usa o [AI SDK](https://ai-sdk.dev), um toolkit open-source em TypeScript criado pela equipe por trás do Next.js e um dos pacotes mais usados para criar apps de IA. Ele oferece uma API unificada para gerar e fazer streaming de texto, saídas estruturadas, chamadas de ferramentas e interfaces de chat entre provedores de modelos.
+
+## Instalar o AI SDK \{#install-the-ai-sdk}
+
+Instale o pacote `ai` no seu projeto Next.js. O AI SDK 7 requer Node.js 22 ou superior.
+
+```bash
+npm install ai@7
+```
+
+## Enviar uma resposta em streaming de um Route Handler \{#stream-a-response-from-a-route-handler}
+
+Crie um endpoint em `/api/generate` que aceita um prompt e retorna um stream de texto simples usando `streamText`.
+
+```ts filename="app/api/generate/route.ts" switcher
+import { createTextStreamResponse, streamText, toTextStream } from 'ai'
+
+export async function POST(request: Request) {
+  const body = await request.json().catch(() => null)
+  const prompt = body?.prompt
+
+  if (typeof prompt !== 'string' || !prompt.trim()) {
+    return Response.json({ error: 'A prompt is required' }, { status: 400 })
+  }
+
+  const result = streamText({
+    model: 'anthropic/claude-sonnet-5',
+    prompt,
+  })
+
+  return createTextStreamResponse({
+    stream: toTextStream({ stream: result.stream }),
+  })
+}
+```
+
+```js filename="app/api/generate/route.js" switcher
+import { createTextStreamResponse, streamText, toTextStream } from 'ai'
+
+export async function POST(request) {
+  const body = await request.json().catch(() => null)
+  const prompt = body?.prompt
+
+  if (typeof prompt !== 'string' || !prompt.trim()) {
+    return Response.json({ error: 'A prompt is required' }, { status: 400 })
+  }
+
+  const result = streamText({
+    model: 'anthropic/claude-sonnet-5',
+    prompt,
+  })
+
+  return createTextStreamResponse({
+    stream: toTextStream({ stream: result.stream }),
+  })
+}
+```
+
+## Conectar um modelo e testar seu endpoint \{#connect-a-model-and-test-your-endpoint}
+
+Para executar o Route Handler, o AI SDK precisa de credenciais para chamar um modelo. O AI SDK dá suporte a provedores oficiais, provedores compatíveis com a OpenAI e provedores da comunidade. Veja [AI SDK Providers](https://ai-sdk.dev/providers/ai-sdk-providers) ou [Choosing a Provider](https://ai-sdk.dev/docs/getting-started/choosing-a-provider) se quiser se conectar diretamente a um pacote de provedor dedicado ou a um modelo hospedado por conta própria.
+
+Quando você passa uma string `'provider/model'`, como mostrado acima, o AI SDK usa o [Vercel AI Gateway](https://vercel.com/docs/ai-gateway) por padrão. O AI Gateway vem embutido no pacote `ai` e permite chamar modelos de vários provedores por um único endpoint, sem instalar SDKs de provedores separados nem gerenciar várias chaves de API.
+
+### Configurar o AI Gateway \{#set-up-ai-gateway}
+
+Requisições de modelo pelo AI Gateway são cobradas e exigem créditos disponíveis ou um método de cobrança na sua conta da Vercel.
+
+- **Na Vercel**, o AI SDK usa automaticamente o token OpenID Connect (OIDC) de curta duração do seu deployment quando `AI_GATEWAY_API_KEY` não está definida.
+- **Para desenvolvimento local com um projeto da Vercel**, use a Vercel CLI para vincular seu projeto e baixar as variáveis de ambiente de desenvolvimento, incluindo `VERCEL_OIDC_TOKEN`, para `.env.local`:
+
+  ```bash
+  vercel link
+  vercel env pull .env.local
+  ```
+
+  Os tokens OIDC locais expiram após 12 horas. Execute `vercel env pull .env.local` de novo e reinicie o dev server para atualizar o token. Se `AI_GATEWAY_API_KEY` também estiver presente no seu ambiente local, o AI SDK usa essa chave em vez do OIDC.
+
+- **Em outro host ou em um projeto local não vinculado**, autentique com uma [chave de API do AI Gateway](https://vercel.com/docs/ai-gateway/authentication-and-byok/api-keys) definindo a variável de ambiente `AI_GATEWAY_API_KEY` no servidor.
+
+### Enviar uma requisição de teste \{#send-a-test-request}
+
+Inicie o dev server com `npm run dev` e, em outro terminal, envie uma requisição:
+
+```bash
+curl -N http://localhost:3000/api/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt":"Explain what a Next.js Route Handler does in one sentence."}'
+```
+
+A resposta é impressa como texto simples. A flag `-N` desativa o buffer de saída do curl, para que o texto apareça conforme chega.
+
+No dashboard da Vercel, você pode verificar qual modelo e provedor atendeu cada requisição, quantos tokens foram usados e quanto custou nos [AI Gateway Logs](https://vercel.com/docs/ai-gateway/observability-and-spend/logs).
+
+> **Aviso:** Não faça deploy de um endpoint público sem autenticação na frente de um modelo cobrado. Antes de expor este Route Handler a usuários, adicione [autenticação](/docs/app/guides/authentication) e [limitação de taxa](/docs/app/guides/backend-for-frontend#rate-limiting) para controlar quem pode chamá-lo e com que frequência.
+
+## Testar outro modelo \{#try-another-model}
+
+Com o AI Gateway, você pode comparar respostas para o mesmo prompt trocando `model` por `'google/gemini-3.5-flash'` e repetindo a requisição. O endpoint, o SDK e as credenciais continuam os mesmos. Você também pode usar IDs de modelos diferentes para tarefas diferentes no mesmo app. Confira quais recursos cada modelo oferece no [catálogo de modelos](https://vercel.com/ai-gateway/models).
+
+## Adicionar um modelo de fallback \{#add-a-fallback-model}
+
+Se uma requisição deve usar outro modelo quando o modelo principal estiver indisponível, liste os modelos de backup em `providerOptions.gateway.models`. Escolha backups que tenham suporte aos recursos que sua requisição usa, como chamadas de ferramentas ou saída estruturada.
+
+```ts filename="app/api/generate/route.ts"
+const result = streamText({
+  model: 'anthropic/claude-sonnet-5',
+  prompt,
+  providerOptions: {
+    gateway: {
+      models: ['google/gemini-3.5-flash'],
+    },
+  },
+})
+```
+
+O AI Gateway tenta primeiro o modelo principal e, se ele falhar, tenta cada modelo de backup em ordem. Veja [fallbacks de modelo](https://vercel.com/docs/ai-gateway/models-and-providers/model-fallbacks).
+
+## Próximos passos \{#next-steps}
+
+- **Crie uma interface de chat.** Use o UI message stream e o hook `useChat` do AI SDK para gerenciar o histórico da conversa e tratar partes como chamadas de ferramentas. Veja o [guia do AI SDK com App Router](https://ai-sdk.dev/docs/getting-started/nextjs-app-router) ou o [template Chatbot do Next.js](https://github.com/vercel/chatbot).
+- **Explore o AI SDK.** Saiba mais sobre saídas estruturadas, chamadas de ferramentas e agentes na [documentação do AI SDK](https://ai-sdk.dev/docs/introduction).
+- **Conecte um SDK existente.** O AI Gateway também aceita SDKs de provedores compatíveis pelos seus endpoints de API. Veja [SDKs e APIs compatíveis](https://vercel.com/docs/ai-gateway/sdks-and-apis).
+
+{/* ia-translate: true */}

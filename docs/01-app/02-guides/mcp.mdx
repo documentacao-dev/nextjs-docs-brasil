@@ -51,8 +51,8 @@ O `next-devtools-mcp` conecta seu cliente de agente ao dev server do Next.js. El
 
 Por meio do `nextjs_call`, os agentes podem usar as ferramentas que o dev server do Next.js expõe em `/_next/mcp`:
 
-- **`get_errors`**: Lê os erros exibidos no overlay de desenvolvimento do Next.js para as páginas abertas, como um erro de sintaxe em JSX ou um componente que lança erro durante a renderização. Avisos de configuração, incluindo opções obsoletas e configurações incompatíveis, ficam disponíveis mesmo quando nenhum navegador está conectado.
-- **`get_logs`**: Obtém o caminho do arquivo de log de desenvolvimento, que contém os logs do console do navegador e a saída do servidor.
+- **`get_errors`**: Obtém os erros de build das rotas compiladas até agora, até 20 erros de servidor com suas rotas desde a última mudança de código ou reinício do servidor, e os avisos do carregamento do `next.config`. Inclui os erros do overlay de desenvolvimento das páginas abertas em um navegador. Para verificar problemas de compilação em todo o app com o Turbopack, use `get_compilation_issues`.
+- **`get_logs`**: Obtém o caminho do [arquivo de log de desenvolvimento](#development-log-file), que contém os logs do console do navegador e a saída do servidor.
 - **`get_page_metadata`**: Obtém metadados de runtime sobre o que contribui para a renderização da página atual. Exige que a página esteja aberta em um navegador.
 - **`get_project_metadata`**: Obtém o caminho do projeto e a URL do dev server.
 - **`get_routes`**: Obtém todas as rotas que se tornarão pontos de entrada, varrendo o sistema de arquivos. Retorna as rotas agrupadas por tipo de router (`appRouter`, `pagesRouter`). Segmentos dinâmicos aparecem como padrões `[param]` ou `[...slug]`.
@@ -62,6 +62,21 @@ Por meio do `nextjs_call`, os agentes podem usar as ferramentas que o dev server
 - **`get_request_insights`**: Obtém as linhas do tempo de requisições recentes do App Router, os fetches do servidor e o comportamento do cache capturados pelo gravador de spans local. Exige `experimental.requestInsights`.
 
 Com as ferramentas de compilação, os agentes podem verificar se o código compila no dev server em execução, em vez de rodar `next build` enquanto ainda estão editando.
+
+### Arquivo de log de desenvolvimento \{#development-log-file}
+
+Enquanto o endpoint do MCP estiver habilitado (o padrão), o dev server grava os logs do console do navegador e a saída do servidor em `.next/dev/logs/next-development.log`. Nenhum arquivo é gravado quando `experimental.mcpServer` está definido como `false`.
+
+O arquivo usa o formato JSON Lines: cada linha é um objeto JSON com estes campos:
+
+- **`timestamp`** registra o horário estimado da entrada de log em ISO 8601 UTC. Ele combina o horário de inicialização do servidor com o tempo decorrido medido por um relógio monotônico. Não reflete ajustes posteriores do relógio do sistema e pode ficar atrasado após a retomada em sistemas nos quais o relógio monotônico pausa durante a suspensão.
+- **`source`**: `"Server"` ou `"Browser"`.
+- **`level`**: o nível do log, por exemplo `"LOG"`, `"WARN"` ou `"ERROR"`.
+- **`message`**: a mensagem registrada.
+
+```txt filename=".next/dev/logs/next-development.log"
+{"timestamp":"2026-12-18T14:06:35.822Z","source":"Browser","level":"WARN","message":"Missing prop: title"}
+```
 
 ## Fluxo de trabalho de desenvolvimento \{#development-workflow}
 
@@ -85,7 +100,7 @@ bun dev
 
 2. Seu agente de código se conecta à instância do Next.js em execução por meio do `next-devtools-mcp`.
 
-3. Abra no navegador as páginas em que você está trabalhando. Ferramentas como `get_errors` e `get_page_metadata` leem das sessões ativas do navegador.
+3. Abra no navegador as páginas em que você está trabalhando. `get_page_metadata` e os erros do overlay de desenvolvimento em `get_errors` precisam de uma página aberta no navegador.
 
 4. Pergunte ao seu agente sobre o app em execução, como nos exemplos abaixo.
 

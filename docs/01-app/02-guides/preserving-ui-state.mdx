@@ -16,7 +16,7 @@ Antes do Cache Components, preservar o estado no nível da página entre navega�
 
 Em vez de desmontar as páginas durante a navegação, o Next.js as oculta usando o componente [`<Activity>`](https://react.dev/reference/react/Activity) do React. O Activity mantém o DOM no documento (oculto com `display: none`), então tanto o estado do React quanto o estado do DOM são preservados: rascunhos de formulários, posições de rolagem, elementos `<details>` expandidos, progresso de reprodução de vídeo e muito mais.
 
-O Next.js preserva até 3 rotas. Além desse limite, a rota mais antiga é removida e será renderizada novamente do zero.
+O Next.js usa heurísticas para manter algumas rotas visitadas recentemente com o valor `"hidden"`, enquanto rotas mais antigas são removidas do DOM para evitar crescimento excessivo e são renderizadas novamente do zero em visitas futuras. Escreva os componentes de forma que lidem com ser ocultados, reexibidos e desmontados, em vez de depender de um número específico de rotas preservadas.
 
 > **Bom saber:** use [`useRouter().bfcacheId`](/docs/app/api-reference/functions/use-router#bfcacheid) como uma [`key` do React](https://react.dev/learn/preserving-and-resetting-state#option-2-resetting-state-with-a-key): um único `<Fragment key={bfcacheId}>` redefine uma subárvore inteira em navegações de push ou replace (incluindo cliques em `<Link>` e chamadas de `router.push` / `router.replace`), enquanto ainda restaura o estado ao voltar ou avançar pelo navegador. O `bfcacheId` é principalmente uma ferramenta de migração. Para código novo, prefira os resets específicos de cada padrão abaixo.
 

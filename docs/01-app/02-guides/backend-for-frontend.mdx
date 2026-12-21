@@ -1,19 +1,19 @@
 ---
-title: How to use Next.js as a backend for your frontend
+title: Como usar o Next.js como backend para o seu frontend
 nav_title: Backend for Frontend
-description: Learn how to use Next.js as a backend framework
+description: Aprenda a usar o Next.js como um framework de backend
 related:
-  title: API Reference
-  description: Learn more about Route Handlers, Proxy, and Rewrites
+  title: Referência da API
+  description: Saiba mais sobre Route Handlers, proxy e rewrites
   links:
     - app/api-reference/file-conventions/route
     - app/api-reference/file-conventions/proxy
     - app/api-reference/config/next-config-js/rewrites
 ---
 
-Next.js supports the "Backend for Frontend" pattern. This lets you create public endpoints to handle HTTP requests and return any content type—not just HTML. You can also access data sources and perform side effects like updating remote data.
+O Next.js permite usar o padrão "Backend for Frontend". Com ele, você cria endpoints públicos para processar requisições HTTP e retornar qualquer tipo de conteúdo, não apenas HTML. Você também pode acessar fontes de dados e executar efeitos colaterais, como atualizar dados remotos.
 
-If you are starting a new project, using `create-next-app` with the `--api` flag automatically includes an example `route.ts` in your new project's `app/` folder, demonstrating how to create an API endpoint.
+Se você está começando um projeto novo, usar o `create-next-app` com a flag `--api` inclui automaticamente um `route.ts` de exemplo na pasta `app/` do seu projeto, que mostra como criar um endpoint de API.
 
 ```bash package="pnpm"
 pnpm create next-app --api
@@ -31,23 +31,23 @@ yarn create next-app --api
 bun create next-app --api
 ```
 
-> **Good to know**: Next.js backend capabilities are not a full backend replacement. They serve as an API layer that:
+> **Bom saber**: os recursos de backend do Next.js não substituem um backend completo. Eles funcionam como uma camada de API que:
 >
-> - is publicly reachable
-> - handles any HTTP request
-> - can return any content type
+> - é acessível publicamente
+> - processa qualquer requisição HTTP
+> - pode retornar qualquer tipo de conteúdo
 
-To implement this pattern, use:
+Para implementar esse padrão, use:
 
 - [Route Handlers](/docs/app/api-reference/file-conventions/route)
 - [`proxy`](/docs/app/api-reference/file-conventions/proxy)
-- In Pages Router, [API Routes](/docs/pages/building-your-application/routing/api-routes)
+- No Pages Router, [API Routes](/docs/pages/building-your-application/routing/api-routes)
 
-## Public Endpoints
+## Endpoints públicos \{#public-endpoints}
 
-Route Handlers are public HTTP endpoints. Any client can access them.
+Route Handlers são endpoints HTTP públicos. Qualquer cliente pode acessá-los.
 
-Create a Route Handler using the `route.ts` or `route.js` file convention:
+Crie um Route Handler usando a convenção de arquivo `route.ts` ou `route.js`:
 
 ```ts filename="/app/api/route.ts" switcher
 export function GET(request: Request) {}
@@ -57,9 +57,9 @@ export function GET(request: Request) {}
 export function GET(request) {}
 ```
 
-This handles `GET` requests sent to `/api`.
+Isso processa requisições `GET` enviadas para `/api`.
 
-Use `try/catch` blocks for operations that may throw an exception:
+Use blocos `try/catch` para operações que podem lançar uma exceção:
 
 ```ts filename="/app/api/route.ts" switcher
 import { submit } from '@/lib/submit'
@@ -93,29 +93,29 @@ export async function POST(request) {
 }
 ```
 
-Avoid exposing sensitive information in error messages sent to the client.
+Evite expor informações sensíveis em mensagens de erro enviadas ao cliente.
 
-To restrict access, implement authentication and authorization. See [Authentication](/docs/app/guides/authentication).
+Para restringir o acesso, implemente autenticação e autorização. Veja [Autenticação](/docs/app/guides/authentication).
 
-## Content types
+## Tipos de conteúdo \{#content-types}
 
-Route Handlers let you serve non-UI responses, including JSON, XML, images, files, and plain text.
+Route Handlers permitem servir respostas que não são de UI, incluindo JSON, XML, imagens, arquivos e texto puro.
 
-Next.js uses file conventions for common endpoints:
+O Next.js usa convenções de arquivo para endpoints comuns:
 
 - [`sitemap.xml`](/docs/app/api-reference/file-conventions/metadata/sitemap)
 - [`opengraph-image.jpg`, `twitter-image`](/docs/app/api-reference/file-conventions/metadata/opengraph-image)
-- [favicon, app icon, and apple-icon](/docs/app/api-reference/file-conventions/metadata/app-icons)
+- [favicon, ícone do app e apple-icon](/docs/app/api-reference/file-conventions/metadata/app-icons)
 - [`manifest.json`](/docs/app/api-reference/file-conventions/metadata/manifest)
 - [`robots.txt`](/docs/app/api-reference/file-conventions/metadata/robots)
 
-You can also define custom ones, such as:
+Você também pode definir convenções personalizadas, como:
 
 - `llms.txt`
 - `rss.xml`
 - `.well-known`
 
-For example, `app/rss.xml/route.ts` creates a Route Handler for `rss.xml`.
+Por exemplo, `app/rss.xml/route.ts` cria um Route Handler para `rss.xml`.
 
 ```ts filename="/app/rss.xml/route.ts" switcher
 export async function GET(request: Request) {
@@ -177,15 +177,15 @@ export async function GET(request) {
 }
 ```
 
-Sanitize any input used to generate markup.
+Higienize qualquer entrada usada para gerar marcação.
 
-### Content negotiation
+### Negociação de conteúdo \{#content-negotiation}
 
-You can use [rewrites](/docs/app/api-reference/config/next-config-js/rewrites) with header matching to serve different content types from the same URL based on the request's `Accept` header. This is known as [content negotiation](https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation).
+Você pode usar [rewrites](/docs/app/api-reference/config/next-config-js/rewrites) com correspondência de headers para servir tipos de conteúdo diferentes a partir da mesma URL, com base no header `Accept` da requisição. Isso é conhecido como [negociação de conteúdo](https://developer.mozilla.org/en-US/docs/Web/HTTP/Content_negotiation).
 
-For example, a documentation site might serve HTML pages to browsers and raw Markdown to AI agents from the same `/docs/…` URLs.
+Por exemplo, um site de documentação pode servir páginas HTML para navegadores e Markdown bruto para agentes de IA, a partir das mesmas URLs `/docs/…`.
 
-**1. Configure a rewrite that matches the `Accept` header:**
+**1. Configure um rewrite que corresponda ao header `Accept`:**
 
 ```js filename="next.config.js"
 module.exports = {
@@ -207,9 +207,9 @@ module.exports = {
 }
 ```
 
-When a request to `/docs/getting-started` includes `Accept: text/markdown`, the rewrite routes it to `/docs/md/getting-started`. A Route Handler at that path returns the Markdown response. Clients that do not send `text/markdown` in their `Accept` header continue to receive the normal HTML page.
+Quando uma requisição para `/docs/getting-started` inclui `Accept: text/markdown`, o rewrite a encaminha para `/docs/md/getting-started`. Um Route Handler nesse caminho retorna a resposta em Markdown. Clientes que não enviam `text/markdown` no header `Accept` continuam recebendo a página HTML normal.
 
-**2. Create a Route Handler for the Markdown response:**
+**2. Crie um Route Handler para a resposta em Markdown:**
 
 ```ts filename="app/docs/md/[...slug]/route.ts" switcher
 import { getDocsMd, generateDocsStaticParams } from '@/lib/docs'
@@ -259,11 +259,11 @@ export async function GET(_, { params }) {
 }
 ```
 
-The [`Vary: Accept`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Vary) response header tells caches that the response body depends on the `Accept` request header. Without it, a shared cache could serve a cached Markdown response to a browser (or vice versa). Most hosting providers already include the `Accept` header in their cache key, but setting `Vary` explicitly ensures correct behavior across all CDNs and proxy caches.
+O header de resposta [`Vary: Accept`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Vary) informa aos caches que o corpo da resposta depende do header `Accept` da requisição. Sem ele, um cache compartilhado poderia servir uma resposta Markdown em cache para um navegador (ou o contrário). A maioria dos provedores de hospedagem já inclui o header `Accept` na chave de cache, mas definir `Vary` explicitamente garante o comportamento correto em todas as CDNs e caches de proxy.
 
-`generateStaticParams` lets you pre-render the Markdown variants at build time so they can be served from the edge without hitting the origin server on every request.
+`generateStaticParams` permite fazer prerendering das variantes em Markdown no momento do build, para que possam ser servidas pela edge sem consultar o servidor de origem a cada requisição.
 
-**3. Test it with `curl`:**
+**3. Teste com `curl`:**
 
 ```bash
 # Returns Markdown
@@ -273,16 +273,16 @@ curl -H "Accept: text/markdown" https://example.com/docs/getting-started
 curl https://example.com/docs/getting-started
 ```
 
-> **Good to know:**
+> **Bom saber:**
 >
-> - The `/docs/md/...` route is still directly accessible without the rewrite. If you want to restrict it to only serve via the rewrite, use [`proxy`](/docs/app/api-reference/file-conventions/proxy) to block direct requests that don't include the expected `Accept` header.
-> - For more advanced negotiation logic, you can use [`proxy`](/docs/app/api-reference/file-conventions/proxy) instead of rewrites for more flexibility.
+> - A rota `/docs/md/...` continua acessível diretamente, sem o rewrite. Se quiser restringi-la para ser servida apenas pelo rewrite, use [`proxy`](/docs/app/api-reference/file-conventions/proxy) para bloquear requisições diretas que não incluam o header `Accept` esperado.
+> - Para uma lógica de negociação mais avançada, você pode usar [`proxy`](/docs/app/api-reference/file-conventions/proxy) em vez de rewrites, para ter mais flexibilidade.
 
-### Consuming request payloads
+### Consumindo payloads de requisição \{#consuming-request-payloads}
 
-Use Request [instance methods](https://developer.mozilla.org/en-US/docs/Web/API/Request#instance_methods) like `.json()`, `.formData()`, or `.text()` to access the request body.
+Use os [métodos de instância](https://developer.mozilla.org/en-US/docs/Web/API/Request#instance_methods) do Request, como `.json()`, `.formData()` ou `.text()`, para acessar o corpo da requisição.
 
-`GET` and `HEAD` requests don’t carry a body.
+Requisições `GET` e `HEAD` não carregam um corpo.
 
 ```ts filename="/app/api/echo-body/route.ts" switcher
 export async function POST(request: Request) {
@@ -298,7 +298,7 @@ export async function POST(request) {
 }
 ```
 
-> **Good to know**: Validate data before passing it to other systems
+> **Bom saber**: valide os dados antes de passá-los para outros sistemas
 
 ```ts filename="/app/api/send-email/route.ts" switcher
 import { sendMail, validateInputs } from '@/lib/email-transporter'
@@ -344,7 +344,7 @@ export async function POST(request) {
 }
 ```
 
-You can only read the request body once. Clone the request if you need to read it again:
+Você só pode ler o corpo da requisição uma vez. Clone a requisição se precisar lê-la novamente:
 
 ```ts filename="/app/api/clone/route.ts" switcher
 export async function POST(request: Request) {
@@ -378,28 +378,28 @@ export async function POST(request) {
 }
 ```
 
-## Handling files
+## Manipulando arquivos \{#handling-files}
 
-Next.js doesn't store uploaded files for you. On serverless and multi-instance hosts each instance has its own temporary file system, see [Deployment environment](#deployment-environment), and `next start` only serves files that were in `public` when it started.
+O Next.js não armazena arquivos enviados para você. Em hosts serverless e de múltiplas instâncias, cada instância tem seu próprio sistema de arquivos temporário, veja [Ambiente de deploy](#deployment-environment), e o `next start` só serve arquivos que estavam em `public` quando ele foi iniciado.
 
-To handle file uploads and serve dynamically generated files, use a dedicated storage service.
+Para tratar uploads de arquivos e servir arquivos gerados dinamicamente, use um serviço de storage dedicado.
 
-Uploading and serving files usually requires checking that the user is allowed to access the resource, see [Authentication](/docs/app/guides/authentication) and [Access to protected resources](#access-to-protected-resources). The examples below use an `auth()` helper that returns the current session, and a `storage` helper that stands in for your storage provider's SDK.
+Enviar e servir arquivos normalmente exige verificar se o usuário tem permissão para acessar o recurso. Veja [Autenticação](/docs/app/guides/authentication) e [Acesso a recursos protegidos](#access-to-protected-resources). Os exemplos abaixo usam um helper `auth()` que retorna a sessão atual, e um helper `storage` que representa o SDK do seu provedor de storage.
 
-### Upload directly to storage
+### Enviar diretamente para o storage \{#upload-directly-to-storage}
 
-Uploading from the browser straight to your storage provider is the recommended approach, since the file never passes through Next.js:
+Enviar o arquivo diretamente do navegador para o provedor de storage é a abordagem recomendada, já que o arquivo nunca passa pelo Next.js:
 
-1. The client asks your app for an upload URL, for example through a Server Action.
-2. On the server, verify the user and create a short-lived, pre-authorized upload URL with your storage provider's SDK. Many object storage services call this a presigned or signed URL.
-3. The client sends the file directly to that URL with `fetch`.
-4. Optionally, the client tells your app the upload finished, so you can record it.
+1. O cliente pede ao seu app uma URL de upload, por exemplo por meio de uma Server Action.
+2. No servidor, verifique o usuário e crie uma URL de upload pré-autorizada e de curta duração com o SDK do seu provedor de storage. Muitos serviços de armazenamento de objetos chamam isso de URL presigned ou signed.
+3. O cliente envia o arquivo diretamente para essa URL com `fetch`.
+4. Opcionalmente, o cliente informa ao seu app que o upload terminou, para que você possa registrá-lo.
 
-Because the browser sends the file to a different origin, the storage service must allow uploads from your app's origin with [CORS](https://developer.mozilla.org/docs/Web/HTTP/CORS), or the browser blocks them. Check your storage provider's documentation for how to create upload URLs and configure CORS.
+Como o navegador envia o arquivo para uma origem diferente, o serviço de storage precisa permitir uploads a partir da origem do seu app com [CORS](https://developer.mozilla.org/docs/Web/HTTP/CORS), ou o navegador bloqueia a requisição. Consulte a documentação do seu provedor de storage para saber como criar URLs de upload e configurar CORS.
 
-### Receive uploads in a Route Handler
+### Receber uploads em um Route Handler \{#receive-uploads-in-a-route-handler}
 
-When a file must go through your server, stream [`request.body`](https://developer.mozilla.org/docs/Web/API/Request/body) to its destination as it arrives, instead of reading the whole body into memory with `request.formData()`. On the client, send the `File` as the request body, not `FormData`.
+Quando o arquivo precisa passar pelo seu servidor, faça streaming de [`request.body`](https://developer.mozilla.org/docs/Web/API/Request/body) para o destino conforme ele chega, em vez de ler o corpo inteiro na memória com `request.formData()`. No cliente, envie o `File` como corpo da requisição, não um `FormData`.
 
 ```ts filename="app/api/upload/route.ts"
 import { auth } from '@/lib/auth'
@@ -418,13 +418,13 @@ export async function POST(request: Request) {
 }
 ```
 
-The file name is generated on the server instead of trusting the client. Record who owns the file so that it can be checked before serving it, and reject bodies above your size limit, see [Verify payloads](#verify-payloads).
+O nome do arquivo é gerado no servidor, em vez de confiar no cliente. Registre quem é o dono do arquivo para que isso possa ser verificado antes de servi-lo, e rejeite corpos acima do limite de tamanho, veja [Verificar payloads](#verify-payloads).
 
-[Proxy](#proxy) buffers request bodies and truncates them above its limit. If it runs for this route, see the note in that section.
+O [Proxy](#proxy) armazena em buffer os corpos das requisições e os trunca acima do seu limite. Se ele roda para esta rota, veja a nota nessa seção.
 
-### Server Actions for small files
+### Server Actions para arquivos pequenos \{#server-actions-for-small-files}
 
-A file is submitted to a Server Action inside [`FormData`](https://developer.mozilla.org/docs/Web/API/FormData), where it arrives as a [`File`](https://developer.mozilla.org/docs/Web/API/File). See [Forms](/docs/app/guides/forms) for how to submit a form to a Server Action. The whole file is held in memory, and the request body is limited to 1MB by default, see [`serverActions.bodySizeLimit`](/docs/app/api-reference/config/next-config-js/serverActions#bodysizelimit). For larger files, upload directly to storage or use a Route Handler.
+Um arquivo é enviado para uma Server Action dentro de um [`FormData`](https://developer.mozilla.org/docs/Web/API/FormData), onde chega como um [`File`](https://developer.mozilla.org/docs/Web/API/File). Veja [Formulários](/docs/app/guides/forms) para saber como enviar um formulário para uma Server Action. O arquivo inteiro fica na memória, e o corpo da requisição é limitado a 1MB por padrão, veja [`serverActions.bodySizeLimit`](/docs/app/api-reference/config/next-config-js/serverActions#bodysizelimit). Para arquivos maiores, faça upload diretamente para o storage ou use um Route Handler.
 
 ```ts filename="app/actions.ts"
 'use server'
@@ -445,9 +445,9 @@ export async function uploadAvatar(formData: FormData) {
 }
 ```
 
-### Serve files
+### Servir arquivos \{#serve-files}
 
-Files in the `public` folder are served for you. Use a Route Handler for files that need an access check or are created after the build, such as user uploads. The ownership check is what protects the file, not a hard-to-guess name: `getAuthorizedUpload` returns the upload only if the current user owns it, so a `404` doesn't reveal whether the file exists. The file is streamed from storage into the response:
+Os arquivos na pasta `public` são servidos automaticamente. Use um Route Handler para arquivos que precisam de verificação de acesso ou que são criados depois do build, como uploads de usuários. A verificação de propriedade é o que protege o arquivo, não um nome difícil de adivinhar: `getAuthorizedUpload` retorna o upload somente se o usuário atual for o dono dele, então um `404` não revela se o arquivo existe. O arquivo é enviado em streaming do storage para a resposta:
 
 ```ts filename="app/api/files/[id]/route.ts"
 import { getAuthorizedUpload } from '@/lib/uploads'
@@ -470,13 +470,13 @@ export async function GET(_: Request, ctx: RouteContext<'/api/files/[id]'>) {
 }
 ```
 
-The [`Content-Disposition`](https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Disposition) header set to `attachment` tells the browser to download the file instead of displaying it, so an uploaded HTML or SVG file can't run scripts in your app.
+O header [`Content-Disposition`](https://developer.mozilla.org/docs/Web/HTTP/Headers/Content-Disposition) com o valor `attachment` faz o navegador baixar o arquivo em vez de exibi-lo, então um arquivo HTML ou SVG enviado não consegue executar scripts no seu app.
 
-## Manipulating data
+## Manipulando dados \{#manipulating-data}
 
-Route Handlers can transform, filter, and aggregate data from one or more sources. This keeps logic out of the frontend and avoids exposing internal systems.
+Route Handlers podem transformar, filtrar e agregar dados de uma ou mais fontes. Isso mantém a lógica fora do frontend e evita expor sistemas internos.
 
-You can also offload heavy computations to the server and reduce client battery and data usage.
+Você também pode transferir computações pesadas para o servidor e reduzir o uso de bateria e de dados do cliente.
 
 ```ts file="/app/api/weather/route.ts" switcher
 import { parseWeatherData } from '@/lib/weather'
@@ -532,15 +532,15 @@ export async function POST(request) {
 }
 ```
 
-> **Good to know**: This example uses `POST` to avoid putting geo-location data in the URL. `GET` requests may be cached or logged, which could expose sensitive info.
+> **Bom saber**: este exemplo usa `POST` para evitar colocar dados de geolocalização na URL. Requisições `GET` podem ser armazenadas em cache ou registradas em log, o que pode expor informações sensíveis.
 
-## Proxying to a backend
+## Fazendo proxy para um backend \{#proxying-to-a-backend}
 
-To forward requests to another backend, use [`rewrites`](/docs/app/api-reference/config/next-config-js/rewrites) in `next.config.js` or a [`proxy` rewrite](#proxy). When you need to validate requests, authenticate with the backend, or transform its response, use a Route Handler.
+Para encaminhar requisições para outro backend, use [`rewrites`](/docs/app/api-reference/config/next-config-js/rewrites) em `next.config.js` ou um [rewrite de `proxy`](#proxy). Quando precisar validar requisições, autenticar no backend ou transformar a resposta dele, use um Route Handler.
 
-Send the backend only the headers and credentials it needs. Copying every incoming header also forwards the user's `Cookie` and `Authorization` values. If you attach a credential, make sure the request cannot reach another server.
+Envie ao backend apenas os headers e credenciais de que ele precisa. Copiar todos os headers recebidos também encaminha os valores `Cookie` e `Authorization` do usuário. Se você anexar uma credencial, garanta que a requisição não possa chegar a outro servidor.
 
-This Route Handler exposes a fixed set of backend endpoints, validates the incoming JSON request, calls the backend with a server-side token, and transforms the response before returning it. Because the upstream path comes from the `ENDPOINTS` map rather than from the request URL, a caller cannot point the request, or its token, at another destination.
+Este Route Handler expõe um conjunto fixo de endpoints do backend, valida a requisição JSON recebida, chama o backend com um token do lado do servidor e transforma a resposta antes de retorná-la. Como o caminho de destino vem do mapa `ENDPOINTS`, e não da URL da requisição, quem chama não consegue direcionar a requisição, nem o token, para outro destino.
 
 ```ts filename="/app/api/[...slug]/route.ts" switcher
 import { isValidRequest } from '@/lib/utils'
@@ -644,19 +644,19 @@ export async function POST(request, { params }) {
 }
 ```
 
-> **Good to know**: This example reads the entire request and upstream response into memory. For large payloads or streaming responses, use rewrites instead.
+> **Bom saber**: este exemplo lê a requisição inteira e a resposta do backend na memória. Para payloads grandes ou respostas em streaming, use rewrites no lugar.
 
-## NextRequest and NextResponse
+## NextRequest e NextResponse \{#nextrequest-and-nextresponse}
 
-Next.js extends the [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request) and [`Response`](https://developer.mozilla.org/en-US/docs/Web/API/Response) Web APIs with methods that simplify common operations. These extensions are available in both Route Handlers and Proxy.
+O Next.js estende as APIs Web [`Request`](https://developer.mozilla.org/en-US/docs/Web/API/Request) e [`Response`](https://developer.mozilla.org/en-US/docs/Web/API/Response) com métodos que simplificam operações comuns. Essas extensões estão disponíveis tanto em Route Handlers quanto em Proxy.
 
-Both provide methods for reading and manipulating cookies.
+Ambas oferecem métodos para ler e manipular cookies.
 
-`NextRequest` includes the [`nextUrl`](/docs/app/api-reference/functions/next-request#nexturl) property, which exposes parsed values from the incoming request, for example, it makes it easier to access request pathname and search params.
+`NextRequest` inclui a propriedade [`nextUrl`](/docs/app/api-reference/functions/next-request#nexturl), que expõe valores processados da requisição recebida. Por exemplo, ela facilita o acesso ao pathname e aos search params da requisição.
 
-`NextResponse` provides helpers like `next()`, `json()`, `redirect()`, and `rewrite()`.
+`NextResponse` oferece helpers como `next()`, `json()`, `redirect()` e `rewrite()`.
 
-You can pass `NextRequest` to any function expecting `Request`. Likewise, you can return `NextResponse` where a `Response` is expected.
+Você pode passar um `NextRequest` para qualquer função que espere um `Request`. Da mesma forma, você pode retornar um `NextResponse` onde se espera um `Response`.
 
 ```ts filename="/app/echo-pathname/route.ts" switcher
 import { type NextRequest, NextResponse } from 'next/server'
@@ -694,13 +694,13 @@ export async function GET(request) {
 }
 ```
 
-Learn more about [`NextRequest`](/docs/app/api-reference/functions/next-request) and [`NextResponse`](/docs/app/api-reference/functions/next-response).
+Saiba mais sobre [`NextRequest`](/docs/app/api-reference/functions/next-request) e [`NextResponse`](/docs/app/api-reference/functions/next-response).
 
-## Webhooks and callback URLs
+## Webhooks e URLs de callback \{#webhooks-and-callback-urls}
 
-Use Route Handlers to receive event notifications from third-party applications.
+Use Route Handlers para receber notificações de eventos de apps de terceiros.
 
-For example, revalidate a route when content changes in a CMS. Configure the CMS to call a specific endpoint on changes.
+Por exemplo, revalide uma rota quando o conteúdo mudar em um CMS. Configure o CMS para chamar um endpoint específico quando houver mudanças.
 
 ```ts filename="/app/webhook/route.ts" switcher
 import { type NextRequest, NextResponse } from 'next/server'
@@ -746,9 +746,9 @@ export async function GET(request) {
 }
 ```
 
-> **Good to know:** Webhook providers usually expect a fast response and retry the delivery when it times out. To run slow or multi-step work for an event, start a [background job](/docs/app/guides/background-jobs) and respond right away. The job retries failed steps, so a failure partway through doesn't lose the event.
+> **Bom saber:** provedores de webhook normalmente esperam uma resposta rápida e tentam reenviar a entrega quando ela expira. Para executar trabalhos lentos ou com várias etapas para um evento, inicie um [job em segundo plano](/docs/app/guides/background-jobs) e responda imediatamente. O job tenta novamente as etapas que falharam, então uma falha no meio do caminho não faz o evento se perder.
 
-Callback URLs are another use case. When a user completes a third-party flow, the third party sends them to a callback URL. Use a Route Handler to verify the response and decide where to redirect the user.
+URLs de callback são outro caso de uso. Quando um usuário conclui um fluxo de um terceiro, o terceiro o envia para uma URL de callback. Use um Route Handler para verificar a resposta e decidir para onde redirecionar o usuário.
 
 ```ts filename="/app/auth/callback/route.ts" switcher
 import { type NextRequest, NextResponse } from 'next/server'
@@ -806,7 +806,7 @@ export async function GET(request) {
 }
 ```
 
-## Redirects
+## Redirecionamentos \{#redirects}
 
 ```ts filename="app/api/route.ts" switcher
 import { redirect } from 'next/navigation'
@@ -824,13 +824,13 @@ export async function GET(request) {
 }
 ```
 
-Learn more about redirects in [`redirect`](/docs/app/api-reference/functions/redirect) and [`permanentRedirect`](/docs/app/api-reference/functions/permanentRedirect)
+Saiba mais sobre redirecionamentos em [`redirect`](/docs/app/api-reference/functions/redirect) e [`permanentRedirect`](/docs/app/api-reference/functions/permanentRedirect)
 
-## Proxy
+## Proxy \{#proxy}
 
-Only one `proxy` file is allowed per project. Use `config.matcher` to target specific paths. Learn more about [`proxy`](/docs/app/api-reference/file-conventions/proxy).
+Só é permitido um arquivo `proxy` por projeto. Use `config.matcher` para direcionar caminhos específicos. Saiba mais sobre [`proxy`](/docs/app/api-reference/file-conventions/proxy).
 
-Use `proxy` to generate a response before the request reaches a route path.
+Use `proxy` para gerar uma resposta antes que a requisição chegue a um caminho de rota.
 
 ```ts filename="proxy.ts" switcher
 import { isAuthenticated } from '@lib/auth'
@@ -866,7 +866,7 @@ export function proxy(request) {
 }
 ```
 
-You can also proxy requests using `proxy`. This example reads `request.nextUrl`, so `request` is typed as [`NextRequest`](#nextrequest-and-nextresponse):
+Você também pode fazer proxy de requisições usando `proxy`. Este exemplo lê `request.nextUrl`, então `request` é tipado como [`NextRequest`](#nextrequest-and-nextresponse):
 
 ```ts filename="proxy.ts" switcher
 import { type NextRequest, NextResponse } from 'next/server'
@@ -890,7 +890,7 @@ export function proxy(request) {
 }
 ```
 
-Another type of response `proxy` can produce are redirects:
+Outro tipo de resposta que o `proxy` pode produzir são os redirecionamentos:
 
 ```ts filename="proxy.ts" switcher
 import { type NextRequest, NextResponse } from 'next/server'
@@ -914,22 +914,22 @@ export function proxy(request) {
 }
 ```
 
-> **Good to know**: When Proxy runs for a request, Next.js buffers the request body in memory so that both Proxy and the route can read it. Bodies larger than [`proxyClientMaxBodySize`](/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize) (10MB by default) are truncated and Next.js logs a warning, so exclude routes that receive uploads with a [`matcher`](/docs/app/api-reference/file-conventions/proxy#matcher), and perform any checks Proxy does for them, such as authentication, in the route itself.
+> **Bom saber:** quando o Proxy roda para uma requisição, o Next.js armazena o corpo da requisição em buffer na memória para que tanto o Proxy quanto a rota possam lê-lo. Corpos maiores que [`proxyClientMaxBodySize`](/docs/app/api-reference/config/next-config-js/proxyClientMaxBodySize) (10MB por padrão) são truncados e o Next.js registra um aviso, então exclua as rotas que recebem uploads com um [`matcher`](/docs/app/api-reference/file-conventions/proxy#matcher) e faça na própria rota as verificações que o Proxy faria para elas, como autenticação.
 
-## Security
+## Segurança \{#security}
 
-### Working with headers
+### Trabalhando com headers \{#working-with-headers}
 
-Be deliberate about where headers go, and avoid directly passing incoming request headers to the outgoing response.
+Seja deliberado sobre onde os headers vão e evite passar diretamente os headers da requisição recebida para a resposta de saída.
 
-- **Upstream request headers**: In Proxy, `NextResponse.next({ request: { headers } })` modifies the headers your server receives and does not expose them to the client.
-- **Response headers**: `new Response(..., { headers })`, `NextResponse.json(..., { headers })`, `NextResponse.next({ headers })`, or `response.headers.set(...)` send headers back to the client. If sensitive values were appended to these headers, they will be visible to clients.
+- **Headers da requisição para o backend**: no Proxy, `NextResponse.next({ request: { headers } })` modifica os headers que o seu servidor recebe e não os expõe ao cliente.
+- **Headers de resposta**: `new Response(..., { headers })`, `NextResponse.json(..., { headers })`, `NextResponse.next({ headers })` ou `response.headers.set(...)` enviam headers de volta ao cliente. Se valores sensíveis forem anexados a esses headers, eles ficarão visíveis para os clientes.
 
-Learn more in [NextResponse headers in Proxy](/docs/app/api-reference/functions/next-response#next).
+Saiba mais em [Headers do NextResponse no Proxy](/docs/app/api-reference/functions/next-response#next).
 
-### Rate limiting
+### Limitação de taxa \{#rate-limiting}
 
-You can implement rate limiting in your Next.js backend. In addition to code-based checks, enable any rate limiting features provided by your host.
+Você pode implementar limitação de taxa (rate limiting) no seu backend Next.js. Além das verificações no código, ative os recursos de rate limiting oferecidos pelo seu host.
 
 ```ts filename="/app/resource/route.ts" switcher
 import { NextResponse } from 'next/server'
@@ -961,53 +961,51 @@ export async function POST(request) {
 }
 ```
 
-A rate limiter that keeps its counts in memory tracks each server instance separately, and the counts reset when an instance restarts. When your app runs on more than one instance, keep the counts in a shared data store or use your host's rate limiting.
+Um rate limiter que mantém as contagens em memória acompanha cada instância do servidor separadamente, e as contagens são zeradas quando uma instância reinicia. Quando seu app roda em mais de uma instância, mantenha as contagens em um armazenamento de dados compartilhado ou use a limitação de taxa do seu host.
 
-### Verify payloads
+### Verificar payloads \{#verify-payloads}
 
-Never trust incoming request data. Validate content type and size, and sanitize against XSS before use.
+Nunca confie nos dados de requisições recebidas. Valide o tipo de conteúdo e o tamanho, e higienize contra XSS antes de usar.
 
-Use timeouts to prevent abuse and protect server resources.
+Use timeouts para evitar abusos e proteger os recursos do servidor.
 
-Store user-generated static assets in dedicated services. When possible, upload them from the browser and store the returned URI in your database to reduce request size. See [Handling files](#handling-files).
+Armazene recursos estáticos gerados por usuários em serviços dedicados. Quando possível, faça o upload pelo navegador e guarde a URI retornada no seu banco de dados para reduzir o tamanho da requisição. Veja [Manipulando arquivos](#handling-files).
 
-### Access to protected resources
+### Acesso a recursos protegidos \{#access-to-protected-resources}
 
-Always verify credentials before granting access. Do not rely on proxy alone for authentication and authorization.
+Sempre verifique as credenciais antes de conceder acesso. Não confie somente no proxy para autenticação e autorização.
 
-Checks in a Route Handler run only when the handler runs. When a response sets `Cache-Control: public` with a `max-age` or `s-maxage`, a CDN can store it and serve later requests for the same URL without calling the handler. Which headers a CDN reads, and what it includes in the cache key, depends on your host. Credential checks and rate limits do not apply to requests served from the cache, so cache only responses that are safe to serve to anyone with the URL.
+As verificações em um Route Handler só rodam quando o handler é executado. Quando uma resposta define `Cache-Control: public` com `max-age` ou `s-maxage`, uma CDN pode armazená-la e servir requisições seguintes para a mesma URL sem chamar o handler. Quais headers uma CDN lê, e o que ela inclui na chave de cache, depende do seu host. Verificações de credenciais e limites de taxa não se aplicam às requisições servidas pelo cache, então armazene em cache apenas respostas que possam ser servidas com segurança a qualquer pessoa que tenha a URL.
 
-Remove sensitive or unnecessary data from responses and backend logs.
+Remova dados sensíveis ou desnecessários das respostas e dos logs do backend.
 
-Rotate credentials and API keys regularly.
+Rotacione credenciais e chaves de API regularmente.
 
-## Preflight Requests
+## Requisições preflight \{#preflight-requests}
 
-Preflight requests use the `OPTIONS` method to ask the server if a request is allowed based on origin, method, and headers.
+Requisições preflight usam o método `OPTIONS` para perguntar ao servidor se uma requisição é permitida com base na origem, no método e nos headers.
 
-If `OPTIONS` is not defined, Next.js adds it automatically and sets the `Allow` header based on the other defined methods.
+Se `OPTIONS` não estiver definido, o Next.js o adiciona automaticamente e define o header `Allow` com base nos outros métodos definidos.
 
 - [CORS](/docs/app/api-reference/file-conventions/route#cors)
 
-## Library patterns
+## Padrões de bibliotecas \{#library-patterns}
 
-Community libraries often use the factory pattern for Route Handlers.
+Bibliotecas da comunidade costumam usar o padrão factory para Route Handlers.
 
 ```ts filename="/app/api/[...path]/route.ts"
 import { createHandler } from 'third-party-library'
 
-const handler = createHandler({
-  /* library-specific options */
-})
+const handler = createHandler({/* library-specific options */})
 
 export const GET = handler
 // or
 export { handler as POST }
 ```
 
-This creates a shared handler for `GET` and `POST` requests. The library customizes behavior based on the `method` and `pathname` in the request.
+Isso cria um handler compartilhado para requisições `GET` e `POST`. A biblioteca personaliza o comportamento com base no `method` e no `pathname` da requisição.
 
-Libraries can also provide a `proxy` factory.
+Bibliotecas também podem fornecer uma factory de `proxy`.
 
 ```ts filename="proxy.ts"
 import { createMiddleware } from 'third-party-library'
@@ -1015,50 +1013,50 @@ import { createMiddleware } from 'third-party-library'
 export default createMiddleware()
 ```
 
-> **Good to know**: Third-party libraries may still refer to `proxy` as `middleware`.
+> **Bom saber:** bibliotecas de terceiros ainda podem se referir ao `proxy` como `middleware`.
 
-## More examples
+## Mais exemplos \{#more-examples}
 
-See more examples on using [Router Handlers](/docs/app/api-reference/file-conventions/route#examples) and the [`proxy`](/docs/app/api-reference/file-conventions/proxy#examples) API references.
+Veja mais exemplos de uso de [Route Handlers](/docs/app/api-reference/file-conventions/route#examples) e das referências da API de [`proxy`](/docs/app/api-reference/file-conventions/proxy#examples).
 
-These examples include, working with [Cookies](/docs/app/api-reference/file-conventions/route#cookies), [Headers](/docs/app/api-reference/file-conventions/route#headers), [Streaming](/docs/app/api-reference/file-conventions/route#streaming), Proxy [negative matching](/docs/app/api-reference/file-conventions/proxy#negative-matching), and other useful code snippets.
+Esses exemplos incluem trabalhar com [Cookies](/docs/app/api-reference/file-conventions/route#cookies), [Headers](/docs/app/api-reference/file-conventions/route#headers), [Streaming](/docs/app/api-reference/file-conventions/route#streaming), [correspondência negativa](/docs/app/api-reference/file-conventions/proxy#negative-matching) do Proxy, e outros trechos de código úteis.
 
-## Caveats
+## Ressalvas \{#caveats}
 
-### Server Components
+### Server Components \{#server-components}
 
-Fetch data in Server Components directly from its source, not via Route Handlers.
+Busque dados em Server Components diretamente da fonte, e não por meio de Route Handlers.
 
-For Server Components prerendered at build time, using Route Handlers will fail the build step. This is because, while building there is no server listening for these requests.
+Para Server Components que passam por prerendering no build, usar Route Handlers fará a etapa de build falhar. Isso acontece porque, durante o build, não há nenhum servidor escutando essas requisições.
 
-For Server Components rendered on demand, fetching from Route Handlers is slower due to the extra HTTP round trip between the handler and the render process.
+Para Server Components renderizados sob demanda, buscar dados por meio de Route Handlers é mais lento por causa da ida e volta HTTP extra entre o handler e o processo de renderização.
 
-> A server side `fetch` request uses absolute URLs. This implies an HTTP round trip, to an external server. During development, your own development server acts as the external server. At build time there is no server, and at runtime, the server is available through your public facing domain.
+> Uma requisição `fetch` do lado do servidor usa URLs absolutas. Isso implica uma ida e volta HTTP até um servidor externo. Durante o desenvolvimento, o seu próprio dev server atua como o servidor externo. No momento do build não há servidor e, em runtime, o servidor fica disponível pelo seu domínio público.
 
-Server Components cover most data-fetching needs. However, fetching data client side might be necessary for:
+Server Components cobrem a maioria das necessidades de busca de dados. No entanto, buscar dados no cliente pode ser necessário para:
 
-- Data that depends on client-only Web APIs:
-  - Geo-location API
-  - Storage API
-  - Audio API
-  - File API
-- Frequently polled data
+- Dados que dependem de Web APIs exclusivas do cliente:
+  - API de geolocalização
+  - API de Storage
+  - API de Áudio
+  - API de File
+- Dados consultados com polling frequente
 
-For these, use community libraries like [`swr`](https://swr.vercel.app/) or [`react-query`](https://tanstack.com/query/latest/docs/framework/react/overview).
+Para esses casos, use bibliotecas da comunidade como [`swr`](https://swr.vercel.app/) ou [`react-query`](https://tanstack.com/query/latest/docs/framework/react/overview).
 
-### Server Actions
+### Server Actions \{#server-actions}
 
-[Server Actions](/docs/app/guides/server-actions) let you run server-side code from the client. Their primary purpose is to mutate data from your frontend client.
+[Server Actions](/docs/app/guides/server-actions) permitem executar código do servidor a partir do cliente. A finalidade principal delas é mutar dados a partir do cliente do seu frontend.
 
-Server Actions are queued. Using them for data fetching introduces sequential execution.
+Server Actions são enfileiradas. Usá-las para buscar dados introduz execução sequencial.
 
-### `export` mode
+### Modo `export` \{#export-mode}
 
-`export` mode outputs a static site without a runtime server. Features that require the Next.js runtime are [not supported](/docs/app/guides/static-exports#unsupported-features), because this mode produces a static site, and no runtime server.
+O modo `export` gera um site estático sem um servidor de runtime. Recursos que exigem o runtime do Next.js [não têm suporte](/docs/app/guides/static-exports#unsupported-features), porque esse modo produz um site estático, sem servidor de runtime.
 
-In `export mode`, only `GET` Route Handlers are supported, in combination with the [`dynamic`](/docs/app/guides/caching-without-cache-components#dynamic) route segment config, set to `'force-static'`.
+No modo `export`, só Route Handlers `GET` são aceitos, em combinação com a configuração de segmento de rota [`dynamic`](/docs/app/guides/caching-without-cache-components#dynamic) definida como `'force-static'`.
 
-This can be used to generate static HTML, JSON, TXT, or other files.
+Isso pode ser usado para gerar HTML, JSON, TXT ou outros arquivos estáticos.
 
 ```ts filename="app/hello-world/route.ts"
 export const dynamic = 'force-static'
@@ -1068,11 +1066,13 @@ export function GET() {
 }
 ```
 
-### Deployment environment
+### Ambiente de deploy \{#deployment-environment}
 
-Some hosts deploy Route Handlers as lambda functions. This means:
+Alguns hosts fazem deploy de Route Handlers como funções lambda. Isso significa que:
 
-- Route Handlers cannot share data between requests.
-- The environment may not support writing to File System.
-- Long-running handlers may be terminated due to timeouts. To run long tasks outside the request, see [Background Jobs](/docs/app/guides/background-jobs).
-- WebSockets won’t work because the connection closes on timeout, or after the response is generated.
+- Route Handlers não podem compartilhar dados entre requisições.
+- O ambiente pode não aceitar escrita no sistema de arquivos.
+- Handlers de longa duração podem ser encerrados por timeouts. Para executar tarefas longas fora da requisição, veja [Jobs em segundo plano](/docs/app/guides/background-jobs).
+- WebSockets não funcionam porque a conexão é encerrada por timeout ou depois que a resposta é gerada.
+
+{/* ia-translate: true */}
